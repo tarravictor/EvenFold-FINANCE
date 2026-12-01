@@ -118,14 +118,15 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme] .mobile-add{background:var(--v2-accent)!important;color:var(--v2-accent-ink)!important;box-shadow:none!important}
 
 /* ---------- Overview: monochrome icon grid ---------- */
-.v2-actions ul{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 8px;margin:8px 0;padding:0;list-style:none;width:100%}
+.v2-actions ul{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:24px 8px;margin:8px 0;padding:0;list-style:none;width:100%}
 .v2-actions li{display:flex;justify-content:center}
 .v2-actions button{display:flex!important;flex-direction:column;align-items:center;gap:8px;min-height:0!important;padding:4px!important;background:none!important;border:0!important;color:var(--v2-muted)!important;font-size:12px;line-height:16px;border-radius:12px;flex:none!important}
 .v2-action-ring{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--v2-line);color:var(--v2-ink);transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
 .v2-actions button:hover .v2-action-ring{transform:translateY(-2px);border-color:color-mix(in srgb,var(--v2-accent) 60%,transparent)}
 .v2-actions button:hover{color:var(--v2-ink)!important}
 .v2-actions button:active .v2-action-ring{transform:scale(.95)}
-@media(max-width:700px){.v2-actions ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Seven actions on phones: four on top, three centred below. */
+@media(max-width:700px){.v2-actions ul{display:flex;flex-wrap:wrap;justify-content:center;column-gap:0!important}.v2-actions li{flex:0 0 25%;min-width:0}}
 .dash-hero-figure{letter-spacing:-.025em}
 .num,.dash-figure,.dash-hero-figure{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.v2-action-ring{transition:none}}
@@ -180,4 +181,10 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   .bottom-nav .nav-add{position:relative;align-self:start!important}
   :root[data-theme] .bottom-nav .nav-add>span{width:64px!important;height:64px!important;margin-top:-30px!important;border-radius:50%!important;background:var(--v2-surface)!important;padding:4px;box-sizing:border-box;box-shadow:0 6px 16px -6px rgba(17,17,17,.25)!important;overflow:hidden}
   .bottom-nav .nav-add>span img{display:block;width:56px!important;height:56px!important;border-radius:50%!important}
+}
+
+/* Mobile Overview: no page heading (kept for screen readers), so the week picker sits under the header. */
+@media(max-width:870px){
+  .content:has(.wallet-overview) .page-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .content:has(.wallet-overview){padding-top:16px!important}
 }
