@@ -124,3 +124,6 @@ export const Gift = make("gift", "Gift");
 export const Crown = make("crown", "Crown");
 export const BellDot = make("bell-dot", "BellDot");
 export const Home = make("home", "Home");
+export const History = make("history", "History");
+export const CircleUser = make("circle-user", "CircleUser");
+export const SettingsGear = make("settings", "SettingsGear");
