@@ -1,0 +1,81 @@
+/* Friends & Groups (EvenFold 2.0). Uses the v2 tokens from v2.css, with the older tokens as fallbacks. */
+.fg{max-width:960px}
+.fg h3{margin:0 0 var(--sp-2);font-size:16px;line-height:1.3;display:flex;align-items:center;gap:var(--sp-2)}
+.fg-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--v2-surface-2,var(--ef-tint));justify-self:start}
+.fg-tabs button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--v2-muted,var(--ef-muted));font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.fg-tabs button.active{background:var(--v2-surface,#fff);color:var(--v2-ink,var(--ef-ink));box-shadow:inset 0 0 0 1px var(--v2-line,var(--ef-line))}
+.fg-tabs button:focus-visible{outline:2px solid var(--v2-accent-text,var(--ef-primary));outline-offset:2px}
+.fg-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--v2-accent,var(--ef-primary));color:var(--v2-accent-ink,#fff);font-size:12px;font-weight:700}
+.fg-ring{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--v2-line,var(--ef-line));color:var(--v2-ink,var(--ef-ink));background:var(--v2-surface-2,var(--ef-tint))}
+.fg-ring-sm{width:36px;height:36px}
+.fg-groups{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.fg-group{width:100%;display:flex;align-items:center;gap:var(--sp-3);text-align:left;cursor:pointer;color:inherit;font:inherit}
+.fg-group:hover{border-color:var(--v2-accent-text,var(--ef-primary))!important}
+.fg-group:focus-visible{outline:2px solid var(--v2-accent-text,var(--ef-primary));outline-offset:2px}
+.fg-grow{flex:1;min-width:0;display:grid;gap:2px}
+.fg-grow strong{overflow-wrap:anywhere}
+.fg-grow small,.fg-note{color:var(--v2-muted,var(--ef-muted));font-size:13px}
+.fg-note{margin:var(--sp-2) 0 0;display:flex;gap:6px;align-items:flex-start}
+.fg-stack{display:flex}
+.fg-stack i{display:grid;place-items:center;width:28px;height:28px;margin-left:-8px;border-radius:50%;font-style:normal;font-size:12px;font-weight:700;background:var(--v2-surface-2,var(--ef-tint));border:2px solid var(--v2-surface,#fff);color:var(--v2-ink,var(--ef-ink))}
+.fg-detail{display:grid;gap:var(--sp-3)}
+.fg-back{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;border:0;background:none;color:var(--v2-muted,var(--ef-muted));font-weight:600;cursor:pointer}
+.fg-back:hover{color:var(--v2-ink,var(--ef-ink))}
+.fg-detail-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3)}
+.fg-detail-title{flex:1;min-width:180px}
+.fg-detail-title h2{margin:0}
+.fg-detail-title p{margin:2px 0 0;color:var(--v2-muted,var(--ef-muted))}
+.fg-head-actions,.fg-inline{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.fg-balance .fg-big{margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fg-pos{color:var(--v2-accent-text,var(--ef-primary))}
+.fg-columns{display:grid;gap:var(--sp-3);grid-template-columns:repeat(2,minmax(0,1fr))}
+.fg-section-head{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.fg-section-head h3{margin:0}
+.fg-list{list-style:none;margin:0;padding:0;display:grid}
+.fg-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);padding:10px 0;min-width:0}
+.fg-list>li+li{border-top:1px solid var(--v2-line,var(--ef-line))}
+.fg-amount{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;margin-left:auto}
+.fg-small{min-height:36px!important;padding:0 12px!important;font-size:13px!important}
+.fg-goal{display:grid;gap:6px;padding:10px 0}
+.fg-goal .fg-row{padding:0}
+.fg-goal .dash-meter{display:block}
+.fg-role{display:inline-flex;align-items:center;gap:3px;color:var(--v2-ink,var(--ef-ink));margin-right:4px}
+.fg-you{color:var(--v2-muted,var(--ef-muted));font-weight:400}
+.fg-activity small{display:block}
+.fg-footer-card{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--sp-2)}
+.fg-footer-card .circle-code{margin:0}
+.fg-split,.fg-icons{border:0;margin:0;padding:0;display:grid;gap:6px}
+.fg-split legend,.fg-icons legend{font-weight:600;margin-bottom:6px;padding:0}
+.fg-split label{display:flex;align-items:center;gap:var(--sp-2);min-height:40px}
+.fg-split input{width:20px;height:20px;accent-color:var(--v2-accent,var(--ef-primary))}
+.fg-icons{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fg-icons label{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid transparent;cursor:pointer;font-size:12px;color:var(--v2-muted,var(--ef-muted))}
+.fg-icons label.active{border-color:var(--v2-accent-text,var(--ef-primary));color:var(--v2-ink,var(--ef-ink))}
+.fg-icons input{position:absolute;opacity:0;pointer-events:none}
+.fg-icons label:has(input:focus-visible){outline:2px solid var(--v2-accent-text,var(--ef-primary))}
+.fg-manage{max-height:90vh;overflow:auto}
+.fg-manage-h{margin:var(--sp-3) 0 0;font-size:15px}
+.fg-manage select,.fg-share select{min-height:36px}
+.fg-share{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--v2-muted,var(--ef-muted))}
+.fg-health{font-weight:600;color:var(--v2-ink,var(--ef-ink))}
+.fg-health.fg-on_track{color:var(--v2-accent-text,var(--ef-primary))}
+.fg-health.fg-watch{color:var(--v2-warn,#9a6700)}
+.fg-health.fg-over_budget{color:var(--v2-danger,#c42b2b)}
+.fg-friends{display:grid;gap:var(--sp-3)}
+.fg-friends .circle-code code{font-size:16px;letter-spacing:.08em}
+.fg-qr-dialog{max-width:340px}
+.fg-qr{display:block;margin:var(--sp-2) auto 0;width:220px;height:220px;border-radius:12px;background:#fff;padding:10px}
+.circle-privacy h2{display:flex;align-items:center;gap:var(--sp-2)}
+@media(max-width:760px){.fg-columns{grid-template-columns:1fr}.fg-head-actions{width:100%}.fg-head-actions>*{flex:1 1 140px;justify-content:center}.fg-icons{grid-template-columns:repeat(4,minmax(0,1fr))}.fg-stack{display:none}}
+/* Beat the generic .dash-card list rules from dashboard.css and the column labels from .form-grid. */
+.fg .dash-card ul.fg-list,.fg-manage ul.fg-list{gap:0}
+.fg .dash-card li.fg-row,.fg-manage li.fg-row{display:flex}
+.fg .dash-card li.fg-goal{display:grid;gap:6px}
+.fg .dash-card .fg-row>span:not(.fg-grow) strong{display:inline}
+.form-grid .fg-split label{flex-direction:row;align-items:center;font-weight:500}
+.form-grid .fg-split label .fg-amount{margin-left:auto}
+.form-grid .fg-icons label{flex-direction:column;align-items:center;font-weight:500}
+.fg .circle-nick input{min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--v2-line,var(--ef-line));background:var(--v2-surface,#fff);color:var(--v2-ink,var(--ef-ink));font-size:16px}
+.fg .circle-nick{font-size:14px;font-weight:600;color:var(--v2-muted,var(--ef-muted))}
+.fg-friend .fg-grow{min-width:140px}
+@media(max-width:760px){.fg-friend .fg-share{flex:1 1 auto;margin-left:52px}.fg-detail-head .fg-detail-title{min-width:0}}
