@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "@/components/icons";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, type LucideIcon } from "@/components/icons";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
 
 const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt };
@@ -35,9 +35,7 @@ function Head({ kicker, title, link, onLink }: { kicker: string; title: string; 
 }
 
 export function Dashboard(p: DashboardProps) {
-  const activeGoals = p.goals.filter(g => g.savedCents < g.targetCents);
   const hasBudget = p.budgetCents !== null && p.budgetCents > 0;
-  const net = hasBudget ? (p.budgetCents as number) - p.spent + p.outstanding : null;
   const used = hasBudget ? p.spent / (p.budgetCents as number) : 0;
   const level = used > 1 ? "over" : used >= .8 ? "near" : "ok";
   const LevelIcon = level === "over" ? OctagonAlert : level === "near" ? TriangleAlert : CircleCheck;
@@ -57,12 +55,6 @@ export function Dashboard(p: DashboardProps) {
   const stacked = [...legend].sort((a, b) => (slotOf(a.name, p.customCategories) < 0 ? 99 : slotOf(a.name, p.customCategories)) - (slotOf(b.name, p.customCategories) < 0 ? 99 : slotOf(b.name, p.customCategories)));
   const pct = (amount: number) => total ? Math.round(amount / total * 100) : 0;
 
-  const people = new Map<string, { owed: number; paid: number }>();
-  p.loans.forEach(e => { const name = e.borrower || "Unknown"; const row = people.get(name) || { owed: 0, paid: 0 }; if (e.settled) row.paid += e.amountCents; else row.owed += e.amountCents; people.set(name, row); });
-  p.groupToCollect.forEach(({ share }) => { const row = people.get(share.name) || { owed: 0, paid: 0 }; row.owed += share.amountCents; people.set(share.name, row); });
-  const rows = [...people].sort((a, b) => (b[1].owed > 0 ? 1 : 0) - (a[1].owed > 0 ? 1 : 0) || b[1].owed - a[1].owed).slice(0, 5);
-  const owing = [...people.values()].filter(r => r.owed > 0).length;
-  const figure = (value: string) => <strong className={`dash-figure${p.loading ? " is-loading" : ""}`}>{p.loading ? "₱0,000" : value}</strong>;
 
   return <div className="dash">
     <section className="dash-hero" aria-label="Spent this week">
@@ -101,24 +93,6 @@ export function Dashboard(p: DashboardProps) {
       </div>
     </section>
 
-    <section className="dash-stats" aria-label="This week at a glance">
-      <button type="button" className="dash-stat" style={{ "--accent": "#2563eb" } as React.CSSProperties} onClick={() => p.go("collect")}>
-        <span className="dash-stat-top"><span className="mini-label">Owed to me</span><span className="dash-chip"><Users size={18}/></span></span>
-        {figure(money(p.outstanding))}
-        <small>{owing} {owing === 1 ? "person" : "people"} still to pay</small>
-      </button>
-      <button type="button" className="dash-stat" style={{ "--accent": "#7c3aed" } as React.CSSProperties} onClick={() => p.go("goals")}>
-        <span className="dash-stat-top"><span className="mini-label">Active goals</span><span className="dash-chip"><Target size={18}/></span></span>
-        {figure(String(activeGoals.length))}
-        <small>{p.goals.length - activeGoals.length > 0 ? `${p.goals.length - activeGoals.length} reached` : "Savings targets in progress"}</small>
-      </button>
-      <button type="button" className="dash-stat" data-negative={net !== null && net < 0} style={{ "--accent": net !== null && net < 0 ? "#b42318" : "#15803d" } as React.CSSProperties} onClick={p.onBudget}>
-        <span className="dash-stat-top"><span className="mini-label">Net balance</span><span className="dash-chip"><Wallet size={18}/></span></span>
-        {figure(net === null ? "Not set" : money(net))}
-        <small>{net === null ? "Add a budget to see this" : "Budget left plus money owed to you"}</small>
-      </button>
-    </section>
-
     <div className="dash-grid">
       <section className="dash-card" aria-labelledby="dash-cat">
         <Head kicker="This week" title="Where it went"/>
@@ -132,25 +106,6 @@ export function Dashboard(p: DashboardProps) {
             <small className="num">{pct(item.amount)}%</small>
             <b className="num">{money(item.amount)}</b></li>)}</ul></>
           : <Empty title="No spending yet" hint="Your categories will show up here once you add an expense." action="Add expense" onAction={p.onAddExpense}/>}
-      </section>
-
-      <section className="dash-card dash-owes-card">
-        <Head kicker="Utang" title="Who owes me" link="See all" onLink={() => p.go("collect")}/>
-        {rows.length ? <ul className="dash-people">{rows.map(([name, r]) => <li key={name}>
-          <span className="dash-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-          <div><strong>{name}</strong><small>{r.owed > 0 ? "Waiting to be paid" : "All settled"}</small></div>
-          <b className="num">{money(r.owed > 0 ? r.owed : r.paid)}</b>
-          <span className={`dash-badge ${r.owed > 0 ? "unpaid" : "paid"}`}>{r.owed > 0 ? "Unpaid" : "Paid"}</span></li>)}</ul>
-          : <Empty title="Nobody owes you" hint="Lent money to a friend? Record it so you don't forget." action="Record a loan" onAction={p.onAddLoan}/>}
-      </section>
-
-      <section className="dash-card dash-goals-card">
-        <Head kicker="Saving for" title="Goals" link="See goals" onLink={() => p.go("goals")}/>
-        {p.goals.length ? <ul className="dash-goals">{p.goals.slice(0, 4).map(g => { const share = Math.min(100, Math.round(g.savedCents / g.targetCents * 100)); const left = Math.max(0, g.targetCents - g.savedCents); return <li key={g.id}>
-          <div className="dash-goal-row"><strong>{g.name}</strong><b className="num">{share}%</b></div>
-          <span className="dash-track" role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={share}><i style={{ width: `${share}%` }}/></span>
-          <small className="num">{left ? `${money(left)} to go · ${money(g.savedCents)} saved` : "Goal reached 🎉"}</small></li>; })}</ul>
-          : <Empty title="No goals yet" hint="Pick something to save for and track your progress." action="Create a goal" onAction={p.onAddGoal}/>}
       </section>
 
       <section className="dash-card">
