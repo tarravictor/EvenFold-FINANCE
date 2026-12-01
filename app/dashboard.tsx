@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, OctagonAlert, Plus, Receipt, ShoppingBasket, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, List, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "@/components/icons";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
 
 const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt };
@@ -22,7 +22,7 @@ export type DashboardProps = {
   loading: boolean; spent: number; prevSpent: number; outstanding: number; budgetCents: number | null;
   goals: Goal[]; categories: [string, number][]; customCategories: string[]; daily: { date: string; spent: number }[]; today: string; recent: Entry[];
   loans: Entry[]; groupToCollect: Share[];
-  go: (view: "collect" | "goals" | "activity") => void; onExport: () => void;
+  go: (view: "collect" | "goals" | "activity" | "splits" | "circles") => void; onExport: () => void;
   onAddExpense: () => void; onAddLoan: () => void; onAddGoal: () => void; onBudget: () => void;
 };
 
@@ -108,11 +108,18 @@ export function Dashboard(p: DashboardProps) {
       </button>
     </section>
 
-    <div className="dash-actions">
-      <button type="button" className="primary-button" onClick={p.onAddExpense}><ArrowUpRight size={18}/> Add expense</button>
-      <button type="button" className="outline-button" onClick={p.onAddLoan}><ArrowDownLeft size={18}/> Money lent</button>
-      <button type="button" className="outline-button" onClick={p.onExport}><Download size={18}/> Export</button>
-    </div>
+    <nav className="dash-actions v2-actions" aria-label="Quick actions">
+      <ul>{([
+        ["Add expense", ArrowUpRight, p.onAddExpense],
+        ["Money lent", ArrowDownLeft, p.onAddLoan],
+        ["Split a bill", Split, () => p.go("splits")],
+        ["To collect", HandCoins, () => p.go("collect")],
+        ["Goals", Target, () => p.go("goals")],
+        ["Friends", Users, () => p.go("circles")],
+        ["Activity", List, () => p.go("activity")],
+        ["Export", Download, p.onExport],
+      ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
+    </nav>
 
     <div className="dash-grid">
       <section className="dash-card" aria-labelledby="dash-cat">
