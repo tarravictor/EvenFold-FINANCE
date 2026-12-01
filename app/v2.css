@@ -196,3 +196,23 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   :root[data-theme] .bottom-nav button.active svg{color:var(--v2-ink)!important}
   :root[data-theme] .bottom-nav button.active::before{content:"";position:absolute;top:-7px;left:50%;width:24px;height:3px;margin-left:-12px;border-radius:0 0 3px 3px;background:var(--v2-accent)}
 }
+
+/* To collect banner now sits on a white card: give its text the v2 colours. */
+:root[data-theme] .collect-banner{color:var(--v2-ink)!important}
+:root[data-theme] .collect-banner :is(span,p){color:var(--v2-muted)!important}
+:root[data-theme] .collect-banner strong{color:var(--v2-ink)!important}
+:root[data-theme] .collect-symbol{background:var(--v2-surface-2)!important;color:var(--v2-accent-text)!important}
+
+/* Narrow screens: rows keep text readable and wrap actions onto their own line instead of squeezing the text. */
+.fg .fg-row>.fg-grow{flex:1 1 140px}
+.fg .fg-friend .fg-share{margin-left:auto}
+@media(max-width:480px){
+  .fg .fg-friend .fg-share{margin-left:52px;flex:1 1 calc(100% - 124px);min-width:0;white-space:nowrap}
+  .fg .fg-friend .fg-share select{flex:1;min-width:120px;width:100%}
+  .fg .fg-expense .fg-grow{flex-basis:calc(100% - 60px)}
+  .fg .fg-expense .fg-amount{margin-left:52px}
+  .fg .fg-expense .icon-control{margin-left:auto}
+}
+.fg-note>svg{flex:none;margin-top:2px}
+:root[data-theme] .report-buttons :is(button,a){white-space:nowrap}
+@media(max-width:480px){:root[data-theme] .report-buttons{width:100%}:root[data-theme] .report-buttons>*{flex:1 1 140px}}
