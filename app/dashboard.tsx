@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, List, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "@/components/icons";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "@/components/icons";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
 
 const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt };
@@ -88,7 +88,6 @@ export function Dashboard(p: DashboardProps) {
           ["To collect", HandCoins, () => p.go("collect")],
           ["Goals", Target, () => p.go("goals")],
           ["Friends", Users, () => p.go("circles")],
-          ["Activity", List, () => p.go("activity")],
           ["Export", Download, p.onExport],
         ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
       </nav>
