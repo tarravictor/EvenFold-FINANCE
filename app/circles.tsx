@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Copy, KeyRound, LogOut, Plus, RefreshCw, Share2, Users } from "lucide-react";
+import { Copy, KeyRound, LogOut, Plus, RefreshCw, Share2, Users } from "@/components/icons";
 import { ago, codePattern, createCircle, inviteLink, joinCircle, leaveCircle, listCircles, pushStatus, readSharing, rotateCode, writeSharing, type Circle, type Member, type Sharing, type Status } from "./circles-client";
 
 type Confirm = (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void;

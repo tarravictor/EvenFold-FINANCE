@@ -1,0 +1,137 @@
+/* EvenFold 2.0 theme. Loaded last, so these tokens are the final word.
+   Black base, white type, one mint accent used sparingly. Dark by default, light on request.
+   Status colours (danger, warn) are functional only and always paired with a text label. */
+:root,:root[data-theme=dark]{
+  color-scheme:dark;
+  --v2-bg:#0e0f13;--v2-surface:#16181d;--v2-surface-2:#1e2127;--v2-line:#2a2e36;
+  --v2-ink:#f5f7f8;--v2-muted:#a0a6b0;--v2-subtle:#7e848e;
+  --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#2df29f;--v2-accent-soft:rgba(45,242,159,.12);
+  --v2-danger:#ff7a7a;--v2-warn:#f5c45c;
+  --v2-shadow:0 24px 48px -12px rgba(0,0,0,.6);
+  --icon-stroke:1.5;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --v2-bg:#ffffff;--v2-surface:#f6f7f8;--v2-surface-2:#eceef1;--v2-line:#e0e3e8;
+  --v2-ink:#0e0f13;--v2-muted:#545a64;--v2-subtle:#6b717b;
+  --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#037a4b;--v2-accent-soft:rgba(3,122,75,.08);
+  --v2-danger:#c42b2b;--v2-warn:#9a6700;
+  --v2-shadow:0 24px 48px -16px rgba(14,15,19,.18);
+}
+/* Feed the app's existing token families from the v2 palette. */
+:root,:root[data-theme]{
+  --ef-bg:var(--v2-bg);--ef-surface:var(--v2-surface);--ef-ink:var(--v2-ink);--ef-muted:var(--v2-muted);--ef-line:var(--v2-line);
+  --ef-tint:var(--v2-surface-2);--ef-primary:var(--v2-accent-text);--ef-danger:var(--v2-danger);
+  --finance-ink:var(--v2-ink);--finance-muted:var(--v2-muted);--finance-green:var(--v2-accent-text);--finance-line:var(--v2-line);--finance-surface:var(--v2-surface);--finance-focus:var(--v2-accent);
+  --background:var(--v2-bg);--foreground:var(--v2-ink);--card:var(--v2-surface);--card-foreground:var(--v2-ink);--popover:var(--v2-surface);--popover-foreground:var(--v2-ink);
+  --primary:var(--v2-accent);--primary-foreground:var(--v2-accent-ink);--secondary:var(--v2-surface-2);--secondary-foreground:var(--v2-ink);
+  --muted:var(--v2-surface-2);--muted-foreground:var(--v2-muted);--accent:var(--v2-surface-2);--accent-foreground:var(--v2-ink);
+  --destructive:var(--v2-danger);--border:var(--v2-line);--input:var(--v2-line);--ring:var(--v2-accent);
+  --shadow-rest:none;
+}
+
+/* ---------- Frame ---------- */
+html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
+:root[data-theme] :is(.app-shell,.app-main,.content){background:var(--v2-bg)}
+:root[data-theme] .sidebar{background:var(--v2-bg)!important;color:var(--v2-ink)!important;border-right:1px solid var(--v2-line)!important;min-height:100vh;align-self:stretch;position:sticky;top:0;height:100vh}
+:root[data-theme] .app-top{background:color-mix(in srgb,var(--v2-bg) 88%,transparent)!important;border-color:var(--v2-line)!important;color:var(--v2-ink)!important;backdrop-filter:blur(14px)}
+:root[data-theme] .app-top :is(.top-context,.top-status){color:var(--v2-muted)!important}
+:root[data-theme] .avatar{background:var(--v2-surface-2)!important;color:var(--v2-ink)!important;border:1px solid var(--v2-line)}
+:root[data-theme] .side-nav button{color:var(--v2-muted)!important;background:transparent!important}
+:root[data-theme] .side-nav button:hover{background:var(--v2-surface)!important;color:var(--v2-ink)!important}
+:root[data-theme] .side-nav button[data-state=active]{background:var(--v2-surface)!important;color:var(--v2-ink)!important}
+:root[data-theme] .side-nav button[data-state=active] svg{color:var(--v2-accent-text)}
+:root[data-theme] :is(.nav-caption,.mini-label,.overline){color:var(--v2-muted)!important;letter-spacing:.08em}
+:root[data-theme] .page-heading h1{color:var(--v2-ink)!important}
+:root[data-theme] :is(.heading-copy,.private-mark,.sidebar-bottom p){color:var(--v2-muted)!important}
+
+/* ---------- Surfaces: flat, separated by a hairline, no shadows ---------- */
+:root[data-theme] :is(.surface,.dash-card,.dash-hero,.dash-stat,.summary-card,.week-toolbar,.settings-section,.goal-card,.borrower-card,.insight-stat,.report-info,.report-card,.split-form-card,.split-record,.split-preview,.backup-panel,.more-card,.circle-card,.circle-privacy,.planner-form,.collect-banner,.about,.about-card,.quote-card,.empty-state,.bill-row,.schedule-row){background:var(--v2-surface)!important;color:var(--v2-ink)!important;border-color:var(--v2-line)!important;box-shadow:none!important}
+:root[data-theme] .dash-stat{border-top-width:1px!important;border-top-color:var(--v2-line)!important}
+:root[data-theme] .dash-chip{color:var(--v2-ink)!important;background:transparent!important;border:1px solid var(--v2-line);border-radius:999px}
+:root[data-theme] .dash-stat[data-negative=true] .dash-figure{color:var(--v2-danger)!important}
+:root[data-theme] :is(.dash-stat small,.dash-card small,.dash-legend small,.dash-meter-text,.surface-note,.muted-empty,.empty-state p,.settings-row p,.dash-empty p){color:var(--v2-muted)!important}
+:root[data-theme] :is(h1,h2,h3,strong,b,.dash-figure,.dash-hero-figure){color:inherit}
+
+/* ---------- Buttons: mint only for the primary action ---------- */
+:root[data-theme] :is(.primary-button,.confirm-primary-button,.settings-row .primary-button,.heading-add){background:var(--v2-accent)!important;color:var(--v2-accent-ink)!important;border:0!important}
+:root[data-theme] :is(.primary-button,.confirm-primary-button):hover{filter:brightness(1.08)}
+:root[data-theme] :is(.outline-button,.light-button,.settings-row .outline-button,.planner-form .outline-button,.backup-panel .outline-button){background:var(--v2-surface-2)!important;color:var(--v2-ink)!important;border:1px solid var(--v2-line)!important}
+:root[data-theme] :is(.outline-button,.light-button):hover{border-color:var(--v2-subtle)!important}
+:root[data-theme] :is(.danger-button,.confirm-danger-button){background:transparent!important;color:var(--v2-danger)!important;border:1px solid color-mix(in srgb,var(--v2-danger) 45%,transparent)!important}
+:root[data-theme] :is(.link-button,.card-link,.dash-cta-link,.report-ready){color:var(--v2-accent-text)!important}
+:root[data-theme] :is(.week-controls button,.icon-control,.delete-button){background:transparent!important;border:1px solid var(--v2-line)!important;color:var(--v2-ink)!important}
+:root[data-theme] :is(.week-controls button,.icon-control):hover{background:var(--v2-surface-2)!important}
+:root[data-theme] .week-label svg{color:var(--v2-accent-text)!important}
+
+/* ---------- Meters, bars, badges ---------- */
+:root[data-theme] :is(.dash-meter,.dash-track,.dash-bar,.goal-track,.wallet-progress){background:var(--v2-surface-2)!important}
+:root[data-theme] :is(.dash-meter i,.dash-track i,.dash-goals .dash-track i,.dash-bar i){background:var(--v2-accent)!important}
+:root[data-theme] .dash-meter[data-level=near] i{background:var(--v2-warn)!important}
+:root[data-theme] .dash-meter[data-level=over] i{background:var(--v2-danger)!important}
+:root[data-theme] .dash-level[data-level=ok]{color:var(--v2-accent-text)!important}
+:root[data-theme] .dash-level[data-level=near]{color:var(--v2-warn)!important}
+:root[data-theme] .dash-level[data-level=over]{color:var(--v2-danger)!important}
+:root[data-theme] .dash-day-bar{background:color-mix(in srgb,var(--v2-accent) 30%,var(--v2-surface-2))!important}
+:root[data-theme] .dash-day-bar[data-top=true]{background:var(--v2-accent)!important}
+:root[data-theme] .dash-day-bar[data-empty=true]{background:var(--v2-line)!important}
+:root[data-theme] :is(.dash-day-label,.dash-day-value){color:var(--v2-muted)!important}
+:root[data-theme] .dash-day[data-today=true] .dash-day-label{color:var(--v2-ink)!important;font-weight:600}
+:root[data-theme] .dash-delta{color:var(--v2-muted)!important}
+:root[data-theme] .dash-badge{background:transparent!important;border:1px solid currentColor}
+:root[data-theme] .dash-badge.unpaid{color:var(--v2-warn)!important}
+:root[data-theme] .dash-badge.paid{color:var(--v2-accent-text)!important}
+:root[data-theme] :is(.dash-avatar,.dash-cat-icon,.circle-avatar,.transaction-symbol,.bill-icon,.empty-icon){background:transparent!important;color:var(--v2-muted)!important;border:1px solid var(--v2-line)!important}
+:root[data-theme] :is(.dash-legend li,.dash-people li,.dash-recent li,.dash-goals li,.settings-row,.transaction){border-color:var(--v2-line)!important}
+
+/* ---------- Forms and dialogs ---------- */
+:root[data-theme] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){background:var(--v2-surface)!important;color:var(--v2-ink)!important;border:1px solid var(--v2-line)!important}
+:root[data-theme] :is(input,select,textarea)::placeholder{color:var(--v2-subtle)!important}
+:root[data-theme] :is(input,select,textarea):focus-visible{border-color:var(--v2-accent)!important}
+:root[data-theme] input[type=checkbox]{accent-color:var(--v2-accent)}
+:root[data-theme] .form-grid label{color:var(--v2-ink)!important}
+:root[data-theme] :is([data-slot=dialog-content],[data-slot=alert-dialog-content],.entry-dialog,.budget-dialog,.account-dialog,.legal-dialog,.app-confirm,.tour-panel){background:var(--v2-surface)!important;color:var(--v2-ink)!important;border:1px solid var(--v2-line)!important;box-shadow:var(--v2-shadow)!important}
+:root[data-theme] :is([data-slot=dialog-description],[data-slot=alert-dialog-description],.legal-copy){color:var(--v2-muted)!important}
+:root[data-theme] [data-slot=dialog-overlay],:root[data-theme] [data-slot=alert-dialog-overlay]{background:rgba(0,0,0,.6)!important;backdrop-filter:blur(4px)}
+:root[data-theme] :is(.kind-switch,.activity-actions>div){background:var(--v2-surface)!important;border-color:var(--v2-line)!important}
+:root[data-theme] :is(.kind-switch button,.activity-actions button){color:var(--v2-muted)!important;background:transparent!important}
+:root[data-theme] :is(.kind-switch button[aria-pressed=true],.kind-switch .active,.activity-actions button[aria-pressed=true],.activity-actions .active){background:var(--v2-surface-2)!important;color:var(--v2-ink)!important}
+:root[data-theme] :is(.error-banner,.form-error){background:transparent!important;color:var(--v2-danger)!important;border:1px solid color-mix(in srgb,var(--v2-danger) 45%,transparent)!important}
+:root[data-theme] :focus-visible{outline:2px solid var(--v2-accent)!important;outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--v2-accent) 30%,transparent)}
+
+/* ---------- About, quote, footer ---------- */
+:root[data-theme] .about-quote{background:transparent!important;color:var(--v2-ink)!important;border:1px solid var(--v2-line);border-left:3px solid var(--v2-accent)}
+:root[data-theme] .about-quote *{color:inherit!important}
+:root[data-theme] :is(.app-footer,.app-footer *){color:var(--v2-muted)}
+:root[data-theme] .app-footer :is(a,button,b,strong){color:var(--v2-ink)!important}
+
+/* ---------- Mobile bars ---------- */
+:root[data-theme] .bottom-nav{background:color-mix(in srgb,var(--v2-bg) 92%,transparent)!important;border-color:var(--v2-line)!important;backdrop-filter:blur(14px)}
+:root[data-theme] .bottom-nav button{color:var(--v2-muted)!important;background:transparent!important}
+:root[data-theme] .bottom-nav button[data-state=active],:root[data-theme] .bottom-nav button[aria-current=page]{color:var(--v2-ink)!important}
+:root[data-theme] .bottom-nav button[data-state=active] svg{color:var(--v2-accent-text)}
+:root[data-theme] .bottom-nav .nav-add>span{background:var(--v2-accent)!important;color:var(--v2-accent-ink)!important;box-shadow:none!important}
+:root[data-theme] .mobile-add{background:var(--v2-accent)!important;color:var(--v2-accent-ink)!important;box-shadow:none!important}
+
+/* ---------- Overview: monochrome icon grid ---------- */
+.v2-actions ul{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 8px;margin:8px 0;padding:0;list-style:none;width:100%}
+.v2-actions li{display:flex;justify-content:center}
+.v2-actions button{display:flex!important;flex-direction:column;align-items:center;gap:8px;min-height:0!important;padding:4px!important;background:none!important;border:0!important;color:var(--v2-muted)!important;font-size:12px;line-height:16px;border-radius:12px;flex:none!important}
+.v2-action-ring{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--v2-line);color:var(--v2-ink);transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
+.v2-actions button:hover .v2-action-ring{transform:translateY(-2px);border-color:color-mix(in srgb,var(--v2-accent) 60%,transparent)}
+.v2-actions button:hover{color:var(--v2-ink)!important}
+.v2-actions button:active .v2-action-ring{transform:scale(.95)}
+@media(max-width:700px){.v2-actions ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dash-hero-figure{letter-spacing:-.025em}
+.num,.dash-figure,.dash-hero-figure{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.v2-action-ring{transition:none}}
+
+/* About: AI tool chips use outline style so text never sits white-on-mint. */
+:root[data-theme] .about-stack li.is-ai{background:transparent!important;color:var(--v2-accent-text)!important;border:1px solid var(--v2-accent-text)!important}
+
+/* Notes, report illustration and split totals: keep them on the v2 surfaces. */
+:root[data-theme] .disclosure{background:var(--v2-surface)!important;color:var(--v2-muted)!important;border:1px solid var(--v2-line)!important;border-left:2px solid var(--v2-accent-text)!important}
+:root[data-theme] .report-visual{background:var(--v2-surface-2)!important}
+:root[data-theme] .split-totals span{background:var(--v2-surface-2)!important;color:var(--v2-muted)!important;border:1px solid var(--v2-line)!important}
+:root[data-theme] .split-totals b{color:var(--v2-ink)!important}
