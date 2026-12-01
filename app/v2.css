@@ -188,3 +188,11 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   .content:has(.wallet-overview) .page-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .content:has(.wallet-overview){padding-top:16px!important}
 }
+
+/* Bottom nav tabs: outline icons at rest; the open tab gets the solid icon, ink label and a mint marker. */
+@media(max-width:870px){
+  :root[data-theme] .bottom-nav button:not(.nav-add){position:relative;gap:4px!important;color:var(--v2-muted)!important;font-weight:500!important}
+  :root[data-theme] .bottom-nav button.active{color:var(--v2-ink)!important;font-weight:700!important}
+  :root[data-theme] .bottom-nav button.active svg{color:var(--v2-ink)!important}
+  :root[data-theme] .bottom-nav button.active::before{content:"";position:absolute;top:-7px;left:50%;width:24px;height:3px;margin-left:-12px;border-radius:0 0 3px 3px;background:var(--v2-accent)}
+}
