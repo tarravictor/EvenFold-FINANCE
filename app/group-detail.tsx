@@ -1,0 +1,245 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Briefcase, QrCode, Copy, Crown, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
+import QRCode from "qrcode";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { money, todayInManila } from "./finance-utils";
+import {
+  addGroupExpense, addGroupGoal, ago, contributeGroupGoal, deleteGroupExpense, deleteGroupGoal, evenSplit, groupIcons, healthFromBudget, healthLabel, inviteLink, leaveCircle,
+  loadGroup, netBalances, recordSettlement, removeMember, rotateCode, setMemberRole, simplifyDebts, updateGroup,
+  type Circle, type GroupDetail as Detail, type GroupIcon, type Member, type Role,
+} from "./circles-client";
+
+type Confirm = (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void;
+const iconFor: Record<GroupIcon, typeof Users> = { users: Users, home: Home, plane: Plane, utensils: Utensils, heart: Heart, briefcase: Briefcase, gift: Gift, "piggy-bank": PiggyBank };
+const iconLabel: Record<GroupIcon, string> = { users: "Friends", home: "Home", plane: "Travel", utensils: "Food", heart: "Family", briefcase: "Work", gift: "Gifts", "piggy-bank": "Savings" };
+const roleLabel: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member" };
+const toCents = (value: string) => Math.round(Number(value) * 100);
+
+export function GroupIcon({ icon, size = 20 }: { icon: GroupIcon; size?: number }) {
+  const Glyph = iconFor[icon] ?? Users;
+  return <span className="fg-ring" aria-hidden="true"><Glyph size={size}/></span>;
+}
+
+export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNotice }: { circle: Circle; userId?: string; onBack: () => void; onChanged: () => Promise<void>; onConfirm: Confirm; onNotice: (message: string) => void }) {
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [dialog, setDialog] = useState<null | "expense" | "settle" | "goal" | "manage">(null);
+  const [settle, setSettle] = useState<{ from: string; to: string; amount: string }>({ from: "", to: "", amount: "" });
+  const [qr, setQr] = useState("");
+  const [goalMove, setGoalMove] = useState<{ id: string; name: string; sign: 1 | -1 } | null>(null);
+  const members = circle.circle_members;
+  const me = members.find(m => m.user_id === userId);
+  const myRole: Role = me?.role ?? "member";
+  const canManage = myRole === "owner" || myRole === "admin";
+  const name = useCallback((id: string) => id === userId ? "You" : members.find(m => m.user_id === id)?.display_name ?? "A former member", [members, userId]);
+
+  const reload = useCallback(async () => {
+    try { setDetail(await loadGroup(circle.id)); setError(""); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load this group."); }
+  }, [circle.id]);
+  useEffect(() => { void reload(); }, [reload]);
+
+  async function run(task: () => Promise<unknown>, done: string) {
+    setBusy(true); setError("");
+    try { await task(); await Promise.all([reload(), onChanged()]); onNotice(done); return true; }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Something went wrong."); return false; }
+    finally { setBusy(false); }
+  }
+
+  const net = useMemo(() => detail ? netBalances(detail) : {}, [detail]);
+  const transfers = useMemo(() => simplifyDebts(net), [net]);
+  const mine = userId ? net[userId] ?? 0 : 0;
+
+  async function share() {
+    const url = inviteLink(circle.code);
+    try {
+      if (navigator.share) await navigator.share({ title: `Join ${circle.name} on EvenFold`, text: `Join "${circle.name}" on EvenFold. Code: ${circle.code}`, url });
+      else { await navigator.clipboard.writeText(url); onNotice("Invite link copied"); }
+    } catch (cause) { if ((cause as Error).name !== "AbortError") setError("Could not share. Copy the code instead."); }
+  }
+  function openSettle(from = userId ?? "", to = "", amount = 0) {
+    setSettle({ from, to, amount: amount ? (amount / 100).toFixed(2) : "" });
+    setDialog("settle");
+  }
+
+  return <div className="fg-detail">
+    <button type="button" className="fg-back" onClick={onBack}><ArrowLeft size={18}/> All groups</button>
+    <header className="fg-detail-head">
+      <GroupIcon icon={circle.icon} size={22}/>
+      <div className="fg-detail-title"><h2>{circle.name}</h2><p>{members.length} {members.length === 1 ? "person" : "people"} · You are {roleLabel[myRole].toLowerCase()}</p></div>
+      <div className="fg-head-actions">
+        <button type="button" className="primary-button" onClick={() => setDialog("expense")} disabled={!userId}><Plus size={17}/> Add expense</button>
+        <button type="button" className="outline-button" onClick={() => openSettle()}><HandCoins size={17}/> Settle up</button>
+        <button type="button" className="outline-button" onClick={() => void share()}><Share2 size={17}/> Invite</button>
+        {canManage && <button type="button" className="outline-button" onClick={() => setDialog("manage")}><Settings2 size={17}/> Manage</button>}
+      </div>
+    </header>
+    {error && <div className="error-banner" role="alert">{error}</div>}
+
+    <section className="dash-card fg-balance" aria-label="Your balance in this group">
+      <span className="mini-label">YOUR BALANCE</span>
+      {!detail ? <p className="circle-quiet" role="status">Loading…</p> : mine === 0 ? <p className="fg-big">All settled</p> : mine > 0 ? <p className="fg-big fg-pos">You are owed {money(mine)}</p> : <p className="fg-big">You owe {money(-mine)}</p>}
+    </section>
+
+    <div className="fg-columns">
+      <section className="dash-card" aria-labelledby="fg-owes">
+        <h3 id="fg-owes">Who owes whom</h3>
+        {!detail ? null : transfers.length === 0 ? <p className="circle-quiet">Everyone is even.</p> : <ul className="fg-list">{transfers.map(t => <li key={`${t.from}-${t.to}`} className="fg-row">
+          <span><strong>{name(t.from)}</strong> {t.from === userId ? "pay" : "pays"} <strong>{name(t.to)}</strong></span>
+          <span className="fg-amount">{money(t.amount)}</span>
+          {userId && (t.from === userId || t.to === userId) && <button type="button" className="outline-button fg-small" onClick={() => openSettle(t.from, t.to, t.amount)}>Record payment</button>}
+        </li>)}</ul>}
+        <p className="fg-note">Fewest payments that settle everyone.</p>
+      </section>
+
+      <section className="dash-card" aria-labelledby="fg-goals">
+        <div className="fg-section-head"><h3 id="fg-goals">Group goals</h3><button type="button" className="outline-button fg-small" onClick={() => setDialog("goal")}><Target size={16}/> New goal</button></div>
+        {!detail ? null : detail.goals.length === 0 ? <p className="circle-quiet">Save up together for a trip, a gift or anything else.</p> : <ul className="fg-list">{detail.goals.map(g => {
+          const pct = Math.min(100, Math.round(g.saved_cents / g.target_cents * 100));
+          const canDelete = canManage || g.created_by === userId;
+          return <li key={g.id} className="fg-goal">
+            <div className="fg-row"><strong>{g.name}</strong><span className="fg-amount">{pct}%</span></div>
+            <span className="dash-meter" role="progressbar" aria-label={`${g.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }}/></span>
+            <p className="fg-note">{money(g.saved_cents)} of {money(g.target_cents)}{g.due ? ` · by ${g.due}` : ""}</p>
+            <div className="fg-inline">
+              <button type="button" className="outline-button fg-small" onClick={() => setGoalMove({ id: g.id, name: g.name, sign: 1 })}>Add</button>
+              <button type="button" className="outline-button fg-small" disabled={!g.saved_cents} onClick={() => setGoalMove({ id: g.id, name: g.name, sign: -1 })}>Withdraw</button>
+              {canDelete && <button type="button" className="icon-control" aria-label={`Delete goal ${g.name}`} onClick={() => onConfirm({ title: `Delete ${g.name}?`, detail: "The goal and its saved total are removed for everyone in the group.", confirmLabel: "Delete goal", tone: "danger", onConfirm: () => run(() => deleteGroupGoal(g.id), "Goal deleted") })}><Trash2 size={16}/></button>}
+            </div>
+          </li>;
+        })}</ul>}
+      </section>
+    </div>
+
+    <section className="dash-card" aria-labelledby="fg-expenses">
+      <h3 id="fg-expenses">Expenses</h3>
+      {!detail ? null : detail.expenses.length === 0 ? <p className="circle-quiet">No shared expenses yet. Add the first one.</p> : <ul className="fg-list">{detail.expenses.map(e => {
+        const idx = userId ? e.split_among.indexOf(userId) : -1;
+        const share = idx >= 0 ? evenSplit(e.amount_cents, e.split_among.length)[idx] : 0;
+        const canDelete = canManage || e.created_by === userId;
+        return <li key={e.id} className="fg-row fg-expense">
+          <span className="fg-ring fg-ring-sm" aria-hidden="true"><Receipt size={16}/></span>
+          <span className="fg-grow"><strong>{e.title}</strong><small>{e.spent_on} · {name(e.paid_by)} paid · split {e.split_among.length} {e.split_among.length === 1 ? "way" : "ways"}{share ? ` · your share ${money(share)}` : ""}</small></span>
+          <span className="fg-amount">{money(e.amount_cents)}</span>
+          {canDelete && <button type="button" className="icon-control" aria-label={`Remove ${e.title}`} onClick={() => onConfirm({ title: `Remove ${e.title}?`, detail: "Balances update for everyone in the group.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => deleteGroupExpense(e.id), "Expense removed") })}><Trash2 size={16}/></button>}
+        </li>;
+      })}</ul>}
+    </section>
+
+    <div className="fg-columns">
+      <section className="dash-card" aria-labelledby="fg-members">
+        <h3 id="fg-members">Members</h3>
+        <ul className="fg-list">{[...members].sort((a, b) => rank(a) - rank(b) || a.display_name.localeCompare(b.display_name)).map(m => <MemberLine key={m.user_id} member={m} you={m.user_id === userId} balance={net[m.user_id] ?? 0}/>)}</ul>
+        <p className="fg-note">Budget status shows only for people who switched it on. Amounts are never shared.</p>
+      </section>
+      <section className="dash-card" aria-labelledby="fg-activity">
+        <h3 id="fg-activity">Activity</h3>
+        {!detail ? null : detail.activity.length === 0 ? <p className="circle-quiet">Nothing yet.</p> : <ul className="fg-list fg-activity">{detail.activity.map(a => <li key={a.id} className="fg-row"><span className="fg-grow">{a.text}<small>{ago(a.created_at)}</small></span>{a.amount_cents ? <span className="fg-amount">{money(a.amount_cents)}</span> : null}</li>)}</ul>}
+      </section>
+    </div>
+
+    <section className="dash-card fg-footer-card">
+      <div className="circle-code"><span>Invite code</span><code>{circle.code}</code>
+        <button type="button" className="icon-control" aria-label="Copy invite code" onClick={async () => { try { await navigator.clipboard.writeText(circle.code); onNotice("Code copied"); } catch { setError("Could not copy. Select the code and copy it by hand."); } }}><Copy size={16}/></button>
+        <button type="button" className="icon-control" aria-label="Show invite QR code" onClick={() => QRCode.toString(inviteLink(circle.code), { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0e0f13", light: "#ffffff" } }).then(setQr).catch(() => setError("Could not make a QR code. Share the link instead."))}><QrCode size={16}/></button>
+        {canManage && <button type="button" className="icon-control" aria-label="Replace invite code" onClick={() => onConfirm({ title: "Replace the invite code?", detail: "The old code and link stop working. People already in the group stay.", confirmLabel: "Replace code", onConfirm: () => run(() => rotateCode(circle.id), "New invite code ready") })}><RefreshCw size={16}/></button>}
+      </div>
+      <button type="button" className="outline-button" onClick={() => onConfirm({ title: `Leave ${circle.name}?`, detail: mine !== 0 ? "Settle your balance first. You can leave once it is zero." : myRole === "owner" ? "An admin, or the longest-standing member, becomes the owner." : "You will stop seeing this group.", confirmLabel: "Leave", tone: "danger", onConfirm: async () => { if (await run(() => leaveCircle(circle.id), "You left the group")) onBack(); } })}><LogOut size={16}/> Leave group</button>
+    </section>
+
+    {qr && <Dialog open onOpenChange={open => { if (!open) setQr(""); }}><DialogContent className="fg-qr-dialog"><DialogHeader><DialogTitle>Scan to join {circle.name}</DialogTitle><DialogDescription>Or enter the code {circle.code}.</DialogDescription></DialogHeader><img className="fg-qr" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} alt={`QR code to join ${circle.name}`} width={220} height={220}/></DialogContent></Dialog>}
+    {dialog === "expense" && userId && <ExpenseDialog circle={circle} userId={userId} busy={busy} onClose={() => setDialog(null)} onSave={(title, cents, paidBy, split, date) => run(() => addGroupExpense(circle.id, title, cents, paidBy, split, date), "Expense added").then(ok => { if (ok) setDialog(null); })}/>}
+    {dialog === "settle" && <Dialog open onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent><DialogHeader><DialogTitle>Record a payment</DialogTitle><DialogDescription>Only the person who paid or the person paid can record it.</DialogDescription></DialogHeader>
+      <form className="form-grid" onSubmit={event => { event.preventDefault(); void run(() => recordSettlement(circle.id, settle.from, settle.to, toCents(settle.amount)), "Payment recorded").then(ok => { if (ok) setDialog(null); }); }}>
+        <label>Who paid<select required value={settle.from} onChange={e => setSettle({ ...settle, from: e.target.value })}><option value="">Choose</option>{members.map(m => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
+        <label>Paid to<select required value={settle.to} onChange={e => setSettle({ ...settle, to: e.target.value })}><option value="">Choose</option>{members.filter(m => m.user_id !== settle.from).map(m => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
+        <label>Amount (₱)<input required type="number" min="0.01" max="1000000" step="0.01" value={settle.amount} onChange={e => setSettle({ ...settle, amount: e.target.value })}/></label>
+        {settle.from && settle.to && userId && ![settle.from, settle.to].includes(userId) && <p className="form-error">You can only record a payment you made or received.</p>}
+        <button className="primary-button" disabled={busy || !userId || ![settle.from, settle.to].includes(userId)}>Record payment</button>
+      </form></DialogContent></Dialog>}
+    {dialog === "goal" && <GoalDialog busy={busy} onClose={() => setDialog(null)} onSave={(goalName, cents, due) => run(() => addGroupGoal(circle.id, goalName, cents, due), "Goal added").then(ok => { if (ok) setDialog(null); })}/>}
+    {goalMove && <AmountDialog title={`${goalMove.sign > 0 ? "Add to" : "Withdraw from"} ${goalMove.name}`} busy={busy} onClose={() => setGoalMove(null)} onSave={cents => run(() => contributeGroupGoal(goalMove.id, cents * goalMove.sign), goalMove.sign > 0 ? "Added to goal" : "Withdrawn").then(ok => { if (ok) setGoalMove(null); })}/>}
+    {dialog === "manage" && <ManageDialog circle={circle} userId={userId} myRole={myRole} busy={busy} onClose={() => setDialog(null)} run={run} onConfirm={onConfirm} balance={id => net[id] ?? 0}/>}
+  </div>;
+}
+
+const rank = (m: Member) => ({ owner: 0, admin: 1, member: 2 })[m.role] ?? 2;
+
+function MemberLine({ member, you, balance }: { member: Member; you: boolean; balance: number }) {
+  const s = member.status || {};
+  const health = s.health ?? (s.budgetPct !== undefined ? healthFromBudget(s.budgetPct) : null);
+  return <li className="fg-row">
+    <span className="circle-avatar" aria-hidden="true">{member.display_name.slice(0, 1).toUpperCase()}</span>
+    <span className="fg-grow"><strong>{member.display_name}{you && <small className="fg-you"> (you)</small>}</strong>
+      <small>{member.role !== "member" && <span className="fg-role">{member.role === "owner" ? <Crown size={12}/> : <Shield size={12}/>} {roleLabel[member.role]}</span>}{health ? ` ${healthLabel[health]}` : ""}{s.goal ? ` · ${s.goal.name} ${s.goal.pct}%` : ""}{s.daysLogged !== undefined ? ` · ${s.daysLogged} ${s.daysLogged === 1 ? "day" : "days"} logged` : ""}</small></span>
+    <span className={`fg-amount ${balance > 0 ? "fg-pos" : ""}`}>{balance === 0 ? "Even" : balance > 0 ? `+${money(balance)}` : `−${money(-balance)}`}</span>
+  </li>;
+}
+
+function ExpenseDialog({ circle, userId, busy, onClose, onSave }: { circle: Circle; userId: string; busy: boolean; onClose: () => void; onSave: (title: string, cents: number, paidBy: string, split: string[], date: string) => void }) {
+  const [title, setTitle] = useState("");
+  const [amount, setAmount] = useState("");
+  const [paidBy, setPaidBy] = useState(userId);
+  const [date, setDate] = useState(todayInManila());
+  const [split, setSplit] = useState<string[]>(circle.circle_members.map(m => m.user_id));
+  const cents = toCents(amount) || 0;
+  const shares = evenSplit(cents, split.length);
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>Add a group expense</DialogTitle><DialogDescription>Split evenly, down to the centavo. This does not change your personal budget.</DialogDescription></DialogHeader>
+    <form className="form-grid" onSubmit={event => { event.preventDefault(); if (split.length) onSave(title, cents, paidBy, split, date); }}>
+      <label>What was it for?<input required maxLength={80} placeholder="e.g. Groceries" value={title} onChange={e => setTitle(e.target.value)}/></label>
+      <label>Amount (₱)<input required type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)}/></label>
+      <label>Paid by<select value={paidBy} onChange={e => setPaidBy(e.target.value)}>{circle.circle_members.map(m => <option key={m.user_id} value={m.user_id}>{m.user_id === userId ? "You" : m.display_name}</option>)}</select></label>
+      <label>Date<input required type="date" max={todayInManila()} value={date} onChange={e => setDate(e.target.value)}/></label>
+      <fieldset className="fg-split"><legend>Split between</legend>{circle.circle_members.map(m => {
+        const i = split.indexOf(m.user_id);
+        return <label key={m.user_id}><input type="checkbox" checked={i >= 0} onChange={() => setSplit(i >= 0 ? split.filter(id => id !== m.user_id) : circle.circle_members.map(x => x.user_id).filter(id => id === m.user_id || split.includes(id)))}/> {m.user_id === userId ? "You" : m.display_name}{i >= 0 && cents ? <span className="fg-amount">{money(shares[i])}</span> : null}</label>;
+      })}</fieldset>
+      {!split.length && <p className="form-error">Pick at least one person.</p>}
+      <button className="primary-button" disabled={busy || !split.length}>{busy ? "Saving…" : "Add expense"}</button>
+    </form></DialogContent></Dialog>;
+}
+
+function GoalDialog({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (name: string, cents: number, due: string | null) => void }) {
+  const [name, setName] = useState(""); const [target, setTarget] = useState(""); const [due, setDue] = useState("");
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>New group goal</DialogTitle><DialogDescription>Everyone in the group can add to it.</DialogDescription></DialogHeader>
+    <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(name, toCents(target), due || null); }}>
+      <label>Goal name<input required maxLength={60} placeholder="e.g. Boracay trip" value={name} onChange={e => setName(e.target.value)}/></label>
+      <label>Target (₱)<input required type="number" min="1" max="10000000" step="0.01" value={target} onChange={e => setTarget(e.target.value)}/></label>
+      <label>Target date (optional)<input type="date" min={todayInManila()} value={due} onChange={e => setDue(e.target.value)}/></label>
+      <button className="primary-button" disabled={busy}>Create goal</button>
+    </form></DialogContent></Dialog>;
+}
+
+function AmountDialog({ title, busy, onClose, onSave }: { title: string; busy: boolean; onClose: () => void; onSave: (cents: number) => void }) {
+  const [amount, setAmount] = useState("");
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>Group goals are tracked separately from your personal spending.</DialogDescription></DialogHeader>
+    <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(toCents(amount)); }}>
+      <label>Amount (₱)<input required autoFocus type="number" min="0.01" max="1000000" step="0.01" value={amount} onChange={e => setAmount(e.target.value)}/></label>
+      <button className="primary-button" disabled={busy}>Save</button>
+    </form></DialogContent></Dialog>;
+}
+
+function ManageDialog({ circle, userId, myRole, busy, onClose, run, onConfirm, balance }: { circle: Circle; userId?: string; myRole: Role; busy: boolean; onClose: () => void; run: (task: () => Promise<unknown>, done: string) => Promise<boolean>; onConfirm: Confirm; balance: (id: string) => number }) {
+  const [name, setName] = useState(circle.name);
+  const [icon, setIcon] = useState<GroupIcon>(circle.icon ?? "users");
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="fg-manage"><DialogHeader><DialogTitle>Manage group</DialogTitle><DialogDescription>Owners can change roles. Owners and admins can edit the group and remove members.</DialogDescription></DialogHeader>
+    <form className="form-grid" onSubmit={event => { event.preventDefault(); void run(() => updateGroup(circle.id, name, icon), "Group updated"); }}>
+      <label>Group name<input required maxLength={40} value={name} onChange={e => setName(e.target.value)}/></label>
+      <fieldset className="fg-icons"><legend>Cover icon</legend>{groupIcons.map(i => <label key={i} className={icon === i ? "active" : ""}><input type="radio" name="fg-icon" value={i} checked={icon === i} onChange={() => setIcon(i)}/><GroupIcon icon={i} size={18}/><span>{iconLabel[i]}</span></label>)}</fieldset>
+      <button className="primary-button" disabled={busy}>Save changes</button>
+    </form>
+    <h3 className="fg-manage-h">People</h3>
+    <ul className="fg-list">{circle.circle_members.filter(m => m.user_id !== userId).map(m => <li key={m.user_id} className="fg-row">
+      <span className="fg-grow"><strong>{m.display_name}</strong><small>{roleLabel[m.role]}</small></span>
+      {myRole === "owner" && <select aria-label={`Role for ${m.display_name}`} value={m.role} disabled={busy} onChange={e => {
+        const role = e.target.value as Role;
+        if (role === "owner") onConfirm({ title: `Make ${m.display_name} the owner?`, detail: "You become an admin. Only the new owner can change roles.", confirmLabel: "Hand over", onConfirm: () => run(() => setMemberRole(circle.id, m.user_id, "owner"), "Ownership handed over").then(onClose) });
+        else void run(() => setMemberRole(circle.id, m.user_id, role), "Role updated");
+      }}><option value="member">Member</option><option value="admin">Admin</option><option value="owner">Owner</option></select>}
+      {(myRole === "owner" || (myRole === "admin" && m.role === "member")) && <button type="button" className="icon-control" aria-label={`Remove ${m.display_name}`} disabled={busy} onClick={() => onConfirm({ title: `Remove ${m.display_name}?`, detail: balance(m.user_id) !== 0 ? "Their balance must be settled first." : "They stop seeing this group. Their past expenses stay.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => removeMember(circle.id, m.user_id), "Member removed") })}><Trash2 size={16}/></button>}
+    </li>)}</ul>
+  </DialogContent></Dialog>;
+}
