@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Check, ChevronLeft, ChevronRight, CircleDollarSign, Clock3, Download, FileImage, FileText, LayoutDashboard, List, MessageSquare, MoreHorizontal, Pencil, Plus, Receipt, Target, Trash2, Users, Wallet, LogOut } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Check, ChevronLeft, ChevronRight, CircleDollarSign, Clock3, Download, FileImage, FileText, LayoutDashboard, List, MessageSquare, MoreHorizontal, Pencil, Plus, Receipt, Target, Trash2, Users, Wallet, LogOut } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,7 +16,7 @@ import { CsvPanel } from "./csv-panel";
 import { emptyPlanner, type Planner } from "./planner-model";
 import { categories as baseCategories } from "./planner-model";
 import { preference, setPreference } from "./device-settings";
-import { Sparkles, UserRoundPlus, Settings2, Repeat2, CreditCard } from "lucide-react";
+import { Sparkles, UserRoundPlus, Settings2, Repeat2, CreditCard } from "@/components/icons";
 import { SplitBills } from "./split-bills";
 import { LegalDialog, LegalTopic } from "./legal";
 import { Onboarding } from "./onboarding";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Download, FileImage, Plus, Trash2, Users } from "lucide-react";
+import { Check, Download, FileImage, Plus, Trash2, Users } from "@/components/icons";
 import { dayLabel, GroupSplit, money, todayInManila } from "./finance-utils";
 import { makeSplitImage } from "./split-image";
 

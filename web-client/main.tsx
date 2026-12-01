@@ -12,10 +12,13 @@ import "../app/typography.css";
 import "../app/layout.css";
 import "../app/polish.css";
 import "../app/circles.css";
+import "../app/v2.css";
 import { offlineStore } from "../app/offline-store";
+import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
 
-document.documentElement.dataset.theme = "light";
+document.documentElement.dataset.theme = preference("theme", "dark") === "light" ? "light" : "dark";
+if (document.documentElement.dataset.theme === "light") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#ffffff");
 window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); (window as Window & { evenfoldInstall?: Event }).evenfoldInstall = event; });
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => { void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}); });

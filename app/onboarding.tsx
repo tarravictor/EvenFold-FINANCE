@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const steps = [
   { selector: ".week-toolbar", title: "Pick a week", detail: "The Tuesday–Saturday dates move forward each week. Use the arrows to revisit another week." },
   { selector: ".dash-stats", title: "See what matters", detail: "Spending, money owed to you, active goals, and your net balance for this week." },
-  { selector: ".dash-actions", title: "Record and split", detail: "Add an expense, record money you lent, or export a report." },
+  { selector: ".dash-actions", title: "Quick actions", detail: "Add an expense, record money you lent, split a bill, or jump to goals and friends in one tap." },
   { selector: ".bottom-nav, .side-nav", title: "Find every tool", detail: "Activity, To collect, Split bills, Goals, Reports, and Settings are always one tap away." },
 ];
 
