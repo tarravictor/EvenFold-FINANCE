@@ -218,3 +218,11 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 @media(max-width:480px){:root[data-theme] .report-buttons{width:100%}:root[data-theme] .report-buttons>*{flex:1 1 140px}}
 /* Phone Home screen keeps only the Spent card, Where it went and Recent activity. Desktop keeps everything. */
 @media(max-width:870px){.wallet-overview :is(.dash-stats,.dash-owes-card,.dash-goals-card,.about-card){display:none!important}}
+/* Footer: logo over the copyright line. Phones drop the link row (desktop keeps it). */
+.app-footer .footer-brand{display:flex;align-items:center;gap:10px}
+.app-footer .footer-brand img{display:block;width:32px;height:32px;border-radius:8px;flex:none}
+@media(max-width:870px){
+  :root[data-theme] .app-footer{justify-content:center;text-align:center}
+  .app-footer .footer-brand{flex-direction:column;gap:8px;width:100%}
+  .app-footer .footer-links{display:none!important}
+}
