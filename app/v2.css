@@ -183,10 +183,11 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   .bottom-nav .nav-add>span img{display:block;width:56px!important;height:56px!important;border-radius:50%!important}
 }
 
-/* Mobile Overview: no page heading (kept for screen readers), so the week picker sits under the header. */
+/* Home: no page heading on any screen (kept for screen readers), so the week picker leads. */
+.content:has(.wallet-overview[data-state=active]) .page-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media(max-width:870px){
-  .content:has(.wallet-overview) .page-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .content:has(.wallet-overview){padding-top:16px!important}
+  .content:has(.wallet-overview[data-state=active]) .page-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .content:has(.wallet-overview[data-state=active]){padding-top:16px!important}
 }
 
 /* Bottom nav tabs: outline icons at rest; the open tab gets the solid icon, ink label and a mint marker. */
@@ -217,7 +218,6 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme] .report-buttons :is(button,a){white-space:nowrap}
 @media(max-width:480px){:root[data-theme] .report-buttons{width:100%}:root[data-theme] .report-buttons>*{flex:1 1 140px}}
 /* Phone Home screen keeps only the Spent card, Where it went and Recent activity. Desktop keeps everything. */
-@media(max-width:870px){.wallet-overview :is(.dash-stats,.dash-owes-card,.dash-goals-card,.about-card){display:none!important}}
 /* Footer: logo over the copyright line. Phones drop the link row (desktop keeps it). */
 .app-footer .footer-brand{display:flex;align-items:center;gap:10px}
 .app-footer .footer-brand img{display:block;width:32px;height:32px;border-radius:8px;flex:none}
@@ -225,4 +225,67 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   :root[data-theme] .app-footer{justify-content:center;text-align:center}
   .app-footer .footer-brand{flex-direction:column;gap:8px;width:100%}
   .app-footer .footer-links{display:none!important}
+}
+/* Desktop matches: Help, Privacy and Terms live in Settings on every screen. */
+.app-footer .footer-links{display:none!important}
+
+/* ---------- Desktop to match the phone ----------
+   Same five destinations up front, an Add button that mirrors the phone's mint circle,
+   the account at the bottom of the rail where the phone has its Account tab. */
+.side-add{display:none}
+@media(min-width:871px){
+  :root[data-theme] .sidebar{display:flex!important;flex-direction:column}
+  .side-add{display:flex;align-items:center;gap:12px;margin:20px 4px 16px;padding:6px 16px 6px 6px;min-height:52px;border:0;border-radius:999px;background:var(--v2-accent);color:var(--v2-accent-ink);font-weight:700;font-size:15px;box-shadow:0 6px 16px -8px rgba(17,17,17,.35);transition:transform .15s ease,box-shadow .15s ease}
+  .side-add:hover{transform:translateY(-1px);box-shadow:0 10px 20px -10px rgba(17,17,17,.4)}
+  .side-add:focus-visible{outline:2px solid var(--v2-ink);outline-offset:3px}
+  .side-add>span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--v2-surface);color:var(--v2-ink);flex:none}
+  :root[data-theme] .side-nav{gap:2px}
+  :root[data-theme] .side-nav button{min-height:44px;border-radius:12px!important;font-weight:500;gap:12px!important}
+  :root[data-theme] .side-nav button[data-state=active]{font-weight:700;box-shadow:inset 3px 0 0 var(--v2-accent)!important;border:1px solid var(--v2-line)!important}
+  :root[data-theme] .side-nav button[data-state=active] svg{color:var(--v2-ink)!important}
+  :root[data-theme] .sidebar-bottom{margin-top:auto;padding:12px 4px 0!important;border-top:1px solid var(--v2-line)!important}
+  .side-account{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:12px;background:transparent;color:var(--v2-ink);text-align:left}
+  .side-account:hover{background:var(--v2-surface)}
+  .side-account>span:nth-child(2){display:grid;min-width:0;flex:1}
+  .side-account b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side-account small{font-size:12px;color:var(--v2-muted)}
+  .side-account>svg{color:var(--v2-muted);flex:none}
+  .side-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--v2-surface-2);border:1px solid var(--v2-line);font-weight:700;flex:none}
+  /* The sidebar Add replaces the heading button. */
+  .heading-add{display:none!important}
+  /* Calmer page headings, same scale family as the phone. */
+  :root[data-theme] .page-heading{margin-bottom:20px!important}
+  :root[data-theme] .page-heading h1{font-size:30px!important;line-height:36px!important;letter-spacing:-.02em}
+  /* One readable column width for every screen. */
+  :root[data-theme] .content{max-width:1080px!important;margin-inline:auto}
+  /* Home: Spent card, then categories and recent activity side by side. */
+  .dash-grid{align-items:start}
+}
+@media(min-width:871px) and (max-width:1080px){
+  .side-add{justify-content:center;padding:6px;margin-inline:auto;width:52px;font-size:0;gap:0}
+  .side-add>span{background:transparent;color:var(--v2-accent-ink)}
+  .side-account{justify-content:center}
+  .side-account>span:nth-child(2),.side-account>svg{display:none}
+}
+
+/* ---------- Phone polish to match desktop ---------- */
+@media(max-width:870px){
+  /* Every page except Home gets a compact title, like the desktop headings. */
+  :root[data-theme] .page-heading h1{font-size:24px!important;line-height:30px!important;letter-spacing:-.02em}
+  :root[data-theme] .heading-copy{font-size:14px!important;line-height:20px!important}
+  /* Goal cards: the two actions sit side by side. */
+  :root[data-theme] .goal-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  :root[data-theme] .goal-actions>*{margin:0!important;width:auto!important}
+  /* Settings: no tall empty status line between sections. */
+  .settings-stack>p[role=status]:empty{display:none}
+}
+@media(max-width:639px){
+  /* Activity rows: icon, name and amount on one line; edit and delete tucked under the amount. */
+  :root[data-theme] .transaction{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto auto;grid-template-areas:"sym name value value" "sym name edit del";gap:4px 10px!important;align-items:start!important;padding:12px 0!important}
+  :root[data-theme] .transaction-symbol{grid-area:sym;width:36px!important;height:36px!important;align-self:start}
+  :root[data-theme] .transaction-name{grid-area:name;min-width:0}
+  :root[data-theme] .transaction-value{grid-area:value;text-align:right;margin:0!important}
+  :root[data-theme] .transaction>.delete-button:nth-of-type(1){grid-area:edit}
+  :root[data-theme] .transaction>.delete-button:nth-of-type(2){grid-area:del}
+  :root[data-theme] .transaction>.delete-button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;justify-self:end}
 }
