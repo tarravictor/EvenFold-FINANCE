@@ -12,6 +12,7 @@ import "../app/typography.css";
 import "../app/layout.css";
 import "../app/polish.css";
 import "../app/circles.css";
+import "../app/friends.css";
 import "../app/v2.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
@@ -140,7 +141,8 @@ function App() {
         expires_at: Number(hash.get("expires_at")) || Math.floor(Date.now() / 1000) + Number(hash.get("expires_in") || 3600),
         expires_in: Number(hash.get("expires_in")) || undefined,
       } : null;
-      if (window.location.hash) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      // Clear only sign-in hashes. Invite links (#join=, #friend=) must survive until the app reads them.
+      if (hashSession || hashError || hash.has("access_token")) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
       if (hashError) { setMessage(hashError); setChecking(false); return; }
       if (hashSession) {
         try {
