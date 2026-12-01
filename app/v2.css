@@ -1,22 +1,25 @@
 /* EvenFold 2.0 theme. Loaded last, so these tokens are the final word.
-   Black base, white type, one mint accent used sparingly. Dark by default, light on request.
+   Off-white base, white cards, one mint accent used sparingly. Light by default, dark on request.
    Status colours (danger, warn) are functional only and always paired with a text label. */
-:root,:root[data-theme=dark]{
+:root,:root[data-theme=light]{
+  color-scheme:light;
+  --v2-bg:#f4f5f7;--v2-surface:#ffffff;--v2-surface-2:#eef0f3;--v2-line:#e5e7eb;
+  /* Muted is #5F6672, a touch darker than the brief's #6B7280, which measures 4.43:1 on #F4F5F7 (AA needs 4.5). */
+  --v2-ink:#111111;--v2-muted:#5f6672;--v2-subtle:#5f6672;
+  /* Mint fills (buttons, the Add button) carry #111 text (12.9:1). Mint text on white is 1.5:1, so accent text uses #037A4B (5.4:1). */
+  --v2-accent:#2df29f;--v2-accent-ink:#111111;--v2-accent-text:#037a4b;--v2-accent-soft:rgba(3,122,75,.08);
+  --v2-danger:#c42b2b;--v2-warn:#9a6700;
+  --v2-shadow:0 24px 48px -16px rgba(17,17,17,.14);
+  --icon-stroke:1;
+}
+:root[data-theme=dark]{
   color-scheme:dark;
   --v2-bg:#0e0f13;--v2-surface:#16181d;--v2-surface-2:#1e2127;--v2-line:#2a2e36;
   --v2-ink:#f5f7f8;--v2-muted:#a0a6b0;--v2-subtle:#7e848e;
   --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#2df29f;--v2-accent-soft:rgba(45,242,159,.12);
   --v2-danger:#ff7a7a;--v2-warn:#f5c45c;
   --v2-shadow:0 24px 48px -12px rgba(0,0,0,.6);
-  --icon-stroke:1.5;
-}
-:root[data-theme=light]{
-  color-scheme:light;
-  --v2-bg:#ffffff;--v2-surface:#f6f7f8;--v2-surface-2:#eceef1;--v2-line:#e0e3e8;
-  --v2-ink:#0e0f13;--v2-muted:#545a64;--v2-subtle:#6b717b;
-  --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#037a4b;--v2-accent-soft:rgba(3,122,75,.08);
-  --v2-danger:#c42b2b;--v2-warn:#9a6700;
-  --v2-shadow:0 24px 48px -16px rgba(14,15,19,.18);
+  --icon-stroke:1;
 }
 /* Feed the app's existing token families from the v2 palette. */
 :root,:root[data-theme]{
@@ -135,3 +138,46 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme] .report-visual{background:var(--v2-surface-2)!important}
 :root[data-theme] .split-totals span{background:var(--v2-surface-2)!important;color:var(--v2-muted)!important;border:1px solid var(--v2-line)!important}
 :root[data-theme] .split-totals b{color:var(--v2-ink)!important}
+
+/* Icons: exactly 1px strokes at every size (the brief asks for 1px hairlines). */
+.hl-icon :is(path,line,circle,rect,polyline,polygon,ellipse){vector-effect:non-scaling-stroke}
+
+/* ---------- Mobile annotations (Dec 2026) ---------- */
+/* Quick actions live inside the Spent this week card: figure and budget first, then the icon grid, then the chart. */
+.dash-hero{grid-template-areas:"main" "actions" "days"}
+.dash-hero-main{grid-area:main}.dash-hero .v2-actions{grid-area:actions}.dash-hero .dash-days{grid-area:days}
+@media(min-width:700px){.dash-hero{grid-template-areas:"main days" "actions actions";row-gap:var(--sp-3)}}
+.dash-hero .v2-actions{padding-top:var(--sp-3);border-top:1px solid var(--v2-line)}
+.dash-hero .v2-actions ul{margin:0}
+.v2-action-ring{border-color:color-mix(in srgb,var(--v2-ink) 16%,transparent);background:transparent}
+.v2-action-label{color:var(--v2-muted);text-align:center}
+
+@media(max-width:870px){
+  /* Compact sticky header. */
+  :root[data-theme] .app-top{position:sticky!important;top:0;z-index:40;height:56px!important;padding:0 16px!important}
+  :root[data-theme] .mobile-brand .logo-img{width:32px!important;height:32px!important}
+  :root[data-theme] .mobile-brand b{font-size:16px!important;line-height:18px!important}
+  :root[data-theme] .mobile-brand small{font-size:10px!important;line-height:12px!important}
+  :root[data-theme] .app-top-actions>*{width:36px!important;height:36px!important;min-height:36px!important;min-width:36px!important}
+  /* Week picker on one row: date left, arrows right. */
+  :root[data-theme] .week-toolbar{flex-wrap:nowrap!important;align-items:center!important;padding:10px 12px!important}
+  :root[data-theme] .week-controls{flex:none}
+  :root[data-theme] .week-controls button{width:40px!important;height:40px!important;min-width:40px!important}
+  /* Tighter gap between the page heading and the week picker. */
+  .page-heading{margin-bottom:12px!important;gap:12px!important}
+  .heading-copy{margin-top:4px!important}
+  .week-toolbar{margin-bottom:12px!important}
+  /* Spent this week card: balanced spacing now that it holds the icon grid. */
+  .dash-hero{gap:16px!important;padding:20px 16px 16px!important}
+  .dash-hero-figure{font-size:40px;line-height:48px}
+  .dash-hero .v2-actions ul{gap:16px 4px}
+  .dash-hero .dash-days{min-height:112px}
+  /* Bottom nav: fixed, solid, hairline top border, safe-area aware. Content scrolls fully above it. */
+  :root[data-theme] .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:50;background:var(--v2-surface)!important;backdrop-filter:none!important;border-top:1px solid var(--v2-line)!important;box-shadow:none!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;min-height:64px!important;overflow:visible!important}
+  :root[data-theme] .content{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+  :root[data-theme] .app-footer{margin-bottom:0}
+  /* The Add button floats over the nav's top edge without covering labels. */
+  .bottom-nav .nav-add{position:relative;align-self:start!important}
+  :root[data-theme] .bottom-nav .nav-add>span{width:56px!important;height:56px!important;margin-top:-26px!important;border-radius:999px!important;border:4px solid var(--v2-surface);box-sizing:border-box}
+  .bottom-nav .nav-add>span img{width:24px!important;height:24px!important;border-radius:0!important}
+}

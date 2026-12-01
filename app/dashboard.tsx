@@ -80,6 +80,18 @@ export function Dashboard(p: DashboardProps) {
             </button>
           : <button type="button" className="dash-cta-link" onClick={p.onBudget}>Set a weekly budget <ArrowRight size={14}/></button>)}
       </div>
+      <nav className="dash-actions v2-actions" aria-label="Quick actions">
+        <ul>{([
+          ["Add expense", ArrowUpRight, p.onAddExpense],
+          ["Money lent", ArrowDownLeft, p.onAddLoan],
+          ["Split a bill", Split, () => p.go("splits")],
+          ["To collect", HandCoins, () => p.go("collect")],
+          ["Goals", Target, () => p.go("goals")],
+          ["Friends", Users, () => p.go("circles")],
+          ["Activity", List, () => p.go("activity")],
+          ["Export", Download, p.onExport],
+        ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
+      </nav>
       <div className="dash-days" role="group" aria-label="Spending by day this week">
         {p.daily.map(d => { const height = maxDay ? Math.max(d.spent ? 8 : 2, d.spent / maxDay * 72) : 2; const isTop = d.date === topDay;
           return <div className="dash-day" key={d.date} data-today={d.date === p.today}>
@@ -107,19 +119,6 @@ export function Dashboard(p: DashboardProps) {
         <small>{net === null ? "Add a budget to see this" : "Budget left plus money owed to you"}</small>
       </button>
     </section>
-
-    <nav className="dash-actions v2-actions" aria-label="Quick actions">
-      <ul>{([
-        ["Add expense", ArrowUpRight, p.onAddExpense],
-        ["Money lent", ArrowDownLeft, p.onAddLoan],
-        ["Split a bill", Split, () => p.go("splits")],
-        ["To collect", HandCoins, () => p.go("collect")],
-        ["Goals", Target, () => p.go("goals")],
-        ["Friends", Users, () => p.go("circles")],
-        ["Activity", List, () => p.go("activity")],
-        ["Export", Download, p.onExport],
-      ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
-    </nav>
 
     <div className="dash-grid">
       <section className="dash-card" aria-labelledby="dash-cat">
