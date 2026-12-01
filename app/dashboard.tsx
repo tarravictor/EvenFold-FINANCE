@@ -134,7 +134,7 @@ export function Dashboard(p: DashboardProps) {
           : <Empty title="No spending yet" hint="Your categories will show up here once you add an expense." action="Add expense" onAction={p.onAddExpense}/>}
       </section>
 
-      <section className="dash-card">
+      <section className="dash-card dash-owes-card">
         <Head kicker="Utang" title="Who owes me" link="See all" onLink={() => p.go("collect")}/>
         {rows.length ? <ul className="dash-people">{rows.map(([name, r]) => <li key={name}>
           <span className="dash-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
@@ -144,7 +144,7 @@ export function Dashboard(p: DashboardProps) {
           : <Empty title="Nobody owes you" hint="Lent money to a friend? Record it so you don't forget." action="Record a loan" onAction={p.onAddLoan}/>}
       </section>
 
-      <section className="dash-card">
+      <section className="dash-card dash-goals-card">
         <Head kicker="Saving for" title="Goals" link="See goals" onLink={() => p.go("goals")}/>
         {p.goals.length ? <ul className="dash-goals">{p.goals.slice(0, 4).map(g => { const share = Math.min(100, Math.round(g.savedCents / g.targetCents * 100)); const left = Math.max(0, g.targetCents - g.savedCents); return <li key={g.id}>
           <div className="dash-goal-row"><strong>{g.name}</strong><b className="num">{share}%</b></div>

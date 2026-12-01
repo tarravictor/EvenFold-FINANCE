@@ -216,3 +216,5 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 .fg-note>svg{flex:none;margin-top:2px}
 :root[data-theme] .report-buttons :is(button,a){white-space:nowrap}
 @media(max-width:480px){:root[data-theme] .report-buttons{width:100%}:root[data-theme] .report-buttons>*{flex:1 1 140px}}
+/* Phone Home screen keeps only the Spent card, Where it went and Recent activity. Desktop keeps everything. */
+@media(max-width:870px){.wallet-overview :is(.dash-stats,.dash-owes-card,.dash-goals-card,.about-card){display:none!important}}
