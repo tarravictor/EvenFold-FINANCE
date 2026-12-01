@@ -178,6 +178,6 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   :root[data-theme] .app-footer{margin-bottom:0}
   /* The Add button floats over the nav's top edge without covering labels. */
   .bottom-nav .nav-add{position:relative;align-self:start!important}
-  :root[data-theme] .bottom-nav .nav-add>span{width:56px!important;height:56px!important;margin-top:-26px!important;border-radius:999px!important;border:4px solid var(--v2-surface);box-sizing:border-box}
-  .bottom-nav .nav-add>span img{width:24px!important;height:24px!important;border-radius:0!important}
+  :root[data-theme] .bottom-nav .nav-add>span{width:64px!important;height:64px!important;margin-top:-30px!important;border-radius:50%!important;background:var(--v2-surface)!important;padding:4px;box-sizing:border-box;box-shadow:0 6px 16px -6px rgba(17,17,17,.25)!important;overflow:hidden}
+  .bottom-nav .nav-add>span img{display:block;width:56px!important;height:56px!important;border-radius:50%!important}
 }
