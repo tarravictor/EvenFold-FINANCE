@@ -1,22 +1,25 @@
 /* EvenFold 2.0 theme. Loaded last, so these tokens are the final word.
-   Black base, white type, one mint accent used sparingly. Dark by default, light on request.
+   Off-white base, white cards, one mint accent used sparingly. Light by default, dark on request.
    Status colours (danger, warn) are functional only and always paired with a text label. */
-:root,:root[data-theme=dark]{
+:root,:root[data-theme=light]{
+  color-scheme:light;
+  --v2-bg:#f4f5f7;--v2-surface:#ffffff;--v2-surface-2:#eef0f3;--v2-line:#e5e7eb;
+  /* Muted is #5F6672, a touch darker than the brief's #6B7280, which measures 4.43:1 on #F4F5F7 (AA needs 4.5). */
+  --v2-ink:#111111;--v2-muted:#5f6672;--v2-subtle:#5f6672;
+  /* Mint fills (buttons, the Add button) carry #111 text (12.9:1). Mint text on white is 1.5:1, so accent text uses #037A4B (5.4:1). */
+  --v2-accent:#2df29f;--v2-accent-ink:#111111;--v2-accent-text:#037a4b;--v2-accent-soft:rgba(3,122,75,.08);
+  --v2-danger:#c42b2b;--v2-warn:#9a6700;
+  --v2-shadow:0 24px 48px -16px rgba(17,17,17,.14);
+  --icon-stroke:1;
+}
+:root[data-theme=dark]{
   color-scheme:dark;
   --v2-bg:#0e0f13;--v2-surface:#16181d;--v2-surface-2:#1e2127;--v2-line:#2a2e36;
   --v2-ink:#f5f7f8;--v2-muted:#a0a6b0;--v2-subtle:#7e848e;
   --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#2df29f;--v2-accent-soft:rgba(45,242,159,.12);
   --v2-danger:#ff7a7a;--v2-warn:#f5c45c;
   --v2-shadow:0 24px 48px -12px rgba(0,0,0,.6);
-  --icon-stroke:1.5;
-}
-:root[data-theme=light]{
-  color-scheme:light;
-  --v2-bg:#ffffff;--v2-surface:#f6f7f8;--v2-surface-2:#eceef1;--v2-line:#e0e3e8;
-  --v2-ink:#0e0f13;--v2-muted:#545a64;--v2-subtle:#6b717b;
-  --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#037a4b;--v2-accent-soft:rgba(3,122,75,.08);
-  --v2-danger:#c42b2b;--v2-warn:#9a6700;
-  --v2-shadow:0 24px 48px -16px rgba(14,15,19,.18);
+  --icon-stroke:1;
 }
 /* Feed the app's existing token families from the v2 palette. */
 :root,:root[data-theme]{
@@ -115,14 +118,15 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme] .mobile-add{background:var(--v2-accent)!important;color:var(--v2-accent-ink)!important;box-shadow:none!important}
 
 /* ---------- Overview: monochrome icon grid ---------- */
-.v2-actions ul{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 8px;margin:8px 0;padding:0;list-style:none;width:100%}
+.v2-actions ul{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:24px 8px;margin:8px 0;padding:0;list-style:none;width:100%}
 .v2-actions li{display:flex;justify-content:center}
 .v2-actions button{display:flex!important;flex-direction:column;align-items:center;gap:8px;min-height:0!important;padding:4px!important;background:none!important;border:0!important;color:var(--v2-muted)!important;font-size:12px;line-height:16px;border-radius:12px;flex:none!important}
 .v2-action-ring{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--v2-line);color:var(--v2-ink);transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
 .v2-actions button:hover .v2-action-ring{transform:translateY(-2px);border-color:color-mix(in srgb,var(--v2-accent) 60%,transparent)}
 .v2-actions button:hover{color:var(--v2-ink)!important}
 .v2-actions button:active .v2-action-ring{transform:scale(.95)}
-@media(max-width:700px){.v2-actions ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Seven actions on phones: four on top, three centred below. */
+@media(max-width:700px){.v2-actions ul{display:flex;flex-wrap:wrap;justify-content:center;column-gap:0!important}.v2-actions li{flex:0 0 25%;min-width:0}}
 .dash-hero-figure{letter-spacing:-.025em}
 .num,.dash-figure,.dash-hero-figure{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.v2-action-ring{transition:none}}
@@ -135,3 +139,90 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme] .report-visual{background:var(--v2-surface-2)!important}
 :root[data-theme] .split-totals span{background:var(--v2-surface-2)!important;color:var(--v2-muted)!important;border:1px solid var(--v2-line)!important}
 :root[data-theme] .split-totals b{color:var(--v2-ink)!important}
+
+/* Icons: exactly 1px strokes at every size (the brief asks for 1px hairlines). */
+.hl-icon :is(path,line,circle,rect,polyline,polygon,ellipse){vector-effect:non-scaling-stroke}
+
+/* ---------- Mobile annotations (Dec 2026) ---------- */
+/* Quick actions live inside the Spent this week card: figure and budget first, then the icon grid, then the chart. */
+.dash-hero{grid-template-areas:"main" "actions" "days"}
+.dash-hero-main{grid-area:main}.dash-hero .v2-actions{grid-area:actions}.dash-hero .dash-days{grid-area:days}
+@media(min-width:700px){.dash-hero{grid-template-areas:"main days" "actions actions";row-gap:var(--sp-3)}}
+.dash-hero .v2-actions{padding-top:var(--sp-3);border-top:1px solid var(--v2-line)}
+.dash-hero .v2-actions ul{margin:0}
+.v2-action-ring{border-color:color-mix(in srgb,var(--v2-ink) 16%,transparent);background:transparent}
+.v2-action-label{color:var(--v2-muted);text-align:center}
+
+@media(max-width:870px){
+  /* Compact sticky header. */
+  :root[data-theme] .app-top{position:sticky!important;top:0;z-index:40;height:56px!important;padding:0 16px!important}
+  :root[data-theme] .mobile-brand .logo-img{width:32px!important;height:32px!important}
+  :root[data-theme] .mobile-brand b{font-size:16px!important;line-height:18px!important}
+  :root[data-theme] .mobile-brand small{font-size:10px!important;line-height:12px!important}
+  :root[data-theme] .app-top-actions>*{width:36px!important;height:36px!important;min-height:36px!important;min-width:36px!important}
+  /* Week picker on one row: date left, arrows right. */
+  :root[data-theme] .week-toolbar{flex-wrap:nowrap!important;align-items:center!important;padding:10px 12px!important}
+  :root[data-theme] .week-controls{flex:none}
+  :root[data-theme] .week-controls button{width:40px!important;height:40px!important;min-width:40px!important}
+  /* Tighter gap between the page heading and the week picker. */
+  .page-heading{margin-bottom:12px!important;gap:12px!important}
+  .heading-copy{margin-top:4px!important}
+  .week-toolbar{margin-bottom:12px!important}
+  /* Spent this week card: balanced spacing now that it holds the icon grid. */
+  .dash-hero{gap:16px!important;padding:20px 16px 16px!important}
+  .dash-hero-figure{font-size:40px;line-height:48px}
+  .dash-hero .v2-actions ul{gap:16px 4px}
+  .dash-hero .dash-days{min-height:112px}
+  /* Bottom nav: fixed, solid, hairline top border, safe-area aware. Content scrolls fully above it. */
+  :root[data-theme] .bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:50;background:var(--v2-surface)!important;backdrop-filter:none!important;border-top:1px solid var(--v2-line)!important;box-shadow:none!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;min-height:64px!important;overflow:visible!important}
+  :root[data-theme] .content{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+  :root[data-theme] .app-footer{margin-bottom:0}
+  /* The Add button floats over the nav's top edge without covering labels. */
+  .bottom-nav .nav-add{position:relative;align-self:start!important}
+  :root[data-theme] .bottom-nav .nav-add>span{width:64px!important;height:64px!important;margin-top:-30px!important;border-radius:50%!important;background:var(--v2-surface)!important;padding:4px;box-sizing:border-box;box-shadow:0 6px 16px -6px rgba(17,17,17,.25)!important;overflow:hidden}
+  .bottom-nav .nav-add>span img{display:block;width:56px!important;height:56px!important;border-radius:50%!important}
+}
+
+/* Mobile Overview: no page heading (kept for screen readers), so the week picker sits under the header. */
+@media(max-width:870px){
+  .content:has(.wallet-overview) .page-heading{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .content:has(.wallet-overview){padding-top:16px!important}
+}
+
+/* Bottom nav tabs: outline icons at rest; the open tab gets the solid icon, ink label and a mint marker. */
+@media(max-width:870px){
+  :root[data-theme] .bottom-nav button:not(.nav-add){position:relative;gap:4px!important;color:var(--v2-muted)!important;font-weight:500!important}
+  :root[data-theme] .bottom-nav button.active{color:var(--v2-ink)!important;font-weight:700!important}
+  :root[data-theme] .bottom-nav button.active svg{color:var(--v2-ink)!important}
+  :root[data-theme] .bottom-nav button.active::before{content:"";position:absolute;top:-7px;left:50%;width:24px;height:3px;margin-left:-12px;border-radius:0 0 3px 3px;background:var(--v2-accent)}
+}
+
+/* To collect banner now sits on a white card: give its text the v2 colours. */
+:root[data-theme] .collect-banner{color:var(--v2-ink)!important}
+:root[data-theme] .collect-banner :is(span,p){color:var(--v2-muted)!important}
+:root[data-theme] .collect-banner strong{color:var(--v2-ink)!important}
+:root[data-theme] .collect-symbol{background:var(--v2-surface-2)!important;color:var(--v2-accent-text)!important}
+
+/* Narrow screens: rows keep text readable and wrap actions onto their own line instead of squeezing the text. */
+.fg .fg-row>.fg-grow{flex:1 1 140px}
+.fg .fg-friend .fg-share{margin-left:auto}
+@media(max-width:480px){
+  .fg .fg-friend .fg-share{margin-left:52px;flex:1 1 calc(100% - 124px);min-width:0;white-space:nowrap}
+  .fg .fg-friend .fg-share select{flex:1;min-width:120px;width:100%}
+  .fg .fg-expense .fg-grow{flex-basis:calc(100% - 60px)}
+  .fg .fg-expense .fg-amount{margin-left:52px}
+  .fg .fg-expense .icon-control{margin-left:auto}
+}
+.fg-note>svg{flex:none;margin-top:2px}
+:root[data-theme] .report-buttons :is(button,a){white-space:nowrap}
+@media(max-width:480px){:root[data-theme] .report-buttons{width:100%}:root[data-theme] .report-buttons>*{flex:1 1 140px}}
+/* Phone Home screen keeps only the Spent card, Where it went and Recent activity. Desktop keeps everything. */
+@media(max-width:870px){.wallet-overview :is(.dash-stats,.dash-owes-card,.dash-goals-card,.about-card){display:none!important}}
+/* Footer: logo over the copyright line. Phones drop the link row (desktop keeps it). */
+.app-footer .footer-brand{display:flex;align-items:center;gap:10px}
+.app-footer .footer-brand img{display:block;width:32px;height:32px;border-radius:8px;flex:none}
+@media(max-width:870px){
+  :root[data-theme] .app-footer{justify-content:center;text-align:center}
+  .app-footer .footer-brand{flex-direction:column;gap:8px;width:100%}
+  .app-footer .footer-links{display:none!important}
+}

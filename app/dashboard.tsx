@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, List, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "@/components/icons";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, Wallet, type LucideIcon } from "@/components/icons";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
 
 const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt };
@@ -80,6 +80,17 @@ export function Dashboard(p: DashboardProps) {
             </button>
           : <button type="button" className="dash-cta-link" onClick={p.onBudget}>Set a weekly budget <ArrowRight size={14}/></button>)}
       </div>
+      <nav className="dash-actions v2-actions" aria-label="Quick actions">
+        <ul>{([
+          ["Add expense", ArrowUpRight, p.onAddExpense],
+          ["Money lent", ArrowDownLeft, p.onAddLoan],
+          ["Split a bill", Split, () => p.go("splits")],
+          ["To collect", HandCoins, () => p.go("collect")],
+          ["Goals", Target, () => p.go("goals")],
+          ["Friends", Users, () => p.go("circles")],
+          ["Export", Download, p.onExport],
+        ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
+      </nav>
       <div className="dash-days" role="group" aria-label="Spending by day this week">
         {p.daily.map(d => { const height = maxDay ? Math.max(d.spent ? 8 : 2, d.spent / maxDay * 72) : 2; const isTop = d.date === topDay;
           return <div className="dash-day" key={d.date} data-today={d.date === p.today}>
@@ -108,19 +119,6 @@ export function Dashboard(p: DashboardProps) {
       </button>
     </section>
 
-    <nav className="dash-actions v2-actions" aria-label="Quick actions">
-      <ul>{([
-        ["Add expense", ArrowUpRight, p.onAddExpense],
-        ["Money lent", ArrowDownLeft, p.onAddLoan],
-        ["Split a bill", Split, () => p.go("splits")],
-        ["To collect", HandCoins, () => p.go("collect")],
-        ["Goals", Target, () => p.go("goals")],
-        ["Friends", Users, () => p.go("circles")],
-        ["Activity", List, () => p.go("activity")],
-        ["Export", Download, p.onExport],
-      ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
-    </nav>
-
     <div className="dash-grid">
       <section className="dash-card" aria-labelledby="dash-cat">
         <Head kicker="This week" title="Where it went"/>
@@ -136,7 +134,7 @@ export function Dashboard(p: DashboardProps) {
           : <Empty title="No spending yet" hint="Your categories will show up here once you add an expense." action="Add expense" onAction={p.onAddExpense}/>}
       </section>
 
-      <section className="dash-card">
+      <section className="dash-card dash-owes-card">
         <Head kicker="Utang" title="Who owes me" link="See all" onLink={() => p.go("collect")}/>
         {rows.length ? <ul className="dash-people">{rows.map(([name, r]) => <li key={name}>
           <span className="dash-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
@@ -146,7 +144,7 @@ export function Dashboard(p: DashboardProps) {
           : <Empty title="Nobody owes you" hint="Lent money to a friend? Record it so you don't forget." action="Record a loan" onAction={p.onAddLoan}/>}
       </section>
 
-      <section className="dash-card">
+      <section className="dash-card dash-goals-card">
         <Head kicker="Saving for" title="Goals" link="See goals" onLink={() => p.go("goals")}/>
         {p.goals.length ? <ul className="dash-goals">{p.goals.slice(0, 4).map(g => { const share = Math.min(100, Math.round(g.savedCents / g.targetCents * 100)); const left = Math.max(0, g.targetCents - g.savedCents); return <li key={g.id}>
           <div className="dash-goal-row"><strong>{g.name}</strong><b className="num">{share}%</b></div>
