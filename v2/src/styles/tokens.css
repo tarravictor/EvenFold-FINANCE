@@ -1,0 +1,38 @@
+/* EvenFold v2.0 design tokens. RGB triplets so Tailwind can apply alpha. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: 14 15 19;          /* #0E0F13 base */
+  --surface: 22 24 29;     /* #16181D cards */
+  --surface-2: 30 33 39;   /* #1E2127 raised / hover */
+  --line: 42 46 54;        /* #2A2E36 hairline borders */
+  --ink: 245 247 248;      /* #F5F7F8 primary text */
+  --muted: 160 166 176;    /* #A0A6B0 secondary text */
+  --subtle: 126 132 142;   /* #7E848E tertiary, still AA on bg and surface */
+  --accent: 45 242 159;    /* #2DF29F the one brand accent */
+  --accent-ink: 14 15 19;  /* text on accent fills */
+  --accent-text: 45 242 159; /* accent used as text/icon */
+  --danger: 255 122 122;   /* #FF7A7A functional status only */
+  --warn: 245 196 92;      /* #F5C45C functional status only */
+  --icon-stroke: 1.5;
+  --avatar-l: 24%;
+  --shadow-pop: 0 24px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: 255 255 255;
+  --surface: 246 247 248;
+  --surface-2: 236 238 241;
+  --line: 224 227 232;
+  --ink: 14 15 19;
+  --muted: 84 90 100;      /* #545A64 */
+  --subtle: 107 113 123;  /* #6B717B */
+  --accent: 45 242 159;
+  --accent-ink: 14 15 19;
+  --accent-text: 3 122 75; /* #037A4B: mint fails contrast as text on white */
+  --danger: 196 43 43;
+  --warn: 154 103 0;
+  --shadow-pop: 0 24px 48px -16px rgb(14 15 19 / 0.18);
+  --avatar-l: 90%;
+}
