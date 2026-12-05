@@ -33,9 +33,13 @@ $$;
 revoke all on function public.is_circle_member(uuid) from public, anon;
 grant execute on function public.is_circle_member(uuid) to authenticated;
 
+drop policy if exists "members read circle" on public.circles;
 create policy "members read circle" on public.circles for select to authenticated using (public.is_circle_member(id));
+drop policy if exists "members read members" on public.circle_members;
 create policy "members read members" on public.circle_members for select to authenticated using (public.is_circle_member(circle_id));
+drop policy if exists "update own membership" on public.circle_members;
 create policy "update own membership" on public.circle_members for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "leave circle" on public.circle_members;
 create policy "leave circle" on public.circle_members for delete to authenticated using ((select auth.uid()) = user_id);
 
 create or replace function public.new_circle_code() returns text
