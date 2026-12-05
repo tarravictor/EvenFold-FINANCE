@@ -31,7 +31,7 @@ function Empty({ title, hint, action, onAction }: { title: string; hint: string;
 }
 
 function Head({ kicker, title, link, onLink }: { kicker: string; title: string; link?: string; onLink?: () => void }) {
-  return <div className="dash-head"><div><p className="mini-label">{kicker}</p><h2>{title}</h2></div>{link && <button type="button" className="link-button" onClick={onLink}>{link} <ArrowRight size={16}/></button>}</div>;
+  return <div className="dash-head" data-kicker={kicker}><h2>{title}</h2>{link && <button type="button" className="link-button" onClick={onLink}>{link} <ArrowRight size={16}/></button>}</div>;
 }
 
 export function Dashboard(p: DashboardProps) {
