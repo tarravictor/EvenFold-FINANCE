@@ -440,3 +440,7 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme] .app-footer .footer-logo small{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--v2-muted)!important}
 :root[data-theme] .app-footer .footer-copy{font-size:13px;color:var(--v2-muted)!important}
 @media(min-width:871px){.app-footer .footer-brand{gap:16px!important}}
+/* Footer is the logo alone, centred on every screen. */
+:root[data-theme] .app-footer{justify-content:center!important}
+.app-footer .footer-brand{justify-content:center;width:auto!important}
+@media(max-width:870px){:root[data-theme] .app-footer{padding-bottom:28px!important}}
