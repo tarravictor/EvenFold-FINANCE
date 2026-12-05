@@ -289,3 +289,158 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
   :root[data-theme] .transaction>.delete-button:nth-of-type(2){grid-area:del}
   :root[data-theme] .transaction>.delete-button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;justify-self:end}
 }
+
+/* ================= Spacing system (Dec 5) =================
+   One rhythm everywhere: 4px base. Cards 16px inside on phones, 24px on desktop;
+   12px between cards on phones, 16px on desktop; rows 12px tall padding. */
+:root{--gap:12px;--pad:16px;--row:12px;--card-r:16px}
+@media(min-width:871px){:root{--gap:16px;--pad:24px}}
+
+/* Top bar: just the greeting, no repeated product name. Sidebar: no "Your space" caption. */
+.app-top .top-context,.app-top .top-divider,.sidebar .nav-caption{display:none!important}
+.side-add{margin-bottom:12px!important}
+
+/* Page headings: plain names, one short line under them. */
+:root[data-theme] .page-heading{margin:0 0 var(--gap)!important;gap:4px!important;align-items:flex-end!important}
+:root[data-theme] .page-heading h1{font-weight:700}
+:root[data-theme] .heading-copy{margin:2px 0 0!important}
+
+/* Cards: same padding, radius and vertical rhythm. */
+:root[data-theme] :is(.surface,.dash-card,.dash-hero,.week-toolbar,.settings-section,.goal-card,.borrower-card,.collect-banner,.report-card,.split-form-card,.split-record,.backup-panel,.empty-state){border-radius:var(--card-r)!important}
+:root[data-theme] :is(.surface,.dash-card,.settings-section,.goal-card,.borrower-card,.split-form-card,.split-record,.backup-panel){padding:var(--pad)!important}
+:root[data-theme] .dash-hero{padding:var(--pad)!important}
+:root[data-theme] :is(.dash,.dash-grid,.goal-grid,.borrower-grid,.settings-stack,.view-content){gap:var(--gap)!important}
+:root[data-theme] .dash{display:grid}
+:root[data-theme] .week-toolbar{margin-bottom:var(--gap)!important;padding:8px 8px 8px 16px!important}
+:root[data-theme] .week-label small{display:none}
+:root[data-theme] .week-controls button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+
+/* Card headings: one title, no shouting kicker above it. */
+:root[data-theme] .dash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px!important}
+:root[data-theme] .dash-head h2,:root[data-theme] .settings-section>h2{font-size:17px!important;line-height:24px!important;font-weight:650;margin:0!important;letter-spacing:-.01em}
+:root[data-theme] .settings-section>h2{margin-bottom:4px!important}
+:root[data-theme] .dash-head .link-button{font-size:14px;padding:4px 0;min-height:32px}
+:root[data-theme] .dash-hero .mini-label{letter-spacing:.04em;font-size:12px}
+
+/* List rows: even 12px rhythm with hairline dividers, no extra boxes. */
+:root[data-theme] :is(.dash-legend li,.dash-recent li){padding:var(--row) 0!important;min-height:0!important}
+:root[data-theme] :is(.dash-legend,.dash-recent){margin:0!important}
+:root[data-theme] .dash-recent li:last-child,:root[data-theme] .dash-legend li:last-child{padding-bottom:0!important}
+:root[data-theme] .dash-stack{margin:4px 0 4px!important;height:10px!important;border-radius:999px;overflow:hidden}
+:root[data-theme] .settings-row{padding:var(--row) 0!important;gap:12px!important}
+:root[data-theme] .settings-section>p{margin:0 0 8px!important}
+
+/* Activity: tighter toolbar, search label hidden visually (placeholder says it), compact days. */
+:root[data-theme] .activity-actions{margin:0 0 var(--gap)!important;gap:8px}
+:root[data-theme] .activity-search{margin:0 0 var(--gap)!important;display:block}
+:root[data-theme] .activity-search{font-size:0}
+:root[data-theme] .activity-search input{font-size:16px;margin:0!important;width:100%}
+:root[data-theme] .activity-surface{padding:4px var(--pad)!important}
+:root[data-theme] .day-group{padding:12px 0 4px!important;margin:0!important}
+:root[data-theme] .day-group+.day-group{border-top:1px solid var(--v2-line)}
+:root[data-theme] .day-heading{margin:0 0 4px!important;align-items:baseline}
+:root[data-theme] .day-heading h2{font-size:14px!important;line-height:20px!important;font-weight:650;color:var(--v2-ink)}
+:root[data-theme] .day-heading span{font-size:13px;color:var(--v2-muted)}
+:root[data-theme] .day-group .quiet-row{margin:0 0 8px!important;padding:0!important;font-size:13px}
+:root[data-theme] .transaction+.transaction{border-top:1px solid var(--v2-line)}
+:root[data-theme] .transaction{border-bottom:0!important}
+:root[data-theme] .transaction-value small{letter-spacing:.04em;font-size:11px}
+
+/* Goals: summary line instead of label + boxed note; card head is icon, name, delete in one row. */
+:root[data-theme] .section-toolbar{margin:0 0 var(--gap)!important;align-items:center!important;gap:12px}
+.goal-summary{margin:0;font-size:15px;color:var(--v2-muted)}
+.goal-summary b{color:var(--v2-ink);font-size:20px;font-weight:700;margin-right:4px}
+.goal-note{margin:2px 0 0;font-size:13px;color:var(--v2-muted)}
+:root[data-theme] .goal-card{display:grid;gap:4px}
+:root[data-theme] .goal-card-head{display:flex!important;align-items:center;gap:10px;margin:0 0 8px!important}
+:root[data-theme] .goal-card-head h2{flex:1;min-width:0;margin:0!important;font-size:16px!important;line-height:22px!important;font-weight:650}
+:root[data-theme] .goal-icon{width:32px!important;height:32px!important;border-radius:10px!important;flex:none}
+:root[data-theme] .goal-card-head .delete-button{width:36px!important;height:36px!important;min-height:36px!important}
+:root[data-theme] .goal-card>strong{font-size:26px!important;line-height:32px!important}
+:root[data-theme] .goal-card>p{margin:0!important}
+:root[data-theme] .goal-progress-label{margin:12px 0 6px!important}
+:root[data-theme] .goal-actions{margin-top:16px!important;gap:8px!important}
+:root[data-theme] .goal-actions>*{min-height:44px;font-size:14px}
+
+/* To collect: total as a plain card, icon dropped, label on one line. */
+:root[data-theme] .collect-banner{display:grid!important;grid-template-columns:1fr;gap:12px!important;padding:var(--pad)!important;margin:0 0 var(--gap)!important}
+:root[data-theme] .collect-symbol{display:none!important}
+:root[data-theme] .collect-banner span{font-size:12px!important;letter-spacing:.04em;white-space:normal}
+:root[data-theme] .collect-banner strong{display:block;font-size:32px!important;line-height:40px!important;margin:4px 0!important}
+:root[data-theme] .collect-banner p{margin:0!important;font-size:14px}
+:root[data-theme] .collect-banner .light-button{justify-self:start;min-height:44px}
+@media(min-width:871px){:root[data-theme] .collect-banner{grid-template-columns:1fr auto;align-items:center}}
+:root[data-theme] .borrower-head{gap:12px!important;margin:0!important;padding-bottom:12px;border-bottom:1px solid var(--v2-line)}
+:root[data-theme] .borrower-lines{margin:0!important}
+:root[data-theme] .borrower-line{padding:12px 0 0!important;border:0!important;gap:8px}
+:root[data-theme] .borrower-line>div:last-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root[data-theme] .borrower-line>div:last-child>strong{display:none}
+
+/* Phone: content gutters and the gap above the bottom bar. */
+@media(max-width:870px){
+  :root[data-theme] .content{padding-left:16px!important;padding-right:16px!important;padding-top:16px!important}
+  :root[data-theme] .page-heading h1{font-size:26px!important;line-height:32px!important}
+}
+@media(min-width:871px){
+  :root[data-theme] .content{padding-top:32px!important;padding-left:40px!important;padding-right:40px!important}
+}
+:root[data-theme] .app-footer{margin-top:32px!important;padding:20px 0 8px!important}
+:root[data-theme] .goal-card{align-content:start;min-height:0!important}
+:root[data-theme] .goal-track{margin:0!important}
+:root[data-theme] .goal-actions{margin-top:12px!important}
+:root[data-theme] .dash-recent .dash-cat-icon{width:36px;height:36px;border-radius:10px}
+:root[data-theme] .dash-recent li{grid-template-columns:36px minmax(0,1fr) auto!important;gap:12px!important;align-items:center}
+:root[data-theme] .borrower-line{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap}
+:root[data-theme] .borrower-line>div:first-child{display:grid;gap:2px;min-width:0}
+:root[data-theme] .borrower-line button{min-height:36px!important;padding:0 4px}
+:root[data-theme] .goal-actions{padding:0!important;min-height:0!important;align-items:start!important;border:0!important}
+:root[data-theme] .borrower-line>div:last-child{flex-direction:row!important;align-items:center!important}
+/* Reports: drop the decorative paper illustration and marketing headline size on phones. */
+@media(max-width:870px){
+  :root[data-theme] .report-card :is(.report-art,.report-visual,.report-illustration){display:none!important}
+}
+:root[data-theme] .report-visual{display:none!important}
+:root[data-theme] .report-card{grid-template-columns:1fr!important}
+:root[data-theme] .report-info{padding:var(--pad)!important}
+:root[data-theme] .report-info h2{font-size:20px!important;line-height:28px!important;margin:0 0 4px!important;font-weight:700}
+:root[data-theme] .report-info>p{margin:0 0 16px!important;font-size:14px;color:var(--v2-muted)}
+/* Card intro text: one size everywhere (14/20, muted), no kicker over form titles. */
+:root[data-theme] :is(.split-form-card,.backup-panel,.settings-section,.report-info,.csv-panel) p:not(.form-error):not([role=status]){font-size:14px!important;line-height:20px!important;color:var(--v2-muted)}
+:root[data-theme] .split-form-card .mini-label{display:none!important}
+:root[data-theme] :is(.split-form-card,.backup-panel,.csv-panel) h2{font-size:17px!important;line-height:24px!important;margin:0 0 4px!important;font-weight:650}
+:root[data-theme] .report-switch{margin:0 0 16px!important}
+:root[data-theme] .backup-panel{margin-top:0!important}
+:root[data-theme] .backup-panel label{margin-top:12px}
+:root[data-theme] .circle-privacy p{font-size:14px!important;line-height:20px!important;color:var(--v2-muted)}
+:root[data-theme] .circle-privacy h2{font-size:17px!important;line-height:24px!important}
+:root[data-theme] .circle-toggles label{font-size:15px;line-height:22px}
+
+/* Sidebar, Dec 5 fix: Add entry is a plain full-width button lined up with the nav items;
+   the open item is a clean white row with a hairline, no clipped mint stripe. */
+@media(min-width:871px){
+  :root[data-theme] .sidebar{padding:24px 12px 16px!important}
+  :root[data-theme] .app-brand{padding:0 8px!important}
+  .side-add{width:100%!important;margin:24px 0 16px!important;padding:0 12px!important;min-height:44px!important;gap:10px!important;border-radius:12px!important;box-shadow:none!important;justify-content:flex-start;font-size:15px!important}
+  .side-add:hover{transform:none!important;box-shadow:none!important;filter:brightness(.97)}
+  .side-add>span{width:20px!important;height:20px!important;background:transparent!important;color:var(--v2-accent-ink)!important}
+  :root[data-theme] .side-nav{gap:2px;margin:0!important}
+  :root[data-theme] .side-nav button{padding:0 12px!important;min-height:40px!important;border:1px solid transparent!important;box-shadow:none!important}
+  :root[data-theme] .side-nav button[data-state=active]{box-shadow:none!important;border-color:var(--v2-line)!important;background:var(--v2-surface)!important}
+  :root[data-theme] .sidebar-bottom{padding:12px 0 0!important}
+}
+@media(min-width:871px) and (max-width:1080px){
+  .side-add{width:44px!important;padding:0!important;justify-content:center;margin-inline:auto!important}
+  :root[data-theme] .side-nav button{padding:0!important;justify-content:center!important}
+}
+/* Footer uses the same logo lockup as the sidebar, with the copyright line beside or under it. */
+.app-footer .footer-logo{display:flex!important;align-items:center;gap:10px;padding:0!important;margin:0!important}
+.app-footer .footer-logo .logo-img{width:32px!important;height:32px!important;border-radius:8px}
+.app-footer .footer-logo>span{display:grid;line-height:1.1;text-align:left}
+:root[data-theme] .app-footer .footer-logo b{font-size:16px;font-weight:700;color:var(--v2-ink)!important;letter-spacing:-.01em}
+:root[data-theme] .app-footer .footer-logo small{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--v2-muted)!important}
+:root[data-theme] .app-footer .footer-copy{font-size:13px;color:var(--v2-muted)!important}
+@media(min-width:871px){.app-footer .footer-brand{gap:16px!important}}
+/* Footer is the logo alone, centred on every screen. */
+:root[data-theme] .app-footer{justify-content:center!important}
+.app-footer .footer-brand{justify-content:center;width:auto!important}
+@media(max-width:870px){:root[data-theme] .app-footer{padding-bottom:28px!important}}
