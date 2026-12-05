@@ -36,7 +36,7 @@ async function call(path: string, method: "GET" | "POST" | "PATCH", body?: unkno
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({})) as { message?: string; code?: string };
-    if (error.code === "PGRST202" || error.code === "42P01" || error.code === "42703" || error.code === "PGRST200" || error.code === "PGRST204") throw new Error("Friends & Groups are not set up on this server yet.");
+    if (error.code === "PGRST202" || error.code === "42P01" || error.code === "42703" || error.code === "PGRST200" || error.code === "PGRST204" || error.code === "PGRST205") throw new Error("Friends & Groups are not set up on this server yet.");
     throw new Error(error.message || "Something went wrong. Please try again.");
   }
   const text = await response.text();

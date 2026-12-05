@@ -18,8 +18,9 @@ type Props = {
   onNotice: (message: string) => void;
 };
 
-// Flip to false to turn Friends & Groups on. Apply both friend_circles and friends_groups migrations first.
-export const friendsComingSoon = true;
+// Friends & Groups is on. It needs the friend_circles and friends_groups migrations (see supabase/FRIENDS_SETUP.md).
+// Set back to true to hide it behind the coming-soon card.
+export const friendsComingSoon = false;
 
 export function CirclesComingSoon() {
   return <div className="empty-state circles-soon"><span className="empty-icon"><Users size={23}/></span><strong>Friends & Groups is coming soon</strong><p>Split shared costs with your barkada, see who owes whom, save up together, and cheer each other on. Nothing about your money is shared unless you switch it on.</p></div>;
