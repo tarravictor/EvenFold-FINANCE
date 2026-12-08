@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Home from "../app/page";
-import { LegalDialog, LegalTopic } from "../app/legal";
+import { AuthScreen } from "./auth-screen";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import "../app/globals.css";
 import "../app/experience.css";
@@ -14,6 +14,7 @@ import "../app/polish.css";
 import "../app/circles.css";
 import "../app/friends.css";
 import "../app/v2.css";
+import "../app/auth.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
@@ -93,14 +94,7 @@ async function deleteAccount(token: string) {
 function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
-  const [mode, setMode] = useState<"sign-in" | "register" | "reset">("sign-in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [accepted, setAccepted] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [legal, setLegal] = useState<LegalTopic>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [profileEmail, setProfileEmail] = useState("");
@@ -192,28 +186,23 @@ function App() {
     return () => window.removeEventListener("online", refresh);
   }, []);
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
+  async function signIn(email: string, password: string) {
     setMessage("");
-    try {
-      if (mode === "reset") {
-        await auth(`recover?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email });
-        setMessage("If that email has an account, a reset link is on its way. Open it on this device to set a new password.");
-      } else if (mode === "register") {
-        if (password.length < 12) throw new Error("Use at least 12 characters for your password.");
-        const result = await auth(`signup?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email, password, data: { full_name: email.split("@")[0] } });
-        if (result.access_token) save({ ...result, expires_at: expiry(result) });
-        else setMessage("Check your email to confirm your account, then sign in.");
-      } else {
-        const result = await auth("token?grant_type=password", { email, password });
-        save({ ...result, expires_at: expiry(result) });
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Please try again.");
-    } finally {
-      setBusy(false);
-    }
+    const result = await auth("token?grant_type=password", { email, password });
+    save({ ...result, expires_at: expiry(result) });
+  }
+
+  async function signUp(fullName: string, email: string, password: string) {
+    setMessage("");
+    const result = await auth(`signup?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email, password, data: { full_name: fullName || email.split("@")[0] } });
+    if (!result.access_token) return false;
+    save({ ...result, expires_at: expiry(result) });
+    return true;
+  }
+
+  async function sendReset(email: string) {
+    setMessage("");
+    await auth(`recover?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email });
   }
 
   async function signOut() {
@@ -294,10 +283,7 @@ function App() {
     </DialogContent></Dialog>
   </>;
 
-  const heading = mode === "register" ? "Create your account" : mode === "reset" ? "Reset your password" : "Welcome back";
-  const intro = mode === "reset" ? "Enter your email and we will send you a link to choose a new password." : "Keep your spending, bills, goals, and group shares in one private space.";
-  const checks = [["12+ characters", password.length >= 12], ["A number", /\d/.test(password)], ["A letter", /[a-z]/i.test(password)]] as const;
-  return <main className="auth-page"><div className="auth-card"><div className="auth-brand"><img className="logo-img" src={`${import.meta.env.BASE_URL}app-icon.svg`} alt="" width={44} height={44}/><span>EvenFold <b>FINANCE</b></span></div><p className="mini-label">YOUR MONEY, IN FOCUS</p><h1>{heading}</h1><p>{intro}</p><form className="form-grid" onSubmit={event => void submit(event)}><label>Email address<input autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label>{mode !== "reset" && <label>Password<span className="password-field"><input autoComplete={mode === "register" ? "new-password" : "current-password"} type={showPassword ? "text" : "password"} minLength={mode === "register" ? 12 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "register" ? "At least 12 characters" : "Your password"}/><button type="button" className="password-toggle" aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? "Hide" : "Show"}</button></span></label>}{mode === "register" && <ul className="password-checks" aria-label="Password requirements">{checks.map(([label, ok]) => <li key={label} data-ok={ok}>{ok ? "✓" : "○"} {label}</li>)}</ul>}{mode === "register" && <label className="auth-consent"><input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)}/><span>I have read the <button type="button" onClick={() => setLegal("privacy")}>privacy notice</button> and agree to the <button type="button" onClick={() => setLegal("terms")}>terms and conditions</button>.</span></label>}<p role="status" aria-live="polite" className={message ? "auth-message" : "sr-only"}>{message}</p><button className="primary-button" disabled={busy || !url || !key || (mode === "register" && !checks.every(c => c[1]))}>{busy ? "Please wait..." : mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</button></form><div className="auth-links">{mode === "sign-in" && <button type="button" onClick={() => { setMode("reset"); setMessage(""); }}>Forgot your password?</button>}<button type="button" onClick={() => { setMode(mode === "sign-in" ? "register" : "sign-in"); setMessage(""); }}>{mode === "sign-in" ? "New here? Create an account" : mode === "register" ? "Already have an account? Sign in" : "Back to sign in"}</button></div>{(!url || !key) && <p className="form-error">Configure a Supabase project to enable accounts.</p>}<footer className="auth-footer"><span>© 2026 EvenFold Finance · Developed by Victor Tarra</span><button type="button" onClick={() => setLegal("privacy")}>Privacy · RA 10173</button><button type="button" onClick={() => setLegal("terms")}>Terms</button></footer></div><LegalDialog topic={legal} onClose={() => setLegal(null)}/></main>;
+  return <AuthScreen configured={Boolean(url && key)} notice={message} signIn={signIn} signUp={signUp} sendReset={sendReset}/>;
 }
 
 createRoot(document.getElementById("root")!).render(<App/>);
