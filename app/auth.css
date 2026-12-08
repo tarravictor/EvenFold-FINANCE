@@ -1,0 +1,86 @@
+/* Sign in, create account and reset password. Loaded after v2.css and built only on the --v2-* tokens,
+   so light and dark both come from the theme. Phones get one column; from 900px a quiet side panel
+   with the three things EvenFold does sits on the left. Mint is used once: the primary button. */
+.signin-page{min-height:100dvh;display:grid;grid-template-columns:1fr;background:var(--v2-bg);color:var(--v2-ink)}
+.signin-side{display:none}
+.signin-main{display:flex;flex-direction:column;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.signin-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.signin-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--v2-ink)}
+.signin-brand img{border-radius:10px;flex:none}
+.signin-brand b{font-weight:500;color:var(--v2-muted)}
+:root[data-theme] .signin-theme{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink);padding:0}
+:root[data-theme] .signin-theme:hover{background:var(--v2-surface-2)}
+
+.signin-panel{width:100%;max-width:400px;margin:0 auto;padding:40px 0 24px;flex:1}
+.signin-panel h1{font-family:var(--font-head);font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:700;margin:24px 0 8px;color:var(--v2-ink)}
+.signin-intro{margin:0 0 24px;color:var(--v2-muted);font-size:15px;line-height:1.5}
+
+/* Sign in / Create account switch */
+.signin-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--v2-surface-2);border:1px solid var(--v2-line)}
+:root[data-theme] .signin-tabs button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--v2-muted);font-size:14px;font-weight:600;padding:0 8px}
+:root[data-theme] .signin-tabs button[aria-selected=true]{background:var(--v2-surface);color:var(--v2-ink);box-shadow:0 1px 2px rgba(17,17,17,.08)}
+:root[data-theme=dark] .signin-tabs{background:var(--v2-bg)}
+:root[data-theme=dark] .signin-tabs button[aria-selected=true]{background:var(--v2-line);box-shadow:none}
+:root[data-theme] .signin-back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;color:var(--v2-muted);font-size:14px;font-weight:600}
+:root[data-theme] .signin-back:hover{color:var(--v2-ink)}
+
+/* Fields */
+.signin-form{display:flex;flex-direction:column;gap:16px}
+.signin-field{display:flex;flex-direction:column;gap:6px}
+.signin-field label,.signin-label-row label{font-size:14px;font-weight:600;color:var(--v2-ink)}
+.signin-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+:root[data-theme] .signin-form input:not([type=checkbox]){width:100%;min-height:48px;padding:0 14px;font-size:16px;border-radius:12px;border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink);box-shadow:none}
+:root[data-theme] .signin-form input::placeholder{color:var(--v2-subtle);opacity:1}
+:root[data-theme] .signin-form input:not([type=checkbox]):focus{border-color:var(--v2-ink);outline:none}
+:root[data-theme] .signin-page :is(input,button):focus-visible{outline:2px solid var(--v2-accent-text);outline-offset:2px}
+:root[data-theme] .signin-form input:not([type=checkbox]):focus-visible{outline:none;border-color:var(--v2-ink);box-shadow:0 0 0 3px var(--v2-accent-soft)}
+.signin-password{position:relative}
+:root[data-theme] .signin-password input{padding-right:52px!important}
+:root[data-theme] .signin-password button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--v2-muted);padding:0}
+:root[data-theme] .signin-password button:hover{color:var(--v2-ink);background:var(--v2-surface-2)}
+.signin-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--v2-muted)}
+.signin-checks li{display:inline-flex;align-items:center;gap:6px}
+.signin-checks li>span[aria-hidden]{width:16px;height:16px;border-radius:999px;border:1px solid var(--v2-line);display:grid;place-items:center}
+.signin-checks li[data-ok=true]{color:var(--v2-ink)}
+.signin-checks li[data-ok=true]>span[aria-hidden]{border-color:var(--v2-accent-text);color:var(--v2-accent-text)}
+.signin-consent{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:var(--v2-muted)}
+.signin-consent input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--v2-accent-text)}
+:root[data-theme] :is(.signin-consent button,.signin-link){border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--v2-accent-text);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+:root[data-theme] .signin-label-row .signin-link{font-size:13px;text-decoration:none}
+:root[data-theme] .signin-label-row .signin-link:hover{text-decoration:underline}
+.signin-error{margin:0;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45;color:var(--v2-danger);background:color-mix(in srgb,var(--v2-danger) 8%,transparent);border:1px solid color-mix(in srgb,var(--v2-danger) 25%,transparent)}
+
+/* The one mint element on the page */
+:root[data-theme] .signin-primary{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--v2-accent);color:var(--v2-accent-ink);font-size:16px;font-weight:700;margin-top:4px}
+:root[data-theme] .signin-primary:hover:not(:disabled){filter:brightness(.96)}
+:root[data-theme] .signin-primary:disabled{opacity:.45;cursor:not-allowed}
+.signin-switch{margin:20px 0 0;text-align:center;font-size:14px;color:var(--v2-muted)}
+
+/* Check your inbox */
+.signin-sent{display:flex;flex-direction:column;align-items:flex-start}
+.signin-sent-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--v2-surface);border:1px solid var(--v2-line);color:var(--v2-accent-text)}
+.signin-sent h1{margin-top:20px}
+.signin-sent p{margin:0 0 12px;color:var(--v2-muted);line-height:1.5;font-size:15px}
+.signin-sent p b{color:var(--v2-ink);font-weight:600;overflow-wrap:anywhere}
+.signin-sent .signin-hint{font-size:13px;margin-bottom:24px}
+
+.signin-foot{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap}
+:root[data-theme] .signin-foot button{border:0;background:none;padding:8px 4px;font-size:13px;color:var(--v2-muted)}
+:root[data-theme] .signin-foot button:hover{color:var(--v2-ink)}
+
+/* Desktop: side panel + form */
+@media(min-width:900px){
+  .signin-page{grid-template-columns:minmax(380px,44%) 1fr}
+  .signin-side{display:flex;flex-direction:column;justify-content:space-between;padding:40px 48px;background:var(--v2-surface);border-right:1px solid var(--v2-line)}
+  .signin-top .signin-brand{visibility:hidden}
+  .signin-main{padding:24px 32px}
+  .signin-panel{display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+  .signin-panel>:first-child{margin-top:0}
+  .signin-pitch h2{font-family:var(--font-head);font-size:36px;line-height:1.1;letter-spacing:-.02em;font-weight:700;margin:0 0 32px;color:var(--v2-ink);max-width:16ch}
+  .signin-pitch ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
+  .signin-pitch li{display:flex;gap:14px;align-items:flex-start;color:var(--v2-muted);font-size:15px;line-height:1.45}
+  .signin-pitch li svg{flex:none;margin-top:2px;color:var(--v2-ink)}
+  .signin-pitch li b{display:block;color:var(--v2-ink);font-weight:600}
+  .signin-side-foot{margin:0;font-size:13px;color:var(--v2-muted)}
+}
+@media(prefers-reduced-motion:no-preference){:root[data-theme] .signin-tabs button{transition:background .15s,color .15s}}

@@ -1,0 +1,156 @@
+import React, { useEffect, useId, useState } from "react";
+import { LegalDialog, LegalTopic } from "../app/legal";
+import { ArrowLeft, Check, Eye, EyeOff, Inbox, Moon, ShieldCheck, Sun, Users, Wallet } from "@/components/icons";
+import { preference, setPreference } from "../app/device-settings";
+
+export type AuthMode = "sign-in" | "register" | "reset";
+
+type Props = {
+  /** False when the Supabase URL or key is missing from the build. */
+  configured: boolean;
+  /** A message from outside the form, such as an expired email link. */
+  notice?: string;
+  signIn: (email: string, password: string) => Promise<void>;
+  /** Resolves true when Supabase signed the user straight in, false when an email confirmation is needed. */
+  signUp: (name: string, email: string, password: string) => Promise<boolean>;
+  sendReset: (email: string) => Promise<void>;
+};
+
+const base = import.meta.env.BASE_URL;
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  const next = theme === "dark" ? "light" : "dark";
+  return <button type="button" className="signin-theme" aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`} onClick={() => {
+    document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0e0f13" : "#f4f5f7");
+    try { setPreference("theme", next); } catch { /* storage blocked: theme still changes for this visit */ }
+    setTheme(next);
+  }}>{theme === "dark" ? <Sun size={18}/> : <Moon size={18}/>}</button>;
+}
+
+function Brand() {
+  return <div className="signin-brand"><img src={`${base}app-icon.svg`} alt="" width={36} height={36}/><span>EvenFold <b>Finance</b></span></div>;
+}
+
+export function AuthScreen({ configured, notice, signIn, signUp, sendReset }: Props) {
+  const [mode, setMode] = useState<AuthMode>("sign-in");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [accepted, setAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState<null | "confirm" | "reset">(null);
+  const [legal, setLegal] = useState<LegalTopic>(null);
+  const id = useId();
+
+  useEffect(() => { if (notice) setError(notice); }, [notice]);
+  // Remember the theme choice between visits, matching Settings.
+  useEffect(() => { document.documentElement.dataset.theme = preference("theme", "light") === "dark" ? "dark" : "light"; }, []);
+
+  const checks = [["At least 12 characters", password.length >= 12], ["A letter", /[a-z]/i.test(password)], ["A number", /\d/.test(password)]] as const;
+  const passwordOk = checks.every(c => c[1]);
+
+  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setShowPassword(false); }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      if (mode === "reset") { await sendReset(email.trim()); setSent("reset"); }
+      else if (mode === "register") {
+        if (password.length < 12) throw new Error("Use at least 12 characters for your password.");
+        const signedIn = await signUp(name.trim(), email.trim(), password);
+        if (!signedIn) setSent("confirm");
+      } else await signIn(email.trim(), password);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const heading = mode === "register" ? "Create your account" : mode === "reset" ? "Reset your password" : "Welcome back";
+  const intro = mode === "register" ? "It takes a minute. Your records stay private to you." : mode === "reset" ? "Enter the email you signed up with and we will send you a link to choose a new password." : "Sign in to see your spending, bills and groups.";
+
+  const form = sent ? <div className="signin-sent" role="status">
+    <span className="signin-sent-icon"><Inbox size={24}/></span>
+    <h1>Check your inbox</h1>
+    <p>{sent === "confirm"
+      ? <>We sent a confirmation link to <b>{email}</b>. Open it on this device to finish creating your account.</>
+      : <>If <b>{email}</b> has an account, a reset link is on its way. Open it on this device to set a new password.</>}</p>
+    <p className="signin-hint">No email after a few minutes? Check your spam folder.</p>
+    <button type="button" className="signin-primary" onClick={() => go("sign-in")}>Back to sign in</button>
+  </div> : <>
+    {mode === "reset"
+      ? <button type="button" className="signin-back" onClick={() => go("sign-in")}><ArrowLeft size={16}/> Back to sign in</button>
+      : <div className="signin-tabs" role="tablist" aria-label="Account">
+          <button type="button" role="tab" aria-selected={mode === "sign-in"} onClick={() => go("sign-in")}>Sign in</button>
+          <button type="button" role="tab" aria-selected={mode === "register"} onClick={() => go("register")}>Create account</button>
+        </div>}
+    <h1>{heading}</h1>
+    <p className="signin-intro">{intro}</p>
+    <form className="signin-form" onSubmit={event => void submit(event)} noValidate={false}>
+      {mode === "register" && <div className="signin-field">
+        <label htmlFor={`${id}-name`}>Your name</label>
+        <input id={`${id}-name`} autoComplete="name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="What friends call you"/>
+      </div>}
+      <div className="signin-field">
+        <label htmlFor={`${id}-email`}>Email address</label>
+        <input id={`${id}-email`} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/>
+      </div>
+      {mode !== "reset" && <div className="signin-field">
+        <div className="signin-label-row">
+          <label htmlFor={`${id}-password`}>Password</label>
+          {mode === "sign-in" && <button type="button" className="signin-link" onClick={() => go("reset")}>Forgot password?</button>}
+        </div>
+        <div className="signin-password">
+          <input id={`${id}-password`} autoComplete={mode === "register" ? "new-password" : "current-password"} type={showPassword ? "text" : "password"} minLength={mode === "register" ? 12 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "register" ? "At least 12 characters" : "Your password"} aria-describedby={mode === "register" ? `${id}-checks` : undefined}/>
+          <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
+        </div>
+        {mode === "register" && <ul id={`${id}-checks`} className="signin-checks" aria-label="Password requirements">
+          {checks.map(([label, ok]) => <li key={label} data-ok={ok}><span aria-hidden="true">{ok ? <Check size={14}/> : null}</span>{label}<span className="sr-only">{ok ? " (done)" : " (not yet)"}</span></li>)}
+        </ul>}
+      </div>}
+      {mode === "register" && <label className="signin-consent">
+        <input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)}/>
+        <span>I have read the <button type="button" onClick={() => setLegal("privacy")}>privacy notice</button> and agree to the <button type="button" onClick={() => setLegal("terms")}>terms</button>.</span>
+      </label>}
+      <p role="alert" className={error ? "signin-error" : "sr-only"}>{error}</p>
+      {!configured && <p className="signin-error">Accounts are not set up on this copy of the app yet.</p>}
+      <button className="signin-primary" disabled={busy || !configured || (mode === "register" && (!passwordOk || !accepted))}>
+        {busy ? "Please wait..." : mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
+      </button>
+    </form>
+    {mode !== "reset" && <p className="signin-switch">{mode === "sign-in"
+      ? <>New to EvenFold? <button type="button" className="signin-link" onClick={() => go("register")}>Create an account</button></>
+      : <>Already have an account? <button type="button" className="signin-link" onClick={() => go("sign-in")}>Sign in</button></>}</p>}
+  </>;
+
+  return <main className="signin-page">
+    <aside className="signin-side" aria-label="About EvenFold">
+      <Brand/>
+      <div className="signin-pitch">
+        <h2>Your money, in focus.</h2>
+        <ul>
+          <li><Wallet size={20}/><span><b>Track every peso</b>Spending, bills and goals in one place.</span></li>
+          <li><Users size={20}/><span><b>Split with friends</b>Groups, shared expenses and settle-ups.</span></li>
+          <li><ShieldCheck size={20}/><span><b>Private by default</b>Friends see a status, never your amounts.</span></li>
+        </ul>
+      </div>
+      <p className="signin-side-foot">© 2026 EvenFold Finance · Developed by Victor Tarra</p>
+    </aside>
+    <section className="signin-main">
+      <header className="signin-top"><Brand/><ThemeToggle/></header>
+      <div className="signin-panel">{form}</div>
+      <footer className="signin-foot">
+        <button type="button" onClick={() => setLegal("privacy")}>Privacy · RA 10173</button>
+        <button type="button" onClick={() => setLegal("terms")}>Terms</button>
+      </footer>
+    </section>
+    <LegalDialog topic={legal} onClose={() => setLegal(null)}/>
+  </main>;
+}
