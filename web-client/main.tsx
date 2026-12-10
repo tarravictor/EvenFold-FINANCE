@@ -17,6 +17,7 @@ import "../app/v2.css";
 import "../app/auth.css";
 import "../app/glass-nav.css";
 import "../app/loader.css";
+import "../app/receipt-scan.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";

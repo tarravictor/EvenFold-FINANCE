@@ -2,12 +2,38 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+// Receipt scanning runs Tesseract.js on the device. Its worker, WebAssembly core
+// (the three LSTM builds; the worker picks one per device) and English data are
+// copied from node_modules into ocr/ so they load from this site, not a CDN.
+function ocrAssets(): Plugin {
+  const require = createRequire(import.meta.url);
+  const dir = (pkg: string) => path.dirname(require.resolve(`${pkg}/package.json`));
+  const files: [string, string][] = [
+    ["ocr/worker.min.js", path.join(dir("tesseract.js"), "dist/worker.min.js")],
+    ...["tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "tesseract-core-relaxedsimd-lstm.wasm.js"].map(name => [`ocr/core/${name}`, path.join(path.dirname(require.resolve("tesseract.js-core/package.json", { paths: [dir("tesseract.js")] })), name)] as [string, string]),
+    ["ocr/lang/eng.traineddata.gz", path.join(dir("@tesseract.js-data/eng"), "4.0.0_best_int/eng.traineddata.gz")],
+  ];
+  return {
+    name: "evenfold-ocr-assets",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const found = files.find(([name]) => req.url?.split("?")[0] === base + name);
+        if (!found) return next();
+        res.setHeader("Content-Type", found[0].endsWith(".js") ? "text/javascript" : "application/gzip");
+        res.end(readFileSync(found[1]));
+      });
+    },
+    generateBundle() { for (const [fileName, from] of files) this.emitFile({ type: "asset", fileName, source: readFileSync(from) }); },
+  };
+}
 const base = process.env.GITHUB_REPOSITORY ? `/${process.env.GITHUB_REPOSITORY.split("/")[1]}/` : "/";
 function offlineShell(): Plugin {
   return {
     name: "evenfold-offline-shell", apply: "build",
     generateBundle(_options, bundle) {
-      const assets = [...new Set(["index.html", "manifest.webmanifest", "app-icon.svg", ...Object.keys(bundle).filter(name => /\.(js|css|html|woff2)$/.test(name))])];
+      const assets = [...new Set(["index.html", "manifest.webmanifest", "app-icon.svg", ...Object.keys(bundle).filter(name => /\.(js|css|html|woff2)$/.test(name) && !name.startsWith("ocr/"))])];
       const revision = createHash("sha256").update(JSON.stringify(assets)).digest("hex").slice(0, 12);
       this.emitFile({ type: "asset", fileName: "sw.js", source: `
 const CACHE = 'evenfold-shell-${revision}';
@@ -24,4 +50,4 @@ self.addEventListener('fetch', event => {
     },
   };
 }
-export default defineConfig({ plugins: [react(), offlineShell()], resolve: { alias: { "@": path.resolve(process.cwd()) } }, base, build: { outDir: "pages-dist", emptyOutDir: true } });
+export default defineConfig({ plugins: [react(), ocrAssets(), offlineShell()], resolve: { alias: { "@": path.resolve(process.cwd()) } }, base, build: { outDir: "pages-dist", emptyOutDir: true } });
