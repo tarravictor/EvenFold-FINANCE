@@ -1,0 +1,49 @@
+/* "Scan a receipt" panel at the top of the Add entry form.
+   Frosted card with a faint mint glow, matching the glass bottom bar and loader.
+   Loaded after loader.css, so the dialog's older form rules cannot override it. */
+
+.scan-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 14px;
+  margin:6px 0 4px;padding:14px;border-radius:18px;
+  background:var(--glass-fill,rgba(255,255,255,.62));
+  border:1px solid var(--v2-line);
+  box-shadow:inset 0 1px 0 var(--glass-edge,rgba(255,255,255,.85));
+  color:var(--v2-ink);
+}
+.scan-card:before{
+  content:"";position:absolute;z-index:-1;right:-60px;top:-80px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,242,159,.28),rgba(45,242,159,0) 70%);pointer-events:none;
+}
+.scan-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--v2-accent-soft);color:var(--v2-accent-text)}
+.scan-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.scan-copy strong{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.scan-copy small{font-size:13px;line-height:1.45;color:var(--v2-muted)}
+.scan-copy .scan-note{color:var(--v2-warn)}
+.scan-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scan-actions button{
+  min-height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:14px;font-weight:600;border:1px solid transparent;transition:transform .2s cubic-bezier(.22,1,.36,1),background .2s;
+}
+.scan-actions button:active{transform:scale(.97)}
+.scan-primary{background:var(--v2-accent);color:var(--v2-accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px -8px rgba(3,122,75,.55)}
+.scan-secondary{background:var(--v2-surface);color:var(--v2-ink);border-color:var(--v2-line)!important}
+.scan-actions button:focus-visible,.scan-link:focus-visible{outline:2px solid var(--v2-accent);outline-offset:2px}
+
+/* Reading and done states: photo thumbnail, text, and a small action on the right. */
+.scan-busy,.scan-done{grid-template-columns:auto 1fr;align-items:start}
+.scan-thumb{width:48px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--v2-line);background:var(--v2-surface-2)}
+.scan-meter{height:6px;border-radius:99px;background:var(--v2-surface-2);overflow:hidden;margin-top:4px}
+.scan-meter i{display:block;height:100%;border-radius:inherit;background:var(--v2-accent);transition:width .3s ease}
+.scan-busy .scan-meter i{background:linear-gradient(90deg,var(--v2-accent),#9cf9d1,var(--v2-accent));background-size:200% 100%;animation:scan-sheen 1.4s linear infinite}
+.scan-link{grid-column:2;justify-self:start;margin:-6px 0 -6px -10px;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--v2-accent-text);font-size:13px;font-weight:600}
+.scan-done{border-color:color-mix(in srgb,var(--v2-accent-text) 35%,var(--v2-line))}
+
+/* Fields the scan filled get a mint edge until the form closes. */
+.form-grid label.scan-filled :is(input,select){border-color:var(--v2-accent-text)!important;box-shadow:0 0 0 3px var(--v2-accent-soft)}
+
+:root[data-theme=dark] .scan-card{background:var(--glass-fill,rgba(30,33,40,.58))}
+:root[data-theme=dark] .scan-secondary{background:var(--v2-surface-2)}
+
+@keyframes scan-sheen{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.scan-busy .scan-meter i{animation:none}.scan-actions button{transition:none}}
