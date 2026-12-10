@@ -378,3 +378,6 @@ h3{font-weight:650;letter-spacing:-.02em}
 .trio .trio-item:nth-child(2){transform:translateY(calc((1 - var(--t)) * var(--rise, 120px) - 24px))}
 @media (max-width:640px){.hero-stage .left{transform:translate(calc(var(--p) * -30px),calc(var(--p) * -80px)) rotate(calc(-7deg + var(--p) * 5deg))}.hero-stage .right{transform:translate(calc(var(--p) * 30px),calc(var(--p) * -80px)) rotate(calc(7deg - var(--p) * 5deg))}}
 @media (prefers-reduced-motion:reduce){[data-rise]{transform:none;opacity:1}.trio .trio-item:nth-child(2){transform:translateY(-24px)}}
+.peek{align-items:flex-start}
+.peek .phone.mini{height:auto;align-self:flex-start}
+.peek{margin-top:auto}
