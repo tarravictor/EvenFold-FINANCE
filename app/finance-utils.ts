@@ -16,19 +16,23 @@ export function todayInManila() {
 }
 export function currentWeekStart() {
   const today = todayInManila();
-  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
-  const distance = (weekday - 2 + 7) % 7;
-  return addDays(today, -distance);
+  return weekStartOf(today);
 }
+/** Weeks run Monday to Sunday. Returns the Monday on or before `date`. */
+export function weekStartOf(date: string) {
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return addDays(date, -((weekday + 6) % 7));
+}
+export const isWeekStart = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() === 1;
 export function monthLabel(start: string) {
   return dayLabel(start, { month: "long", year: "numeric" });
 }
-export const weekDays = (start: string) => Array.from({ length: 5 }, (_, i) => addDays(start, i));
+export const weekDays = (start: string) => Array.from({ length: 7 }, (_, i) => addDays(start, i));
 export function dayLabel(date: string, options: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }) {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-PH", { ...options, timeZone: "UTC" });
 }
 export function weekLabel(start: string) {
-  const end = addDays(start, 4);
+  const end = addDays(start, 6);
   const first = dayLabel(start, { month: "short", day: "numeric" });
   const last = start.slice(0, 7) === end.slice(0, 7)
     ? `${Number(end.slice(8, 10))}, ${end.slice(0, 4)}`

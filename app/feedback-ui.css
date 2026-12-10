@@ -24,11 +24,12 @@
 :root[data-theme=light] .app-toast{background:rgba(255,255,255,.88)}
 :root[data-theme=dark] .app-toast{background:rgba(36,39,47,.9)}
 .app-toast:has(small){border-radius:28px}
-@keyframes toast-in{from{opacity:0;transform:translateY(-18px) scale(.92)}to{opacity:1;transform:none}}
-@keyframes toast-out{to{opacity:0;transform:translateY(-12px) scale(.96)}}
-@media(min-width:871px){.toast-region{top:auto;bottom:28px}
-  @keyframes toast-in{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
-  @keyframes toast-out{to{opacity:0;transform:translateY(12px) scale(.96)}}}
+/* Toasts rise from the bottom on every width. On phones they sit just above the floating glass bar
+   (12px gap + 68px bar + 12px gap), so they never cover the logo, the header or the week picker. */
+.toast-region{top:auto;bottom:calc(92px + env(safe-area-inset-bottom))}
+@keyframes toast-in{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;transform:translateY(12px) scale(.96)}}
+@media(min-width:871px){.toast-region{bottom:28px}}
 @media(prefers-reduced-motion:reduce){.app-toast,.app-toast.is-leaving{animation:toast-fade .2s linear both}.app-toast.is-leaving{animation-direction:reverse}}
 @keyframes toast-fade{from{opacity:0}to{opacity:1}}
 

@@ -75,7 +75,7 @@ function build(data: Report) {
   const periods = data.period === "year"
     ? Array.from({ length: 12 }, (_, i) => { const m = `${data.monthStart.slice(0, 4)}-${String(i + 1).padStart(2, "0")}`; return { title: monthLabel(`${m}-01`), amount: expenses.filter(e => e.date.startsWith(m)).reduce((n, e) => n + e.amountCents, 0) }; })
     : data.period === "week"
-      ? Array.from({ length: 5 }, (_, i) => { const d = addDays(data.weekStart, i); return { title: dayLabel(d, { weekday: "long", month: "short", day: "numeric" }), amount: expenses.filter(e => e.date === d).reduce((n, e) => n + e.amountCents, 0) }; })
+      ? Array.from({ length: 7 }, (_, i) => { const d = addDays(data.weekStart, i); return { title: dayLabel(d, { weekday: "long", month: "short", day: "numeric" }), amount: expenses.filter(e => e.date === d).reduce((n, e) => n + e.amountCents, 0) }; })
       : (() => { const last = new Date(Date.UTC(Number(data.monthStart.slice(0, 4)), Number(data.monthStart.slice(5, 7)), 0)).getUTCDate(); return Array.from({ length: 5 }, (_, i) => { const from = i * 7 + 1, to = Math.min((i + 1) * 7, last); return { title: from > last ? "" : `Days ${from}–${to}`, amount: expenses.filter(e => { const d = Number(e.date.slice(8, 10)); return d >= from && d <= to; }).reduce((n, e) => n + e.amountCents, 0) }; }).filter(p => p.title); })();
   const periodMax = Math.max(...periods.map(p => p.amount), 0);
 
