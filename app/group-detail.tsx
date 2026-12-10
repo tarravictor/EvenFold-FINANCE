@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { notifyError } from "./toast";
 import { ArrowLeft, Briefcase, QrCode, Copy, Crown, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -45,7 +46,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
   async function run(task: () => Promise<unknown>, done: string) {
     setBusy(true); setError("");
     try { await task(); await Promise.all([reload(), onChanged()]); onNotice(done); return true; }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Something went wrong."); return false; }
+    catch (cause) { const message = cause instanceof Error ? cause.message : "Something went wrong."; setError(message); notifyError("That did not work", message); return false; }
     finally { setBusy(false); }
   }
 

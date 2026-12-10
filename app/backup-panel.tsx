@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { decryptBackup, encryptBackup, type BackupData } from "./backup";
 import { readBackupState, restoreBackup } from "./finance-client";
+import { notify, notifyError } from "./toast";
 
 export function BackupPanel({ onRestored }: { onRestored: () => Promise<void> }) {
   const [passphrase, setPassphrase] = useState("");
@@ -13,7 +14,7 @@ export function BackupPanel({ onRestored }: { onRestored: () => Promise<void> })
   useEffect(() => () => { if (download) URL.revokeObjectURL(download); }, [download]);
   async function run(action: () => Promise<void>) {
     setBusy(true); setMessage("");
-    try { await action(); } catch (error) { setMessage(error instanceof Error ? error.message : "Backup operation failed."); }
+    try { await action(); } catch (error) { const text = error instanceof Error ? error.message : "Backup operation failed."; setMessage(text); notifyError("Backup problem", text); }
     finally { setBusy(false); }
   }
   return <section className="surface backup-panel"><h2>Encrypted backups</h2><p>Download all finance records, across every week. Your account and password are not included. Keep the passphrase somewhere safe: it cannot be recovered.</p>
@@ -22,7 +23,7 @@ export function BackupPanel({ onRestored }: { onRestored: () => Promise<void> })
       const current = await readBackupState();
       const encrypted = await encryptBackup(current.data, passphrase);
       setDownload(URL.createObjectURL(new Blob([encrypted], { type: "application/json" })));
-      setMessage("Encrypted backup ready. Download it using the link below.");
+      setMessage("Encrypted backup ready. Download it using the link below."); notify("Backup ready", { detail: "Use the download link to save it." });
     })}>{busy ? "Working..." : "Create encrypted backup"}</button>
     {download && <a className="report-ready" href={download} download="evenfold-encrypted-backup.json">Download encrypted backup</a>}
     <label>Restore from an encrypted backup<input type="file" accept=".json,application/json" disabled={busy} onChange={e => { setFile(e.target.files?.[0] || null); setPreview(null); setConfirmation(""); }} /></label>
@@ -32,6 +33,6 @@ export function BackupPanel({ onRestored }: { onRestored: () => Promise<void> })
       const current = await readBackupState();
       setPreview({ data, version: current.version }); setConfirmation("");
     })}>Preview restore</button>
-    {preview && <div className="backup-preview"><h3>Replace your cloud records?</h3><p>This backup contains {preview.data.entries.length} entries, {preview.data.bills.length} bills, {preview.data.goals.length} goals, and {preview.data.groupSplits.length} group bills. Restoring replaces all current finance records, including weekly budgets. Export your current records first.</p><label>Type RESTORE to confirm<input value={confirmation} disabled={busy} onChange={e => setConfirmation(e.target.value)} autoComplete="off" /></label><button className="danger-button" disabled={busy || confirmation !== "RESTORE"} onClick={() => void run(async () => { await restoreBackup(preview.data, preview.version); setPreview(null); setConfirmation(""); setPassphrase(""); await onRestored(); setMessage("Backup restored to your signed-in account."); })}>Replace finance records</button><button className="outline-button" disabled={busy} onClick={() => setPreview(null)}>Cancel</button></div>}
-    <p role="status" aria-live="polite">{message}</p></div></section>;
+    {preview && <div className="backup-preview"><h3>Replace your cloud records?</h3><p>This backup contains {preview.data.entries.length} entries, {preview.data.bills.length} bills, {preview.data.goals.length} goals, and {preview.data.groupSplits.length} group bills. Restoring replaces all current finance records, including weekly budgets. Export your current records first.</p><label>Type RESTORE to confirm<input value={confirmation} disabled={busy} onChange={e => setConfirmation(e.target.value)} autoComplete="off" /></label><button className="danger-button" disabled={busy || confirmation !== "RESTORE"} onClick={() => void run(async () => { await restoreBackup(preview.data, preview.version); setPreview(null); setConfirmation(""); setPassphrase(""); await onRestored(); setMessage("Backup restored to your signed-in account."); notify("Backup restored"); })}>Replace finance records</button><button className="outline-button" disabled={busy} onClick={() => setPreview(null)}>Cancel</button></div>}
+    <p className="inline-status">{message}</p></div></section>;
 }

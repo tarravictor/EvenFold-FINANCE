@@ -1,0 +1,57 @@
+/* Confirmation toast and "Are you sure?" dialog, in the same glass style as the phone bottom bar.
+   Loaded last (see web-client/main.tsx). Uses the --glass-* tokens from glass-nav.css and --v2-* from v2.css. */
+
+/* ---------- Toast ---------- */
+.toast-region{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));z-index:80;display:flex;justify-content:center;pointer-events:none;padding:0 14px}
+.app-toast{pointer-events:auto;position:relative;display:flex;align-items:center;gap:12px;max-width:min(440px,100%);min-height:56px;padding:9px 8px 9px 10px;
+  border-radius:999px;border:1px solid var(--glass-edge);background:var(--glass-fill);color:var(--v2-ink);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:var(--glass-shadow),inset 0 0 0 .5px var(--glass-rim);
+  animation:toast-in .42s var(--glass-ease,cubic-bezier(.22,1,.36,1)) both}
+.app-toast::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--glass-sheen);pointer-events:none}
+.app-toast.is-leaving{animation:toast-out .22s ease-in both}
+.app-toast-icon{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--v2-accent);color:#0e0f13;font-size:17px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px -4px rgba(45,242,159,.6)}
+.app-toast-icon svg{stroke-width:2.4!important}
+.app-toast.tone-error .app-toast-icon{background:var(--v2-danger);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px -4px color-mix(in srgb,var(--v2-danger) 70%,transparent)}
+.app-toast.tone-info .app-toast-icon{background:var(--v2-surface-2,#eef0f3);color:var(--v2-ink);box-shadow:inset 0 0 0 1px var(--v2-line)}
+.app-toast-text{position:relative;display:grid;gap:1px;min-width:0;padding-right:2px}
+.app-toast-text strong{font-size:15px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.app-toast-text small{font-size:13px;line-height:1.3;color:var(--v2-muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.app-toast-close{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;margin-left:auto;border:0;border-radius:50%;background:var(--glass-lens);color:var(--v2-muted);font-size:20px;line-height:1;cursor:pointer}
+.app-toast-close:hover{color:var(--v2-ink)}
+.app-toast-close:focus-visible{outline:2px solid var(--v2-accent);outline-offset:2px}
+/* More solid than the nav bar so the text stays readable over dialogs and busy screens. */
+:root[data-theme=light] .app-toast{background:rgba(255,255,255,.88)}
+:root[data-theme=dark] .app-toast{background:rgba(36,39,47,.9)}
+.app-toast:has(small){border-radius:28px}
+@keyframes toast-in{from{opacity:0;transform:translateY(-18px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes toast-out{to{opacity:0;transform:translateY(-12px) scale(.96)}}
+@media(min-width:871px){.toast-region{top:auto;bottom:28px}
+  @keyframes toast-in{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes toast-out{to{opacity:0;transform:translateY(12px) scale(.96)}}}
+@media(prefers-reduced-motion:reduce){.app-toast,.app-toast.is-leaving{animation:toast-fade .2s linear both}.app-toast.is-leaving{animation-direction:reverse}}
+@keyframes toast-fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- Confirm dialog (iOS-style alert) ---------- */
+:root[data-theme] .app-confirm.app-confirm{width:min(calc(100vw - 40px),360px)!important;max-width:min(calc(100vw - 40px),360px)!important;padding:26px 20px 18px!important;gap:20px!important;
+  border-radius:30px!important;border:1px solid var(--glass-edge)!important;background:var(--glass-fill)!important;color:var(--v2-ink)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)!important;
+  box-shadow:var(--glass-shadow),inset 0 0 0 .5px var(--glass-rim)!important}
+:root[data-theme=light] .app-confirm.app-confirm{background:rgba(255,255,255,.82)!important}
+:root[data-theme=dark] .app-confirm.app-confirm{background:rgba(34,37,45,.82)!important}
+:root[data-theme] .app-confirm [data-slot=alert-dialog-header]{align-items:center!important;text-align:center!important;gap:8px!important}
+.confirm-badge{display:grid;place-items:center;width:48px;height:48px;margin-bottom:4px;border-radius:50%;background:var(--v2-accent-soft);color:var(--v2-accent-text);font-size:22px;font-weight:800;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v2-accent-text) 25%,transparent)}
+.confirm-badge.is-danger{background:color-mix(in srgb,var(--v2-danger) 12%,transparent);color:var(--v2-danger);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v2-danger) 30%,transparent)}
+:root[data-theme] .app-confirm [data-slot=alert-dialog-title]{font-size:19px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:-.015em!important;color:var(--v2-ink)!important}
+:root[data-theme] .app-confirm [data-slot=alert-dialog-description]{font-size:15px!important;line-height:1.45!important;color:var(--v2-muted)!important}
+:root[data-theme] .app-confirm [data-slot=alert-dialog-footer]{display:flex!important;flex-direction:column-reverse!important;gap:10px!important}
+:root[data-theme] .app-confirm :is([data-slot=alert-dialog-cancel],[data-slot=alert-dialog-action]){width:100%!important;min-width:0!important;min-height:50px!important;border-radius:999px!important;font-size:16px!important;font-weight:700!important;margin:0!important}
+:root[data-theme] .app-confirm [data-slot=alert-dialog-cancel]{background:var(--glass-lens)!important;color:var(--v2-ink)!important;border:0!important}
+:root[data-theme] .app-confirm .confirm-primary-button{background:var(--v2-accent)!important;color:#0e0f13!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+:root[data-theme] .app-confirm .confirm-danger-button{background:var(--v2-danger)!important;color:#fff!important;border:0!important}
+:root[data-theme=dark] .app-confirm .confirm-danger-button{background:#d13438!important}
+:root[data-theme] .app-confirm :is([data-slot=alert-dialog-cancel],[data-slot=alert-dialog-action]):focus-visible{outline:2px solid var(--v2-accent)!important;outline-offset:2px}
+:root[data-theme] [data-slot=alert-dialog-overlay]{background:rgba(10,12,16,.38)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* Inline status lines that the toast now also announces. */
+.inline-status{margin:0;font-size:14px;color:var(--v2-muted)}
