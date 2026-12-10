@@ -91,7 +91,7 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .dash-level[data-level=ok] svg{color:#0ca30c}.dash-level[data-level=near] svg{color:#c98500}.dash-level[data-level=over] svg{color:#d03b3b}
 .dash-cta-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;background:none;border:0;color:var(--ef-primary);font-weight:600;font-size:var(--fs-sm)}
 
-.dash-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:var(--sp-2);min-height:128px;padding-top:var(--sp-2);border-bottom:1px solid var(--ef-line)}
+.dash-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:var(--sp-2);min-height:128px;padding-top:var(--sp-2);border-bottom:1px solid var(--ef-line)}
 .dash-day{display:grid;justify-items:center;align-items:end;gap:6px;min-width:0}
 .dash-day-value{min-height:18px;font-size:13px;line-height:18px;font-weight:600;color:var(--ef-ink);white-space:nowrap}
 .dash-day-bar{position:relative;display:block;width:min(24px,60%);border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--ef-primary) 32%,white);outline-offset:3px}

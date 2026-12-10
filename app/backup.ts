@@ -14,7 +14,7 @@ const bill = z.object({ id, name: text, amountCents: cents, dueDate: date, paid:
 const goal = z.object({ id, name: text, targetCents: cents.refine(n => n > 0), savedCents: cents }).strict();
 const share = z.object({ id, splitId: id, name: text, amountCents: cents, paid: flag }).strict();
 const split = z.object({ id, date, title: text, totalCents: cents, payer: text, shares: z.array(share).min(2).max(20) }).strict().refine(s => s.shares.every(x => x.splitId === s.id) && s.shares.some(x => x.name === s.payer) && s.shares.reduce((n, x) => n + x.amountCents, 0) === s.totalCents && new Set(s.shares.map(x => x.name.toLowerCase())).size === s.shares.length, "Invalid split totals or participants");
-export const backupSchema = z.object({ ...plannerShape, entries: z.array(entry).max(20000), bills: z.array(bill).max(5000), goals: z.array(goal).max(5000), groupSplits: z.array(split).max(5000), budgets: z.record(date.refine(d => new Date(`${d}T12:00:00Z`).getUTCDay() === 2), cents) }).strict().refine(s => {
+export const backupSchema = z.object({ ...plannerShape, entries: z.array(entry).max(20000), bills: z.array(bill).max(5000), goals: z.array(goal).max(5000), groupSplits: z.array(split).max(5000), budgets: z.record(date.refine(d => [1, 2].includes(new Date(`${d}T12:00:00Z`).getUTCDay())), cents) }).strict().refine(s => {
   const ids = [...s.entries, ...s.bills, ...s.goals, ...s.groupSplits, ...s.groupSplits.flatMap(x => x.shares)].map(x => x.id);
   return new Set(ids).size === ids.length;
 }, "Duplicate record identifiers");
