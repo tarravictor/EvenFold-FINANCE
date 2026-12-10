@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useThemeSync } from "./theme-toggle";
 import { Download, ShieldCheck, UserRound, LogOut, MessageSquare, FileText, InfoIcon } from "@/components/icons";
 import { preference, setPreference, offlinePreference } from "./device-settings";
 import { offlineStore } from "./offline-store";
@@ -10,6 +11,7 @@ type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<
 export function Settings({ onAccount, onSignOut, onFeedback, onLegal, onTour, reload, data, save, confirm }: { onAccount?: () => void; onSignOut?: () => void; onFeedback?: () => void; onLegal?: (topic: "privacy" | "terms") => void; onTour?: () => void; reload: () => Promise<void>; data: Planner; save: (p: Record<string, unknown>) => Promise<boolean>; confirm: (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void }) {
   const [offline, setOffline] = useState(offlinePreference);
   const [theme, setTheme] = useState(preference("theme", "light") === "dark" ? "dark" : "light");
+  useThemeSync(setTheme);
   const [install, setInstall] = useState<InstallPrompt | null>((window as Window & { evenfoldInstall?: InstallPrompt }).evenfoldInstall || null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
