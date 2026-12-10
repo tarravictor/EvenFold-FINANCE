@@ -1,0 +1,122 @@
+/* Phone bottom navigation: a floating "glass" capsule in the 2025/26 Apple style.
+   Loaded last. Scoped to the phone layout (≤870px); desktop uses the sidebar.
+   page.tsx sets data-collapsed="true" while the user scrolls down, and removes it
+   on scroll up, near the top of the page, or when the screen changes. */
+
+:root{
+  --glass-ease:cubic-bezier(.22,1,.36,1);
+  --glass-dur:.42s;
+}
+:root[data-theme=light]{
+  --glass-fill:rgba(255,255,255,.62);
+  --glass-edge:rgba(255,255,255,.85);
+  --glass-rim:rgba(17,17,17,.10);
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,0) 55%);
+  --glass-shadow:0 12px 32px -12px rgba(17,24,39,.28),0 2px 8px -2px rgba(17,24,39,.08);
+  --glass-lens:rgba(17,17,17,.06);
+  --glass-tab:#4b5260;
+}
+:root[data-theme=dark]{
+  --glass-fill:rgba(30,33,40,.58);
+  --glass-edge:rgba(255,255,255,.16);
+  --glass-rim:rgba(0,0,0,.4);
+  --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 55%);
+  --glass-shadow:0 14px 36px -12px rgba(0,0,0,.7),0 2px 8px -2px rgba(0,0,0,.4);
+  --glass-lens:rgba(255,255,255,.10);
+  --glass-tab:#b4bac4;
+}
+
+@media(max-width:870px){
+  /* The bar itself */
+  :root[data-theme] .app-shell>.bottom-nav{
+    position:fixed!important;left:50%!important;right:auto!important;
+    bottom:calc(12px + env(safe-area-inset-bottom))!important;
+    transform:translateX(-50%);
+    width:min(calc(100% - 24px),420px)!important;height:68px!important;min-height:0!important;
+    padding:6px!important;gap:2px!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;
+    border:1px solid var(--glass-edge)!important;border-radius:999px!important;
+    background:var(--glass-fill)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)!important;
+    box-shadow:var(--glass-shadow),inset 0 0 0 .5px var(--glass-rim)!important;
+    overflow:visible!important;isolation:isolate;
+    transition:width var(--glass-dur) var(--glass-ease),height var(--glass-dur) var(--glass-ease),bottom var(--glass-dur) var(--glass-ease),padding var(--glass-dur) var(--glass-ease);
+  }
+  /* Light catching the top edge of the glass */
+  :root[data-theme] .app-shell>.bottom-nav::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+    background:var(--glass-sheen);
+  }
+  /* Browsers without backdrop blur get a near-solid bar so labels stay readable */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    :root[data-theme] .app-shell>.bottom-nav{background:var(--v2-surface)!important}
+  }
+
+  /* Tabs */
+  :root[data-theme] .app-shell>.bottom-nav button:not(.nav-add){
+    min-height:0!important;height:100%!important;padding:0 2px!important;gap:3px!important;
+    border-radius:999px!important;background:transparent!important;
+    color:var(--glass-tab)!important;font-weight:500!important;font-size:11px!important;letter-spacing:0;
+    transition:background-color .25s ease,color .25s ease,transform .2s var(--glass-ease),gap var(--glass-dur) var(--glass-ease);
+  }
+  :root[data-theme] .app-shell>.bottom-nav button:not(.nav-add)::before{content:none!important}
+  :root[data-theme] .app-shell>.bottom-nav button:not(.nav-add)>span{
+    display:block;line-height:13px;max-height:13px;overflow:hidden;white-space:nowrap;
+    transition:opacity .2s ease,max-height var(--glass-dur) var(--glass-ease);
+  }
+  /* The open tab sits in a soft glass "lens" and takes the accent colour */
+  :root[data-theme] .app-shell>.bottom-nav button.active{
+    background:var(--glass-lens)!important;color:var(--v2-accent-text)!important;font-weight:650!important;
+  }
+  :root[data-theme] .app-shell>.bottom-nav button.active svg{color:var(--v2-accent-text)!important}
+  :root[data-theme] .app-shell>.bottom-nav button:not(.nav-add):active{transform:scale(.92)}
+
+  /* The middle Add button: a mint glass orb inside the bar, no longer poking out the top */
+  :root[data-theme] .app-shell>.bottom-nav .nav-add{
+    position:relative;align-self:center!important;justify-self:center;
+    width:auto!important;height:auto!important;min-height:0!important;padding:0!important;gap:0!important;
+    background:none!important;border:0!important;box-shadow:none!important;
+  }
+  :root[data-theme] .app-shell>.bottom-nav .nav-add small{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;
+  }
+  :root[data-theme] .app-shell>.bottom-nav .nav-add>span{
+    position:relative;width:54px!important;height:54px!important;margin:0!important;padding:0!important;
+    border-radius:50%!important;overflow:hidden;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' stroke='%23111111' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center/50% no-repeat,radial-gradient(120% 90% at 50% 0%,#8bffd0 0%,#2df29f 48%,#14c47c 100%)!important;
+    box-shadow:0 8px 20px -6px rgba(20,196,124,.65),inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,90,55,.25)!important;
+    transition:width var(--glass-dur) var(--glass-ease),height var(--glass-dur) var(--glass-ease),transform .18s var(--glass-ease)!important;
+  }
+  /* Glossy highlight across the top half of the orb */
+  :root[data-theme] .app-shell>.bottom-nav .nav-add>span::after{
+    content:"";position:absolute;left:16%;right:16%;top:4%;height:36%;border-radius:50%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));
+  }
+  /* The plus is drawn in the orb's background, so the flat image is hidden */
+  :root[data-theme] .app-shell>.bottom-nav .nav-add>span img{display:none!important}
+  :root[data-theme] .app-shell>.bottom-nav .nav-add:active>span{transform:scale(.9)}
+  :root[data-theme=dark] .app-shell>.bottom-nav .nav-add>span{
+    box-shadow:0 8px 24px -6px rgba(45,242,159,.5),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 4px rgba(0,90,55,.3)!important;
+  }
+
+  /* Collapsed while scrolling down: smaller, icons only */
+  :root[data-theme] .app-shell>.bottom-nav[data-collapsed=true]{
+    width:min(calc(100% - 96px),300px)!important;height:52px!important;padding:4px!important;
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  }
+  :root[data-theme] .app-shell>.bottom-nav[data-collapsed=true] button:not(.nav-add){gap:0!important}
+  :root[data-theme] .app-shell>.bottom-nav[data-collapsed=true] button:not(.nav-add)>span{opacity:0;max-height:0}
+  :root[data-theme] .app-shell>.bottom-nav[data-collapsed=true] .nav-add>span{width:42px!important;height:42px!important}
+
+  /* Room for the floating bar under the last card */
+  :root[data-theme] .content{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+  :root[data-theme] .save-status{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+
+@media(max-width:870px) and (prefers-reduced-motion:reduce){
+  :root[data-theme] .app-shell>.bottom-nav,
+  :root[data-theme] .app-shell>.bottom-nav *,
+  :root[data-theme] .app-shell>.bottom-nav .nav-add>span{transition:none!important}
+  :root[data-theme] .app-shell>.bottom-nav button:active,
+  :root[data-theme] .app-shell>.bottom-nav .nav-add:active>span{transform:none}
+}

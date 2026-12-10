@@ -15,6 +15,7 @@ import "../app/circles.css";
 import "../app/friends.css";
 import "../app/v2.css";
 import "../app/auth.css";
+import "../app/glass-nav.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
