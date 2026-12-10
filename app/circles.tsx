@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { notifyError } from "./toast";
 import { ChevronRight, Lock, Plus, Users } from "@/components/icons";
 import { GroupDetail, GroupIcon } from "./group-detail";
 import { FriendsList } from "./friends-list";
@@ -76,7 +77,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   async function run(task: () => Promise<unknown>, done: string) {
     setBusy(true); setError("");
     try { await task(); await refresh(); onNotice(done); return true; }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Something went wrong."); return false; }
+    catch (cause) { const message = cause instanceof Error ? cause.message : "Something went wrong."; setError(message); notifyError("That did not work", message); return false; }
     finally { setBusy(false); }
   }
   async function create(event: React.FormEvent) {
