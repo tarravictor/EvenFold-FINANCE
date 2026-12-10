@@ -91,8 +91,8 @@ export function ReceiptScan({ today, onResult }: Props) {
   return <section className="scan-card">{inputs}
     <span className="scan-icon" aria-hidden="true"><Receipt size={22}/></span>
     <div className="scan-copy">
-      <strong>Scan a receipt</strong>
-      <small>{state.step === "error" ? state.message : "Reads the total, date and store. Nothing is saved until you tap Save."}</small>
+      <strong>Scan a receipt <span className="scan-beta">Beta</span></strong>
+      <small>{state.step === "error" ? state.message : "Reads the total, date and store. Still learning, so check each field. Nothing is saved until you tap Save."}</small>
     </div>
     <div className="scan-actions">
       <button type="button" className="scan-primary" onClick={() => pick(camera.current)}><Receipt size={17}/> Take photo</button>
