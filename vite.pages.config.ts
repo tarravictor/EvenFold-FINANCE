@@ -33,7 +33,7 @@ function offlineShell(): Plugin {
   return {
     name: "evenfold-offline-shell", apply: "build",
     generateBundle(_options, bundle) {
-      const assets = [...new Set(["index.html", "manifest.webmanifest", "app-icon.svg", ...Object.keys(bundle).filter(name => /\.(js|css|html|woff2)$/.test(name) && !name.startsWith("ocr/"))])];
+      const assets = [...new Set(["index.html", "manifest.webmanifest", "app-icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", ...Object.keys(bundle).filter(name => /\.(js|css|html|woff2)$/.test(name) && !name.startsWith("ocr/"))])];
       const revision = createHash("sha256").update(JSON.stringify(assets)).digest("hex").slice(0, 12);
       this.emitFile({ type: "asset", fileName: "sw.js", source: `
 const CACHE = 'evenfold-shell-${revision}';
