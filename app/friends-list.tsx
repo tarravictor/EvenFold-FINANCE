@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { notifyError } from "./toast";
 import QRCode from "qrcode";
 import { Check, Copy, Lock, QrCode, RefreshCw, Share2, Trash2, UserPlus, XIcon } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -55,7 +56,7 @@ export function FriendsList({ userId, displayName, friendInvite, mine, active, o
   async function run(task: () => Promise<unknown>, done: string) {
     setBusy(true); setError("");
     try { await task(); await refresh(); onNotice(done); return true; }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Something went wrong."); return false; }
+    catch (cause) { const message = cause instanceof Error ? cause.message : "Something went wrong."; setError(message); notifyError("That did not work", message); return false; }
     finally { setBusy(false); }
   }
   async function add(event: React.FormEvent) {

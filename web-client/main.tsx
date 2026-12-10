@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Home from "../app/page";
 import { AuthScreen } from "./auth-screen";
+import { ToastHost, notify, notifyError } from "../app/toast";
+import { ConfirmDialog, type ConfirmTarget } from "../app/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import "../app/globals.css";
 import "../app/experience.css";
@@ -18,6 +20,7 @@ import "../app/auth.css";
 import "../app/glass-nav.css";
 import "../app/loader.css";
 import "../app/receipt-scan.css";
+import "../app/feedback-ui.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
@@ -105,6 +108,7 @@ function App() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [accountMessage, setAccountMessage] = useState("");
   const [accountBusy, setAccountBusy] = useState<"profile" | "password" | "delete" | null>(null);
+  const [accountConfirm, setAccountConfirm] = useState<ConfirmTarget | null>(null);
   const name = useMemo(() => displayName(session?.user), [session]);
 
   function save(value: Session | null) {
@@ -193,6 +197,7 @@ function App() {
     setMessage("");
     const result = await auth("token?grant_type=password", { email, password });
     save({ ...result, expires_at: expiry(result) });
+    notify("Signed in");
   }
 
   async function signUp(fullName: string, email: string, password: string) {
@@ -200,6 +205,7 @@ function App() {
     const result = await auth(`signup?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email, password, data: { full_name: fullName || email.split("@")[0] } });
     if (!result.access_token) return false;
     save({ ...result, expires_at: expiry(result) });
+    notify("Account created", { detail: "Welcome to EvenFold." });
     return true;
   }
 
@@ -211,27 +217,47 @@ function App() {
   async function signOut() {
     const token = session?.access_token;
     save(null);
+    notify("Signed out");
     if (token) await auth("logout", {}, token).catch(() => {});
   }
 
-  async function saveProfile(event: React.FormEvent) {
+  // Account changes ask first, then confirm with a toast.
+  function saveProfile(event: React.FormEvent) {
     event.preventDefault();
+    if (!session) return;
+    const oldName = displayName(session.user), newName = profileName.trim();
+    const oldEmail = session.user?.email || "", newEmail = profileEmail.trim();
+    const nameChanged = newName !== (oldName === "there" ? "" : oldName), emailChanged = newEmail.toLowerCase() !== oldEmail.toLowerCase();
+    if (!nameChanged && !emailChanged) { notify("Nothing to save", { tone: "info", detail: "Your name and email are the same as before." }); return; }
+    const changes = [nameChanged ? `Your name will change to “${newName}”.` : "", emailChanged ? `Your email will change to ${newEmail}. You will need to confirm it from your inbox.` : ""].filter(Boolean).join(" ");
+    setAccountConfirm({ title: nameChanged && !emailChanged ? "Change your name?" : emailChanged && !nameChanged ? "Change your email?" : "Save profile changes?", detail: changes, confirmLabel: "Save changes", onConfirm: () => runSaveProfile(nameChanged, emailChanged) });
+  }
+
+  async function runSaveProfile(nameChanged: boolean, emailChanged: boolean) {
     if (!session) return;
     setAccountBusy("profile");
     setAccountMessage("");
     try {
       const user = await updateAccount(session.access_token, { email: profileEmail.trim(), data: { full_name: profileName.trim() } });
       save({ ...session, user: user || { ...session.user, email: profileEmail.trim(), user_metadata: { ...(session.user?.user_metadata || {}), full_name: profileName.trim() } } });
-      setAccountMessage("Profile updated. If you changed your email, check your inbox to confirm it.");
+      setAccountMessage(emailChanged ? "Profile updated. Check your inbox to confirm your new email." : "Profile updated.");
+      notify(nameChanged && !emailChanged ? "Name updated" : emailChanged && !nameChanged ? "Email change requested" : "Profile updated", { detail: emailChanged ? "Check your inbox to confirm the new email." : `You now appear as ${profileName.trim()}.` });
     } catch (cause) {
-      setAccountMessage(cause instanceof Error ? cause.message : "Could not update your profile.");
+      const text = cause instanceof Error ? cause.message : "Could not update your profile.";
+      setAccountMessage(text); notifyError("Profile not updated", text);
     } finally {
       setAccountBusy(null);
     }
   }
 
-  async function savePassword(event: React.FormEvent) {
+  function savePassword(event: React.FormEvent) {
     event.preventDefault();
+    if (!session) return;
+    if (newPassword.length < 12) { const text = "Use at least 12 characters for your new password."; setAccountMessage(text); notifyError("Password not changed", text); return; }
+    setAccountConfirm({ title: "Change your password?", detail: "You will use the new password the next time you sign in on any device.", confirmLabel: "Change password", onConfirm: runSavePassword });
+  }
+
+  async function runSavePassword() {
     if (!session) return;
     setAccountBusy("password");
     setAccountMessage("");
@@ -241,8 +267,10 @@ function App() {
       save({ ...session, user: user || session.user });
       setNewPassword("");
       setAccountMessage("Password updated.");
+      notify("Password updated");
     } catch (cause) {
-      setAccountMessage(cause instanceof Error ? cause.message : "Could not update your password.");
+      const text = cause instanceof Error ? cause.message : "Could not update your password.";
+      setAccountMessage(text); notifyError("Password not changed", text);
     } finally {
       setAccountBusy(null);
     }
@@ -255,23 +283,28 @@ function App() {
     try {
       await deleteAccount(session.access_token);
       save(null);
+      notify("Account deleted", { detail: "Your EvenFold account and its records were removed." });
     } catch (cause) {
-      setAccountMessage(cause instanceof Error ? cause.message : "Could not delete your account.");
+      const text = cause instanceof Error ? cause.message : "Could not delete your account.";
+      setAccountMessage(text); notifyError("Account not deleted", text);
       setAccountBusy(null);
     }
   }
 
+  return <>{screen()}<ToastHost/></>;
+
+  function screen() {
   if (checking) return <Loader/>;
   if (session) return <>
     <Home key={session.user?.id || "session"} accountName={name} accountEmail={session.user?.email} onAccount={() => setAccountOpen(true)} onSignOut={() => void signOut()}/>
     <Dialog open={accountOpen} onOpenChange={setAccountOpen}><DialogContent className="account-dialog"><DialogHeader><DialogTitle>Account settings</DialogTitle><DialogDescription>Edit your profile, update your password, or delete your account.</DialogDescription></DialogHeader>
-      <form className="form-grid account-section" onSubmit={event => void saveProfile(event)}>
+      <form className="form-grid account-section" onSubmit={saveProfile}>
         <h3>Edit information</h3>
         <label>Display name<input required maxLength={80} value={profileName} onChange={event => setProfileName(event.target.value)} placeholder="Your name"/></label>
         <label>Email address<input required type="email" value={profileEmail} onChange={event => setProfileEmail(event.target.value)} placeholder="you@example.com"/></label>
         <button className="primary-button submit-button" disabled={!!accountBusy}>{accountBusy === "profile" ? "Saving..." : "Save profile"}</button>
       </form>
-      <form className="form-grid account-section" onSubmit={event => void savePassword(event)}>
+      <form className="form-grid account-section" onSubmit={savePassword}>
         <h3>Change password</h3>
         <label>New password<input type="password" minLength={12} value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 12 characters"/></label>
         <button className="outline-button submit-button" disabled={!!accountBusy || !newPassword}>{accountBusy === "password" ? "Updating..." : "Update password"}</button>
@@ -280,13 +313,15 @@ function App() {
         <h3>Delete account</h3>
         <p>This permanently deletes your EvenFold account and the finance data linked to it. This cannot be undone.</p>
         <label>Type DELETE to continue<input value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} placeholder="DELETE"/></label>
-        <button className="danger-button" disabled={!!accountBusy || deleteConfirm !== "DELETE"} onClick={() => void deleteUserAccount()}>{accountBusy === "delete" ? "Deleting..." : "Delete account"}</button>
+        <button className="danger-button" disabled={!!accountBusy || deleteConfirm !== "DELETE"} onClick={() => setAccountConfirm({ title: "Delete your account?", detail: "Your EvenFold account and all finance records linked to it are permanently deleted. This cannot be undone.", confirmLabel: "Delete account", tone: "danger", onConfirm: deleteUserAccount })}>{accountBusy === "delete" ? "Deleting..." : "Delete account"}</button>
       </div>
       {accountMessage && <p className="auth-message" role="status">{accountMessage}</p>}
     </DialogContent></Dialog>
+    <ConfirmDialog target={accountConfirm} busy={!!accountBusy} onClose={() => setAccountConfirm(null)}/>
   </>;
 
   return <AuthScreen configured={Boolean(url && key)} notice={message} signIn={signIn} signUp={signUp} sendReset={sendReset}/>;
+  }
 }
 
 createRoot(document.getElementById("root")!).render(<App/>);
