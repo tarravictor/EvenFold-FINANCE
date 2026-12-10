@@ -358,3 +358,23 @@ h3{font-weight:650;letter-spacing:-.02em}
   .creator-card::after{display:none}
   .creator-panel{position:static;margin:0;border-radius:0;background:var(--card);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+/* small-card phone peeks */
+.peek{position:relative;margin:18px -26px -26px;height:250px;overflow:hidden;display:flex;justify-content:center;padding-top:6px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--mint) 10%,transparent))}
+.peek .phone.mini{width:230px;flex:none;padding:6px;border-radius:38px;box-shadow:0 20px 40px -20px rgba(17,24,39,.4),inset 0 0 0 1.5px rgba(255,255,255,.18);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.peek .phone.mini img{border-radius:32px;padding-top:26px}
+.peek .phone.mini::before{top:13px;height:16px}
+.card:hover .peek .phone.mini{transform:translateY(-10px)}
+.card{gap:8px}
+@media (max-width:640px){.peek{height:230px}.peek .phone.mini{width:210px}}
+/* scroll-linked motion (JS sets --p 0..1 on hero stage, --t on [data-rise]) */
+.hero-stage{--p:0}
+.hero-stage .center{transform:translateX(-50%) translateY(calc(var(--p) * -70px)) scale(calc(1 + var(--p) * .04))}
+.hero-stage .left{transform:translate(calc(var(--p) * -60px),calc(var(--p) * -110px)) rotate(calc(-7deg + var(--p) * 5deg))}
+.hero-stage .right{transform:translate(calc(var(--p) * 60px),calc(var(--p) * -110px)) rotate(calc(7deg - var(--p) * 5deg))}
+.hero-stage .chip-a{transform:translateY(calc(var(--p) * -150px))}
+.hero-stage .chip-b{transform:translateY(calc(var(--p) * -40px))}
+.hero-stage .phone,.hero-stage .chip{will-change:transform}
+[data-rise]{--t:0;transform:translateY(calc((1 - var(--t)) * var(--rise, 120px)));opacity:calc(.35 + var(--t) * .65);will-change:transform}
+.trio .trio-item:nth-child(2){transform:translateY(calc((1 - var(--t)) * var(--rise, 120px) - 24px))}
+@media (max-width:640px){.hero-stage .left{transform:translate(calc(var(--p) * -30px),calc(var(--p) * -80px)) rotate(calc(-7deg + var(--p) * 5deg))}.hero-stage .right{transform:translate(calc(var(--p) * 30px),calc(var(--p) * -80px)) rotate(calc(7deg - var(--p) * 5deg))}}
+@media (prefers-reduced-motion:reduce){[data-rise]{transform:none;opacity:1}.trio .trio-item:nth-child(2){transform:translateY(-24px)}}
