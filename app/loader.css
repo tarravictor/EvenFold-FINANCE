@@ -1,0 +1,62 @@
+/* Start-up loader, 2026 Apple-style: the app icon on a frosted glass plate over a soft,
+   slowly drifting mint glow, with a classic eight-spoke activity indicator underneath.
+   Loaded after polish.css, which holds the older .loader rules. */
+
+:root[data-theme] .loader{
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;
+  background:var(--v2-bg);color:var(--v2-ink);text-align:center;
+  animation:loader-in .5s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* Background glow */
+.loader-aura{position:absolute;inset:0;z-index:-1;pointer-events:none;filter:blur(48px)}
+.loader-aura i{position:absolute;left:50%;top:50%;border-radius:50%}
+.loader-aura i:first-child{width:300px;height:300px;margin:-230px 0 0 -190px;background:radial-gradient(circle,rgba(45,242,159,.42),rgba(45,242,159,0) 70%);animation:loader-drift-a 7s ease-in-out infinite alternate}
+.loader-aura i:last-child{width:260px;height:260px;margin:-70px 0 0 -60px;background:radial-gradient(circle,rgba(20,150,130,.28),rgba(20,150,130,0) 70%);animation:loader-drift-b 9s ease-in-out infinite alternate}
+:root[data-theme=dark] .loader-aura i:first-child{background:radial-gradient(circle,rgba(45,242,159,.22),rgba(45,242,159,0) 70%)}
+:root[data-theme=dark] .loader-aura i:last-child{background:radial-gradient(circle,rgba(40,170,150,.18),rgba(40,170,150,0) 70%)}
+
+/* Glass plate */
+.loader-plate{
+  position:relative;width:112px;height:112px;border-radius:32px;display:grid;place-items:center;
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 18px 40px -16px rgba(17,24,39,.28),0 2px 6px -2px rgba(17,24,39,.08),inset 0 0 0 .5px rgba(17,17,17,.08);
+  animation:loader-breathe 2.4s ease-in-out infinite;
+}
+.loader-plate::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,0) 50%)}
+:root[data-theme=dark] .loader-plate{
+  background:rgba(30,33,40,.55);border-color:rgba(255,255,255,.14);
+  box-shadow:0 18px 44px -16px rgba(0,0,0,.75),0 2px 6px -2px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(0,0,0,.4);
+}
+:root[data-theme=dark] .loader-plate::before{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 50%)}
+.loader-plate img{position:relative;display:block;width:64px;height:64px;border-radius:18px;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+
+/* Eight-spoke activity indicator */
+.loader-spinner{position:relative;display:block;width:22px;height:22px;margin-top:8px;color:var(--v2-muted)}
+.loader-spinner i{position:absolute;left:50%;top:0;width:2.5px;height:6.5px;margin-left:-1.25px;border-radius:2px;background:currentColor;transform-origin:50% 11px;opacity:.2;animation:loader-spoke .8s linear infinite}
+.loader-spinner i:nth-child(1){transform:rotate(0deg);animation-delay:-.1s}
+.loader-spinner i:nth-child(2){transform:rotate(45deg);animation-delay:-.2s}
+.loader-spinner i:nth-child(3){transform:rotate(90deg);animation-delay:-.3s}
+.loader-spinner i:nth-child(4){transform:rotate(135deg);animation-delay:-.4s}
+.loader-spinner i:nth-child(5){transform:rotate(180deg);animation-delay:-.5s}
+.loader-spinner i:nth-child(6){transform:rotate(225deg);animation-delay:-.6s}
+.loader-spinner i:nth-child(7){transform:rotate(270deg);animation-delay:-.7s}
+.loader-spinner i:nth-child(8){transform:rotate(315deg);animation-delay:-.8s}
+
+:root[data-theme] .loader-label{margin:0;color:var(--v2-muted);font-size:13px;line-height:18px;font-weight:500;letter-spacing:.01em}
+
+@keyframes loader-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+@keyframes loader-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes loader-spoke{0%{opacity:1}100%{opacity:.2}}
+@keyframes loader-drift-a{to{transform:translate(60px,40px) scale(1.12)}}
+@keyframes loader-drift-b{to{transform:translate(-50px,-30px) scale(.92)}}
+
+/* Reduced motion: everything holds still; the spokes keep a graded, static look */
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme] .loader,.loader-plate,.loader-aura i,.loader-spinner i{animation:none!important}
+  .loader-spinner i:nth-child(1){opacity:1}.loader-spinner i:nth-child(2){opacity:.85}.loader-spinner i:nth-child(3){opacity:.7}.loader-spinner i:nth-child(4){opacity:.58}
+  .loader-spinner i:nth-child(5){opacity:.46}.loader-spinner i:nth-child(6){opacity:.36}.loader-spinner i:nth-child(7){opacity:.28}.loader-spinner i:nth-child(8){opacity:.2}
+}
