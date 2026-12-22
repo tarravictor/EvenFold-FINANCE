@@ -23,6 +23,12 @@ export function weekStartOf(date: string) {
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
   return addDays(date, -((weekday + 6) % 7));
 }
+/** First day of the month that month and year reports cover for a selected week. The current week uses
+ *  today's month; any other week uses the month that holds most of its days (its Thursday). */
+export function reportMonthStart(weekStart: string, today = todayInManila()) {
+  const inWeek = today >= weekStart && today < addDays(weekStart, 7);
+  return `${(inWeek ? today : addDays(weekStart, 3)).slice(0, 7)}-01`;
+}
 export const isWeekStart = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() === 1;
 export function monthLabel(start: string) {
   return dayLabel(start, { month: "long", year: "numeric" });

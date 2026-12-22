@@ -1,4 +1,4 @@
-import { addDays, Bill, Entry, Goal, GroupSplit, isWeekStart } from "./finance-utils";
+import { addDays, Bill, Entry, Goal, GroupSplit, isWeekStart, reportMonthStart } from "./finance-utils";
 import { backupSchema, type BackupData } from "./backup";
 import { emptyPlanner, type Planner, recurringSchema, debtSchema, nextOccurrence } from "./planner-model";
 import { offlineStore } from "./offline-store";
@@ -143,7 +143,7 @@ export async function restoreBackup(data: BackupData, expectedVersion: number) {
 export async function loadFinance(weekStart: string): Promise<FinanceData> {
   if (!config()) { const r = await fetch(`/api/finance?weekStart=${encodeURIComponent(weekStart)}`, { cache: "no-store" }); const d = await r.json() as FinanceData & { error?: string }; if (!r.ok) throw new Error(d.error || "Could not load your data."); return d; }
   const s = (await state()).data;
-  const monthStart = `${weekStart.slice(0, 7)}-01`, start = `${new Date(Date.UTC(Number(monthStart.slice(0,4)), Number(monthStart.slice(5,7))-6, 1)).toISOString().slice(0,10)}`;
+  const monthStart = reportMonthStart(weekStart);
   return { planner: { petStage: s.petStage, customCategories: s.customCategories, exchangeRates: s.exchangeRates, categoryBudgets: s.categoryBudgets, recurring: s.recurring, debts: s.debts, journal: s.journal }, weeklyBudgets: s.budgets, entries: s.entries.filter(e => e.date >= weekStart && e.date < addDays(weekStart, 7)).sort((a,b) => b.date.localeCompare(a.date)), history: s.entries, allLoans: s.entries.filter(e => e.kind === "loan"), bills: [...s.bills].sort((a,b) => a.dueDate.localeCompare(b.dueDate)), goals: [...s.goals].sort((a,b) => a.name.localeCompare(b.name)), groupSplits: [...s.groupSplits].sort((a,b) => b.date.localeCompare(a.date)), monthStart, budgetCents: s.budgets[weekStart] ?? s.budgets[addDays(weekStart, 1)] ?? null };
 }
 export async function saveFinance(payload: Record<string, unknown>): Promise<void> {

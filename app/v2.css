@@ -469,3 +469,8 @@ html,body{background:var(--v2-bg)!important;color:var(--v2-ink)}
 :root[data-theme=dark] .auth-consent input{accent-color:var(--v2-accent)}
 :root[data-theme=dark] .auth-footer{border-top-color:var(--v2-line)!important;color:var(--v2-muted)!important}
 :root[data-theme=dark] .auth-message{background:var(--v2-surface-2)!important;color:var(--v2-ink)!important}
+/* Readable contrast (WCAG AA) for small text that older CSS sets to fixed light-theme colours. */
+:root[data-theme] .report-note{color:var(--v2-muted)!important}
+:root[data-theme] .borrower-line button{color:var(--v2-accent-text)!important}
+/* Smallest phones: long quick-action labels wrap instead of touching. */
+@media(max-width:350px){.v2-actions button{width:100%;padding:4px 6px!important}.v2-action-label{white-space:normal}}

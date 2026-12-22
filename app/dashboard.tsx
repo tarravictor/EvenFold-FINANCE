@@ -67,7 +67,7 @@ export function Dashboard(p: DashboardProps) {
         </p>}
         {!p.loading && (hasBudget
           ? <button type="button" className="dash-meter-wrap" onClick={p.onBudget} aria-label={`Weekly budget: ${Math.round(used * 100)} percent used. ${levelText}. Change budget`}>
-              <span className="dash-meter" data-level={level} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(used * 100))}><i style={{ width: `${Math.min(100, used * 100)}%` }}/></span>
+              <span className="dash-meter" data-level={level} aria-hidden="true"><i style={{ width: `${Math.min(100, used * 100)}%` }}/></span>
               <span className="dash-meter-text"><span className="dash-level" data-level={level}><LevelIcon size={15} aria-hidden="true"/>{levelText}</span><span>{money(Math.abs((p.budgetCents as number) - p.spent))} {used > 1 ? "over" : "left"} of {money(p.budgetCents as number)}</span></span>
             </button>
           : <button type="button" className="dash-cta-link" onClick={p.onBudget}>Set a weekly budget <ArrowRight size={14}/></button>)}
@@ -87,7 +87,7 @@ export function Dashboard(p: DashboardProps) {
         {p.daily.map(d => { const height = maxDay ? Math.max(d.spent ? 8 : 2, d.spent / maxDay * 72) : 2; const isTop = d.date === topDay;
           return <div className="dash-day" key={d.date} data-today={d.date === p.today}>
             <span className="dash-day-value">{isTop ? money(d.spent).replace(/\.00$/, "") : ""}</span>
-            <span className="dash-day-bar" data-top={isTop} data-empty={!d.spent} tabIndex={0} data-tip={`${dayLabel(d.date, { weekday: "long" })}: ${money(d.spent)}`} aria-label={`${dayLabel(d.date, { weekday: "long" })}: ${money(d.spent)}`} style={{ height }}/>
+            <span className="dash-day-bar" data-top={isTop} data-empty={!d.spent} role="img" tabIndex={0} data-tip={`${dayLabel(d.date, { weekday: "long" })}: ${money(d.spent)}`} aria-label={`${dayLabel(d.date, { weekday: "long" })}: ${money(d.spent)}`} style={{ height }}/>
             <span className="dash-day-label">{dayLabel(d.date, { weekday: "short" })}</span>
           </div>; })}
       </div>

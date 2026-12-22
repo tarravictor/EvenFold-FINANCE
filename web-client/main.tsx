@@ -24,6 +24,7 @@ import "../app/feedback-ui.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
+import { rememberInvite } from "../app/pending-invite";
 
 document.documentElement.dataset.theme = preference("theme", "light") === "dark" ? "dark" : "light";
 if (document.documentElement.dataset.theme === "dark") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#0e0f13");
@@ -60,6 +61,10 @@ function displayName(user?: SessionUser) {
   return user?.email?.split("@")[0] || "there";
 }
 
+/** The server answered and refused. Anything else (no signal, timeout, server trouble) may work on another try. */
+class AuthRejected extends Error {}
+const retryDelay = 15000;
+
 async function auth(path: string, body: unknown, token?: string): Promise<Session> {
   if (!url || !key) throw new Error("Supabase connection is not configured yet.");
   const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/${path}`, {
@@ -68,7 +73,10 @@ async function auth(path: string, body: unknown, token?: string): Promise<Sessio
     body: JSON.stringify(body),
   });
   const result = await response.json() as Session & { msg?: string; error_description?: string; message?: string };
-  if (!response.ok) throw new Error(result.msg || result.error_description || result.message || "Authentication failed.");
+  if (!response.ok) {
+    const text = result.msg || result.error_description || result.message || "Authentication failed.";
+    throw [400, 401, 403, 404].includes(response.status) ? new AuthRejected(text) : new Error(text);
+  }
   return result;
 }
 
@@ -101,6 +109,7 @@ function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [message, setMessage] = useState("");
+  const [refreshTry, setRefreshTry] = useState(0);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [profileEmail, setProfileEmail] = useState("");
@@ -134,6 +143,7 @@ function App() {
   useEffect(() => {
     let active = true;
     async function restore() {
+      rememberInvite();
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const hashError = hash.get("error_description") || hash.get("error");
       const hashSession = hash.get("access_token") && hash.get("refresh_token") ? {
@@ -160,8 +170,9 @@ function App() {
       try {
         const next = old.expires_at && Date.now() / 1000 < old.expires_at - 60 ? old : await auth("token?grant_type=refresh_token", { refresh_token: old.refresh_token });
         if (active) save({ ...old, ...next, user: next.user || old.user, expires_at: expiry(next) });
-      } catch {
-        if (active) save(null);
+      } catch (error) {
+        // Only a refused sign-in ends the session. On a bad connection keep it; the refresh effect below tries again.
+        if (active) save(error instanceof AuthRejected ? null : { ...old, expires_at: old.expires_at || 1 });
       }
       if (active) setChecking(false);
     }
@@ -171,18 +182,21 @@ function App() {
 
   useEffect(() => {
     if (!session) return;
-    const time = Math.max(1000, ((session.expires_at || 0) * 1000) - Date.now() - 60000);
+    const time = Math.max(refreshTry ? retryDelay : 1000, ((session.expires_at || 0) * 1000) - Date.now() - 60000);
     const timer = setTimeout(async () => {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine) { setRefreshTry(n => n + 1); return; }
       try {
         const next = await auth("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
         save({ ...session, ...next, user: next.user || session.user, expires_at: expiry(next) });
-      } catch {
-        save(null);
+        setRefreshTry(0);
+        if ((session.expires_at || 0) * 1000 <= Date.now()) window.dispatchEvent(new Event("evenfold-reconnected"));
+      } catch (error) {
+        if (error instanceof AuthRejected) save(null);
+        else setRefreshTry(n => n + 1);
       }
     }, time);
     return () => clearTimeout(timer);
-  }, [session]);
+  }, [session, refreshTry]);
   useEffect(() => {
     const refresh = async () => {
       const old = read(); if (!old) return;
