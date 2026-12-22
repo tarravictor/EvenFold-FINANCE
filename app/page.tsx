@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ConfirmDialog, type ConfirmTarget } from "./confirm-dialog";
 import { notify, notifyError } from "./toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { addDays, Bill, currentWeekStart, dayLabel, Entry, Goal, GroupSplit, money, monthLabel, todayInManila, weekDays, weekLabel, weekStartOf } from "./finance-utils";
+import { addDays, Bill, currentWeekStart, dayLabel, Entry, Goal, GroupSplit, money, monthLabel, reportMonthStart, todayInManila, weekDays, weekLabel, weekStartOf } from "./finance-utils";
 import { Dashboard } from "./dashboard";
 import { Feedback } from "./feedback";
 import { BackupPanel } from "./backup-panel";
@@ -21,7 +21,7 @@ import { SplitBills } from "./split-bills";
 import { LegalDialog, LegalTopic } from "./legal";
 import { Onboarding } from "./onboarding";
 import { Circles, CirclesComingSoon, friendsComingSoon } from "./circles";
-import { codePattern } from "./circles-client";
+import { clearPendingInvite, invitedCode } from "./pending-invite";
 import { loadFinance, saveFinance } from "./finance-client";
 import { ReceiptScan } from "./receipt-scan";
 import type { ScanResult } from "./receipt-ocr";
@@ -108,8 +108,9 @@ export default function Home({ accountName = "there", accountEmail, onAccount, o
   const [weeklyBudgets, setWeeklyBudgets] = useState<Record<string, number>>({});
   const [weekStart, setWeekStart] = useState(currentWeekStart);
   const [currentWeek, setCurrentWeek] = useState(currentWeekStart);
-  const [inviteCode] = useState(() => { const match = /^#join=([A-Za-z0-9]{8})$/.exec(window.location.hash); const found = match?.[1].toUpperCase() ?? ""; return codePattern.test(found) ? found : ""; });
-  const [friendInvite] = useState(() => { const match = /^#friend=([A-Za-z0-9]{8})$/.exec(window.location.hash); const found = match?.[1].toUpperCase() ?? ""; return codePattern.test(found) ? found : ""; });
+  const [inviteCode] = useState(() => invitedCode("join"));
+  const [friendInvite] = useState(() => invitedCode("friend"));
+  useEffect(clearPendingInvite, []);
   const [view, setView] = useState<View>(inviteCode || friendInvite ? "circles" : "overview");
   const [search, setSearch] = useState("");
   // Phone nav shrinks while scrolling down and comes back on scroll up (see glass-nav.css).
@@ -143,7 +144,7 @@ export default function Home({ accountName = "there", accountEmail, onAccount, o
   const [groupSplits, setGroupSplits] = useState<GroupSplit[]>([]);
   const [bills, setBills] = useState<Bill[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
-  const [monthStart, setMonthStart] = useState(weekStart.slice(0, 7) + "-01");
+  const [monthStart, setMonthStart] = useState(() => reportMonthStart(weekStart));
   const [budgetCents, setBudgetCents] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -215,12 +216,18 @@ export default function Home({ accountName = "there", accountEmail, onAccount, o
       setPlanner(data.planner || emptyPlanner());
       setWeeklyBudgets(data.weeklyBudgets || {});
       setBills(data.bills || []); setGoals(data.goals || []); setGroupSplits(data.groupSplits || []);
-      setBudgetCents(data.budgetCents ?? null); setMonthStart(data.monthStart || `${weekStart.slice(0, 7)}-01`); setError("");
+      setBudgetCents(data.budgetCents ?? null); setMonthStart(data.monthStart || reportMonthStart(weekStart)); setError("");
     } catch (cause) {
       if (request === requestVersion.current) setError(cause instanceof Error ? cause.message : "Could not load your data.");
     } finally { if (request === requestVersion.current) setLoading(false); }
   }, [weekStart]);
   useEffect(() => { void load(); }, [load]);
+  // main.tsx sends this when a sign-in that could not be refreshed (bad connection) is working again.
+  useEffect(() => {
+    const retry = () => void load();
+    window.addEventListener("evenfold-reconnected", retry);
+    return () => window.removeEventListener("evenfold-reconnected", retry);
+  }, [load]);
   async function save(payload: Record<string, unknown>, done?: string) {
     if (!navigator.onLine) { const message = "You are offline. Reconnect before saving; changes are not queued."; setError(message); notifyError("Not saved", message); return false; }
     setSaving(true); setError("");

@@ -59,11 +59,21 @@ export const recordSettlement = (id: string, from: string, to: string, cents: nu
 export const addGroupGoal = (id: string, name: string, targetCents: number, due: string | null) => rpc("add_group_goal", { p_circle: id, p_name: name, p_target_cents: targetCents, p_due: due });
 export const contributeGroupGoal = (goal: string, cents: number) => rpc("contribute_group_goal", { p_goal: goal, p_amount_cents: cents });
 export const deleteGroupGoal = (goal: string) => rpc("delete_group_goal", { p_goal: goal });
+// Balances need every expense and payment, so read all pages, not just the latest ones.
+const pageSize = 500;
+async function callAll(path: string) {
+  const rows: unknown[] = [];
+  for (;;) {
+    const page = await call(`${path}&limit=${pageSize}&offset=${rows.length}`, "GET") as unknown[];
+    rows.push(...page);
+    if (page.length < pageSize) return rows as any[];
+  }
+}
 export async function loadGroup(id: string): Promise<GroupDetail> {
   const q = `circle_id=eq.${id}`;
   const [expenses, settlements, goals, activity] = await Promise.all([
-    call(`group_expenses?${q}&order=spent_on.desc,created_at.desc&limit=200`, "GET"),
-    call(`group_settlements?${q}&order=created_at.desc&limit=200`, "GET"),
+    callAll(`group_expenses?${q}&order=spent_on.desc,created_at.desc,id.asc`),
+    callAll(`group_settlements?${q}&order=created_at.desc,id.asc`),
     call(`group_goals?${q}&order=created_at.asc`, "GET"),
     call(`group_activity?${q}&order=created_at.desc&limit=50`, "GET"),
   ]);

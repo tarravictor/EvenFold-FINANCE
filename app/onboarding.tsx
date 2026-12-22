@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 
 const steps = [
   { selector: ".week-toolbar", title: "Pick a week", detail: "Weeks run Monday to Sunday. Use the arrows to revisit another week." },
-  { selector: ".dash-stats", title: "See what matters", detail: "Spending, money owed to you, active goals, and your net balance for this week." },
+  { selector: ".dash-hero-main", title: "See what matters", detail: "What you spent this week, how it compares with last week, and how much of your budget is left." },
   { selector: ".dash-actions", title: "Quick actions", detail: "Add an expense, record money you lent, split a bill, or jump to goals and friends in one tap." },
-  { selector: ".bottom-nav, .side-nav", title: "Find every tool", detail: "Activity, To collect, Split bills, Goals, Reports, and Settings are always one tap away." },
+  { selector: ".bottom-nav, .side-nav", title: "Find every tool", detail: "Move between screens here. On a phone, To collect, Split bills, Goals, Friends and Reports are in the quick actions on Home." },
 ];
 
 export function Onboarding({ open, onClose }: { open: boolean; onClose: () => void }) {
