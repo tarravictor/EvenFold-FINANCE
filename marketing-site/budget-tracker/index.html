@@ -28,6 +28,45 @@
 <link rel="preload" href="/assets/img/home.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/assets/site.css?v=12">
 <script>try{var t=localStorage.getItem("ef-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style id="ef-intro-css">
+#ef-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none;animation:efi-failsafe 0s 4s forwards}
+#ef-intro .efi-half{position:absolute;left:0;right:0;height:50.5%;background:#F4F5F7;transition:transform .75s cubic-bezier(.76,0,.24,1)}
+#ef-intro .efi-top{top:0}#ef-intro .efi-bot{bottom:0}
+[data-theme=dark] #ef-intro .efi-half{background:#0B0D10}
+#ef-intro .efi-aura{position:absolute;inset:0;overflow:hidden;filter:blur(50px);transition:opacity .4s}
+#ef-intro .efi-aura i{position:absolute;left:50%;top:50%;border-radius:50%}
+#ef-intro .efi-aura i:first-child{width:340px;height:340px;margin:-250px 0 0 -210px;background:radial-gradient(circle,rgba(45,242,159,.45),transparent 70%);animation:efi-drift 3.5s ease-in-out infinite alternate}
+#ef-intro .efi-aura i:last-child{width:280px;height:280px;margin:-60px 0 0 -40px;background:radial-gradient(circle,rgba(20,150,130,.3),transparent 70%);animation:efi-drift 4.5s ease-in-out infinite alternate-reverse}
+[data-theme=dark] #ef-intro .efi-aura i:first-child{background:radial-gradient(circle,rgba(45,242,159,.25),transparent 70%)}
+#ef-intro .efi-core{position:relative;display:grid;justify-items:center;gap:18px;transition:opacity .35s,transform .5s cubic-bezier(.22,1,.36,1)}
+#ef-intro .efi-plate{position:relative;width:116px;height:116px;border-radius:34px;display:grid;place-items:center;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.95);box-shadow:0 22px 48px -18px rgba(17,24,39,.3),inset 0 0 0 .5px rgba(17,17,17,.08);animation:efi-pop .7s cubic-bezier(.34,1.56,.64,1) both}
+[data-theme=dark] #ef-intro .efi-plate{background:rgba(30,33,40,.6);border-color:rgba(255,255,255,.14);box-shadow:0 22px 48px -18px rgba(0,0,0,.8)}
+#ef-intro .efi-plate img{width:66px;height:66px;border-radius:18px;animation:efi-fold .9s .15s cubic-bezier(.22,1,.36,1) both}
+#ef-intro .efi-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px)}
+#ef-intro .efi-ring rect{fill:none;stroke:#2DF29F;stroke-width:3;stroke-linecap:round;stroke-dasharray:520;stroke-dashoffset:520;animation:efi-draw 1.2s .2s cubic-bezier(.65,0,.35,1) forwards;filter:drop-shadow(0 0 6px rgba(45,242,159,.7))}
+#ef-intro .efi-word{display:flex;flex-direction:column;align-items:center;line-height:1;font-family:"Jakarta",ui-sans-serif,system-ui,sans-serif;color:#111}
+[data-theme=dark] #ef-intro .efi-word{color:#F3F5F7}
+#ef-intro .efi-word b{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;overflow:hidden;display:flex}
+#ef-intro .efi-word b span{display:inline-block;animation:efi-rise .6s cubic-bezier(.22,1,.36,1) both}
+#ef-intro .efi-word small{margin-top:8px;font:600 .68rem "Inter",ui-sans-serif,system-ui,sans-serif;letter-spacing:.42em;padding-left:.42em;color:#037A4B;animation:efi-fade .6s .75s both}
+[data-theme=dark] #ef-intro .efi-word small{color:#2DF29F}
+#ef-intro.efi-out .efi-top{transform:translateY(-101%)}
+#ef-intro.efi-out .efi-bot{transform:translateY(101%)}
+#ef-intro.efi-out .efi-core{opacity:0;transform:scale(.9)}
+#ef-intro.efi-out .efi-aura{opacity:0}
+#ef-intro.efi-skip{display:none}
+html.efi-lock{overflow:hidden}
+@keyframes efi-pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes efi-fold{from{opacity:0;transform:perspective(400px) rotateY(-90deg)}to{opacity:1;transform:none}}
+@keyframes efi-draw{to{stroke-dashoffset:0}}
+@keyframes efi-rise{from{transform:translateY(110%)}to{transform:none}}
+@keyframes efi-fade{from{opacity:0;letter-spacing:.8em}to{opacity:1}}
+@keyframes efi-drift{to{transform:translate(50px,30px) scale(1.15)}}
+@keyframes efi-failsafe{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#ef-intro{display:none}}
+</style>
+<script>try{if(sessionStorage.getItem("ef-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("efi-seen");else document.documentElement.classList.add("efi-lock")}catch(e){}</script>
+<style>.efi-seen #ef-intro{display:none}</style>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -99,6 +138,15 @@
 </script>
 </head>
 <body class="fp-page">
+<div id="ef-intro" aria-hidden="true">
+  <div class="efi-half efi-top"></div><div class="efi-half efi-bot"></div>
+  <div class="efi-aura"><i></i><i></i></div>
+  <div class="efi-core">
+    <div class="efi-plate"><svg class="efi-ring" viewBox="0 0 134 134" aria-hidden="true"><rect x="1.5" y="1.5" width="131" height="131" rx="40"/></svg><img src="/assets/logo.svg" alt="" width="66" height="66"></div>
+    <div class="efi-word"><b><span style="animation-delay:0.45s">E</span><span style="animation-delay:0.49s">v</span><span style="animation-delay:0.53s">e</span><span style="animation-delay:0.57s">n</span><span style="animation-delay:0.61s">F</span><span style="animation-delay:0.65s">o</span><span style="animation-delay:0.69s">l</span><span style="animation-delay:0.73s">d</span></b><small>FINANCE</small></div>
+  </div>
+</div>
+<script>(function(){var el=document.getElementById("ef-intro"),root=document.documentElement;if(!el)return;if(root.classList.contains("efi-seen")){el.remove();return}var t0=Date.now(),done=false;function out(){if(done)return;done=true;try{sessionStorage.setItem("ef-intro","1")}catch(e){}el.classList.add("efi-out");root.classList.remove("efi-lock");setTimeout(function(){el.remove()},800)}function ready(){setTimeout(out,Math.max(0,1500-(Date.now()-t0)))}if(document.readyState==="complete")ready();else window.addEventListener("load",ready);setTimeout(out,3000)})();</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="top">
