@@ -6,7 +6,7 @@ type Report = { period: "week" | "month" | "year"; weekStart: string; monthStart
    - PDF: real vector text (sharp at any zoom, selectable), paginated between rows.
    - JPG: the same layout drawn at 2x resolution on a canvas. */
 
-const C = { ink: "#173129", muted: "#566e67", primary: "#116b52", tint: "#e8f4ed", zebra: "#f5f8f6", line: "#dce9e2", track: "#e3ede7", warn: "#b42318", white: "#ffffff" };
+const C = { ink: "#173129", muted: "#566e67", primary: "#116b52", tint: "#e8f4ed", zebra: "#f5f8f6", line: "#dce9e2", track: "#e3ede7", white: "#ffffff" };
 const FONT = `"Inter", "Plus Jakarta Sans", Arial, Helvetica, sans-serif`;
 const WIDTH = 1000;
 const MAX_PIXELS = 14_000_000;
@@ -24,6 +24,8 @@ const rect = (x: number, y: number, w: number, h: number, fill: string, r?: numb
 const line = (y: number, color = C.line): Op => ({ t: "line", x1: 0, y1: y, x2: WIDTH, y2: y, color });
 const shift = (ops: Op[], dy: number): Op[] => ops.map(op => op.t === "line" ? { ...op, y1: op.y1 + dy, y2: op.y2 + dy } : { ...op, y: op.y + dy });
 const stack = (...blocks: Block[]): Block => { let h = 0; const ops: Op[] = []; for (const b of blocks) { ops.push(...shift(b.ops, h)); h += b.h; } return { h, ops }; };
+/** "DEC 18": the month stays visible however many weeks the report covers. */
+const shortDay = (date: string) => dayLabel(date, { month: "short", day: "numeric" }).toUpperCase();
 const gap = (h: number): Block => ({ h, ops: [] });
 
 function heading(title: string): Block {
@@ -52,7 +54,7 @@ function goalRow(name: string, saved: number, target: number): Block {
 }
 function txRow(e: Entry, index: number): Block {
   const kind = e.kind === "loan" ? `Lent to ${e.borrower || "someone"}${e.settled ? " · Repaid" : " · Not repaid yet"}` : e.category;
-  return { h: 66, ops: [...(index % 2 ? [rect(0, 0, WIDTH, 66, C.zebra)] : []), text(dayLabel(e.date, { month: "short", day: "numeric" }), 14, 40, { size: 19, color: C.muted, weight: 500 }), text(e.description, 150, 30, { size: 21, weight: 600, color: C.ink, max: 620 }), text(kind, 150, 54, { size: 16, color: C.muted, max: 620 }), text(money(e.amountCents), WIDTH - 14, 40, { size: 21, weight: 700, color: C.ink, align: "right" })] };
+  return { h: 66, ops: [...(index % 2 ? [rect(0, 0, WIDTH, 66, C.zebra)] : []), text(shortDay(e.date), 14, 40, { size: 19, color: C.muted, weight: 500 }), text(e.description, 150, 30, { size: 21, weight: 600, color: C.ink, max: 620 }), text(kind, 150, 54, { size: 16, color: C.muted, max: 620 }), text(money(e.amountCents), WIDTH - 14, 40, { size: 21, weight: 700, color: C.ink, align: "right" })] };
 }
 const txHead: Block = { h: 44, ops: [text("DATE", 14, 30, { size: 15, weight: 700, color: C.muted }), text("DETAILS", 150, 30, { size: 15, weight: 700, color: C.muted }), text("AMOUNT", WIDTH - 14, 30, { size: 15, weight: 700, color: C.muted, align: "right" }), line(42)] };
 
@@ -73,18 +75,18 @@ function build(data: Report) {
   const periodName = data.period === "week" ? weekLabel(data.weekStart) : data.period === "year" ? data.monthStart.slice(0, 4) : monthLabel(data.monthStart);
   const generated = new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Manila" });
   const periods = data.period === "year"
-    ? Array.from({ length: 12 }, (_, i) => { const m = `${data.monthStart.slice(0, 4)}-${String(i + 1).padStart(2, "0")}`; return { title: monthLabel(`${m}-01`), amount: expenses.filter(e => e.date.startsWith(m)).reduce((n, e) => n + e.amountCents, 0) }; })
+    ? Array.from({ length: 12 }, (_, i) => { const m = `${data.monthStart.slice(0, 4)}-${String(i + 1).padStart(2, "0")}`; return { title: dayLabel(`${m}-01`, { month: "long" }), amount: expenses.filter(e => e.date.startsWith(m)).reduce((n, e) => n + e.amountCents, 0) }; })
     : data.period === "week"
-      ? Array.from({ length: 7 }, (_, i) => { const d = addDays(data.weekStart, i); return { title: dayLabel(d, { weekday: "long", month: "short", day: "numeric" }), amount: expenses.filter(e => e.date === d).reduce((n, e) => n + e.amountCents, 0) }; })
-      : (() => { const last = new Date(Date.UTC(Number(data.monthStart.slice(0, 4)), Number(data.monthStart.slice(5, 7)), 0)).getUTCDate(); return Array.from({ length: 5 }, (_, i) => { const from = i * 7 + 1, to = Math.min((i + 1) * 7, last); return { title: from > last ? "" : `Days ${from}–${to}`, amount: expenses.filter(e => { const d = Number(e.date.slice(8, 10)); return d >= from && d <= to; }).reduce((n, e) => n + e.amountCents, 0) }; }).filter(p => p.title); })();
+      ? Array.from({ length: 7 }, (_, i) => { const d = addDays(data.weekStart, i); return { title: `${shortDay(d)} · ${dayLabel(d, { weekday: "long" })}`, amount: expenses.filter(e => e.date === d).reduce((n, e) => n + e.amountCents, 0) }; })
+      : (() => { const last = new Date(Date.UTC(Number(data.monthStart.slice(0, 4)), Number(data.monthStart.slice(5, 7)), 0)).getUTCDate(); return Array.from({ length: 5 }, (_, i) => { const from = i * 7 + 1, to = Math.min((i + 1) * 7, last); return { title: from > last ? "" : `${shortDay(`${data.monthStart.slice(0, 7)}-${String(from).padStart(2, "0")}`)}${to > from ? `–${to}` : ""}`, amount: expenses.filter(e => { const d = Number(e.date.slice(8, 10)); return d >= from && d <= to; }).reduce((n, e) => n + e.amountCents, 0) }; }).filter(p => p.title); })();
   const periodMax = Math.max(...periods.map(p => p.amount), 0);
 
   const showBudget = data.period === "week" && data.budgetCents !== null;
-  const cards: { label: string; value: string; sub: string; accent?: string; bad?: boolean }[] = [
+  const cards: { label: string; value: string; sub: string; accent?: string }[] = [
     { label: "SPENT", value: money(spent), sub: `${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"}`, accent: C.tint },
     { label: "OWED TO ME", value: money(owed), sub: `${people.size} ${people.size === 1 ? "person" : "people"}` },
     { label: "TRANSACTIONS", value: String(rows.length), sub: "In this period" },
-    showBudget ? { label: "BUDGET LEFT", value: money((data.budgetCents as number) - spent), sub: `of ${money(data.budgetCents as number)}`, bad: (data.budgetCents as number) - spent < 0 } : { label: "TOP CATEGORY", value: categories[0]?.[0] ?? "None", sub: categories[0] ? money(categories[0][1]) : "No spending yet" },
+    showBudget ? { label: "BUDGET LEFT", value: money(Math.max(0, (data.budgetCents as number) - spent)), sub: `of ${money(data.budgetCents as number)}` } : { label: "TOP CATEGORY", value: categories[0]?.[0] ?? "None", sub: categories[0] ? money(categories[0][1]) : "No spending yet" },
   ];
 
   const header: Block = { h: 232, ops: [
@@ -97,8 +99,8 @@ function build(data: Report) {
   ] };
   const cardBlock: Block = { h: 176, ops: cards.flatMap((c, i): Op[] => { const x = i * 255; return [
     rect(x, 0, 235, 148, c.accent ?? C.zebra, 14), text(c.label, x + 20, 40, { size: 15, weight: 700, color: C.muted }),
-    text(c.value, x + 20, 88, { size: 33, weight: 800, color: c.bad ? C.warn : C.ink, max: 198, shrink: true }),
-    text(c.sub, x + 20, 126, { size: 16, color: c.bad ? C.warn : C.muted, max: 200 }),
+    text(c.value, x + 20, 88, { size: 33, weight: 800, color: C.ink, max: 198, shrink: true }),
+    text(c.sub, x + 20, 126, { size: 16, color: C.muted, max: 200 }),
   ]; }) };
 
   const blocks: Block[] = [header, gap(24), cardBlock];

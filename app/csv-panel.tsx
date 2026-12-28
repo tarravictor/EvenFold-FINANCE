@@ -10,7 +10,7 @@ export function CsvPanel({ entries, save }: { entries: Entry[]; save: (p: Record
     const rows = entries.map(e => ({ date: e.date, kind: e.kind, description: e.description, category: e.category, borrower: e.borrower || "", amount: (e.amountCents / 100).toFixed(2), settled: e.settled }));
     const csv = rows.length ? Papa.unparse(rows, { escapeFormulae: true }) : "date,kind,description,category,borrower,amount,settled\r\n";
     setUrl(URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })));
-  }}>Prepare CSV download</button>{url && <a className="report-ready" href={url} download="evenfold-transactions.csv">Download transactions CSV</a>}<label className="activity-search">Import CSV (maximum 2 MB)<input type="file" accept=".csv,text/csv" disabled={busy} onChange={async e => {
+  }}>Prepare CSV download</button>{url && <a className="report-ready" href={url} download="evenfold-transactions.csv">Download transactions CSV</a>}<label className="file-field"><span>Import CSV (maximum 2 MB)</span><input type="file" accept=".csv,text/csv" disabled={busy} onChange={async e => {
     setPreview(null); setMessage(""); const file = e.target.files?.[0]; if (!file) return;
     if (file.size > 2 * 1024 * 1024) { setMessage("Choose a CSV smaller than 2 MB."); return; }
     setBusy(true); worker.current?.terminate();

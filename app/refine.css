@@ -1,0 +1,178 @@
+/* UI pass, December 2026 (from the Q1 2027 review). Loaded last.
+   Older sheets hard-code light-theme greens and pale borders; this file maps what was left of them to the
+   v2 tokens, evens out spacing, and holds the page and loading motion. */
+:root,:root[data-theme=light]{--v2-accent-hover:#14d583}
+:root[data-theme=dark]{--v2-accent-hover:#5ff7b8}
+
+/* ---------- Buttons: hover is a clear step away from rest, disabled is plainly off ---------- */
+:root[data-theme] :is(.primary-button,.confirm-primary-button,.heading-add,.side-add):hover:not(:disabled){background:var(--v2-accent-hover)!important;color:var(--v2-accent-ink)!important;filter:none!important}
+:root[data-theme] .submit-button:hover:not(:disabled){box-shadow:0 0 0 3px color-mix(in srgb,var(--v2-accent) 32%,transparent)!important}
+:root[data-theme] :is(.primary-button,.outline-button,.light-button):disabled{background:var(--v2-surface-2)!important;color:var(--v2-muted)!important;border:1px solid var(--v2-line)!important;opacity:1;cursor:not-allowed}
+
+/* Segmented controls: a tinted track with a raised pill, the same as the Groups / Friends switch. */
+:root[data-theme] .kind-switch.kind-switch{background:var(--v2-surface-2)!important;border:0!important;border-radius:12px!important;padding:4px!important;gap:4px!important}
+:root[data-theme] .kind-switch.kind-switch button{border-radius:9px!important;transition:background-color .2s ease,color .2s ease}
+:root[data-theme] .kind-switch.kind-switch button.active{background:var(--v2-surface)!important;color:var(--v2-ink)!important;box-shadow:0 0 0 1px var(--v2-line)!important}
+
+/* ---------- Dark-mode leftovers: borders, badges and icon tiles that kept their light colours ---------- */
+:root[data-theme] :is(.day-group,.borrower-head,.borrower-lines,.borrower-line,.preview-row,.split-preview,.split-preview-top,.split-record-shares,.split-record-share,.split-export,.split-image-ready,.account-section){border-color:var(--v2-line)!important}
+:root[data-theme] :is(.borrower-avatar,.split-icon,.split-person-number,.goal-icon){background:var(--v2-accent-soft)!important;color:var(--v2-accent-text)!important}
+:root[data-theme] .split-image-ready{background:var(--v2-surface-2)!important}
+:root[data-theme] .split-record-status{background:var(--v2-accent-soft)!important;color:var(--v2-accent-text)!important;border-radius:999px;padding:4px 12px;font-size:13px;line-height:20px}
+:root[data-theme] .split-record-status[data-open]{background:color-mix(in srgb,var(--v2-warn) 12%,transparent)!important;color:var(--v2-warn)!important}
+:root[data-theme] .split-export-heading{color:var(--v2-accent-text)}
+:root[data-theme] :is(.split-export-heading strong,.split-qr-picker){color:var(--v2-ink)!important}
+:root[data-theme] .split-delete{color:var(--v2-danger)!important}
+:root[data-theme] .goal-track i{background:var(--v2-accent)!important}
+:root[data-theme] .goal-card p{color:var(--v2-muted)!important}
+:root[data-theme] .goal-summary b{color:var(--v2-ink)!important}
+
+/* Balances: green when you are owed, red when you owe, plain when even. */
+:root[data-theme] .fg-neg{color:var(--v2-danger)}
+
+/* A used-up budget reads as "nothing left", not as an alarm. */
+:root[data-theme] .dash-level[data-level=over]{color:var(--v2-warn)!important}
+:root[data-theme] .dash-meter[data-level=over] i{background:var(--v2-warn)!important}
+
+/* ---------- Home ---------- */
+:root[data-theme] .dash-days{border-bottom:0!important}
+:root[data-theme] .dash-head{min-height:32px}
+:root[data-theme] .dash-head .link-button{min-height:32px!important;padding:0!important}
+:root[data-theme] :is(.dash-recent,.dash-legend){gap:0!important}
+:root[data-theme] .dash-recent li>div{padding:0!important;margin:0!important}
+.dash-skeleton{display:grid;gap:12px;padding:8px 0}
+.dash-skeleton i{display:block;height:36px;border-radius:10px;background:linear-gradient(90deg,var(--v2-surface-2) 25%,var(--v2-line) 50%,var(--v2-surface-2) 75%);background-size:200% 100%;animation:ef-shimmer 1.4s linear infinite}
+.dash-skeleton i:nth-child(2){opacity:.8}.dash-skeleton i:nth-child(3){opacity:.6}.dash-skeleton i:nth-child(4){opacity:.4}
+
+/* ---------- Activity: one line per empty day, quiet row actions ---------- */
+:root[data-theme] .activity-actions>div{background:transparent!important;gap:8px}
+:root[data-theme] .activity-actions .outline-button{color:var(--v2-ink)!important;background:var(--v2-surface)!important}
+:root[data-theme] .activity-actions .primary-button{color:var(--v2-accent-ink)!important;background:var(--v2-accent)!important}
+:root[data-theme] .activity-actions .primary-button:hover{background:var(--v2-accent-hover)!important}
+:root[data-theme] :is(.activity-actions,.activity-search,.section-toolbar,.week-toolbar,.collect-banner,.report-card){margin-bottom:0!important}
+:root[data-theme] .content>.week-toolbar{margin-bottom:var(--gap)!important}
+:root[data-theme] .day-group{padding:14px 0 6px!important;border-bottom:0!important}
+:root[data-theme] .day-group[data-empty]{padding:12px 0!important}
+:root[data-theme] .day-group[data-empty] .day-heading{margin:0!important}
+:root[data-theme] .day-group[data-empty] h2{color:var(--v2-muted);font-weight:500}
+:root[data-theme] .day-group .transaction-list{margin:0!important}
+:root[data-theme] .transaction .delete-button{border-color:transparent!important;color:var(--v2-muted)!important}
+:root[data-theme] .transaction .delete-button:hover{background:var(--v2-surface-2)!important;color:var(--v2-ink)!important}
+@media(max-width:639px){
+  /* Two short lines per entry: name and amount, then category and the edit and delete icons. */
+  :root[data-theme] .transaction{gap:0 10px!important;padding:8px 0 4px!important}
+  :root[data-theme] .transaction-value small{display:none}
+  :root[data-theme] .transaction>.delete-button{width:36px!important;min-width:36px!important;height:32px!important;min-height:32px!important}
+  :root[data-theme] .transaction>.delete-button:nth-of-type(1){margin-right:-6px}
+  :root[data-theme] .transaction>.delete-button:nth-of-type(2){margin-right:-8px}
+}
+
+/* ---------- To collect ---------- */
+:root[data-theme] .borrower-grid{align-items:start}
+@media(min-width:871px){:root[data-theme] .borrower-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+:root[data-theme] .collect-banner{border:1px solid var(--v2-line)!important}
+:root[data-theme] .group-collect{margin:0!important}
+:root[data-theme] .borrower-head div{display:grid;gap:0}
+:root[data-theme] .borrower-head :is(h2,small){margin:0!important;line-height:20px}
+:root[data-theme] .borrower-card[data-settled] .borrower-head>strong{color:var(--v2-accent-text);font-size:15px}
+:root[data-theme] .group-collect .surface-heading{align-items:center}
+:root[data-theme] .group-collect h2{font-size:17px;line-height:24px;font-weight:650;margin:0}
+:root[data-theme] .group-collect .link-button{min-height:32px;padding:0}
+:root[data-theme] .preview-row:last-child{padding-bottom:0}
+:root[data-theme] .borrower-line button{text-decoration:none!important;font-size:14px!important}
+:root[data-theme] .borrower-line button:hover{text-decoration:underline!important}
+
+/* ---------- Split bills ---------- */
+:root[data-theme] .split-layout{gap:var(--gap)!important}
+:root[data-theme] .split-history-heading{margin:0 0 var(--gap)!important}
+@media(min-width:1101px){:root[data-theme] .split-history-heading{min-height:0;padding-top:var(--pad)}}
+:root[data-theme] .split-form-card .surface-heading{align-items:center}
+:root[data-theme] .split-intro{margin:8px 0 16px!important}
+@media(max-width:420px){
+  :root[data-theme] .split-record-share{grid-template-columns:minmax(0,1fr) auto auto!important}
+  :root[data-theme] .split-record-share button{grid-column:auto!important;justify-self:end!important}
+  :root[data-theme] .split-two-fields{grid-template-columns:1fr 1fr!important}
+}
+
+/* Date pickers have a wide built-in minimum; let them shrink with their column. */
+:root[data-theme] :is(.split-two-fields,.form-pair) :is(input,select){width:100%;min-width:0}
+
+/* ---------- Goals ---------- */
+@media(max-width:870px){
+  :root[data-theme] .section-toolbar{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between}
+  :root[data-theme] .section-toolbar>div{min-width:0}
+  :root[data-theme] .section-toolbar .primary-button{flex:none;width:auto}
+  .goal-summary b{display:block}
+  .goal-note{display:none}
+}
+
+/* ---------- Every page uses the same column width ---------- */
+:root[data-theme] :is(.settings-stack,.circles,.fg){max-width:none!important;width:100%}
+
+/* ---------- Reports ---------- */
+:root[data-theme] .report-card{min-height:0!important}
+:root[data-theme] .report-info{justify-content:flex-start!important;min-height:0!important}
+:root[data-theme] .report-switch{max-width:360px!important;width:100%}
+:root[data-theme] .report-selection{margin:0 0 16px!important}
+:root[data-theme] .report-note{align-items:flex-start;line-height:18px;margin-top:12px}
+:root[data-theme] .csv-panel{display:grid;gap:12px;justify-items:start}
+:root[data-theme] .csv-panel>:is(h2,p){margin:0!important}
+:root[data-theme] .csv-panel>h2+p{margin-top:-8px!important}
+.csv-panel .inline-status:empty,.backup-panel .inline-status:empty{display:none}
+.file-field{display:grid;gap:8px;width:100%;font-size:14px;font-weight:600;color:var(--v2-ink)}
+
+/* File pickers look like the other fields. */
+:root[data-theme] input[type=file]{width:100%;min-height:52px;padding:7px!important;border-radius:var(--radius-control);font-size:14px!important;font-weight:400;color:var(--v2-muted)!important}
+:root[data-theme] input[type=file]::file-selector-button{min-height:36px;margin-right:12px;padding:0 14px;border:0;border-radius:8px;background:var(--v2-surface-2);color:var(--v2-ink);font:inherit;font-weight:600;cursor:pointer}
+
+/* ---------- Settings: the control stays beside its label on phones ---------- */
+@media(max-width:640px){
+  :root[data-theme] .settings-row{flex-wrap:nowrap!important;align-items:center}
+  :root[data-theme] .settings-row>:is(div,label):first-child{flex:1 1 0!important;min-width:0}
+  :root[data-theme] .settings-row>:is(button,select){flex:none;width:auto}
+  :root[data-theme] .settings-help .primary-button{padding-inline:14px}
+}
+
+/* ---------- Friends & Groups ---------- */
+:root[data-theme] .circles{gap:var(--gap)!important}
+:root[data-theme] :is(.circle-forms,.fg-detail,.fg-columns,.fg-groups,.fg-friends){gap:var(--gap)!important}
+:root[data-theme] .circles .dash-card{padding:var(--pad)!important}
+:root[data-theme] .circle-nick{display:grid;gap:8px;width:100%;max-width:360px;color:var(--v2-ink)}
+:root[data-theme] .circle-nick input{width:100%}
+@media(max-width:870px){:root[data-theme] .circle-nick{max-width:none}}
+:root[data-theme] .fg .dash-card .fg-row .fg-grow strong small.fg-you{display:inline;font-size:14px}
+:root[data-theme] .fg-detail-title h2{line-height:26px}
+:root[data-theme] .circle-code{flex-wrap:nowrap}
+@media(max-width:480px){
+  :root[data-theme] .fg-footer-card .circle-code{width:100%}
+  :root[data-theme] .circle-code>span{flex:1 1 auto;font-size:13px;white-space:nowrap}
+  :root[data-theme] .circle-code code{font-size:15px;letter-spacing:.04em}
+  :root[data-theme] .circle-code .icon-control{flex:none;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+  :root[data-theme] .fg .fg-expense{flex-wrap:nowrap;align-items:flex-start;gap:8px}
+  :root[data-theme] .fg .fg-expense>.fg-ring{display:none}
+  :root[data-theme] .fg .fg-expense .fg-grow{flex:1 1 0}
+  :root[data-theme] .fg .fg-expense .fg-amount{margin-left:0}
+  :root[data-theme] .fg .fg-expense .icon-control{margin-left:0;border-color:transparent!important}
+}
+
+/* ---------- Entry form: amount first, short fields share a line, Save in view ---------- */
+.form-grid .form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){:root[data-theme] .entry-dialog{gap:12px;padding-top:20px}.entry-dialog .form-grid{gap:12px}}
+.form-grid .form-pair-amount{grid-template-columns:minmax(0,1fr) 124px}
+.form-pair>label{min-width:0}
+.form-pair select{text-overflow:ellipsis}
+.form-grid .new-category{animation:view-in .24s cubic-bezier(.22,1,.36,1) both}
+.form-grid .new-category small{font-size:13px;line-height:18px;font-weight:400;color:var(--v2-muted)}
+:root[data-theme] .entry-dialog :is(.form-pair-amount input[type=number]){font-size:20px;font-weight:600}
+
+/* The glass bar keeps its look, but labels no longer compete with what scrolls behind it. */
+:root[data-theme=light]{--glass-fill:rgba(255,255,255,.86)}
+:root[data-theme=dark]{--glass-fill:rgba(26,29,35,.86)}
+
+/* ---------- Motion: pages settle in with one short move ---------- */
+@keyframes view-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view-content[data-state=active]{animation:view-in .26s cubic-bezier(.22,1,.36,1)}
+:root[data-theme] :is(.dash-meter i,.goal-track i){transition:width .5s cubic-bezier(.22,1,.36,1)}
+.dash-day-bar{transition:height .4s cubic-bezier(.22,1,.36,1)}
+:root[data-theme] .loader{animation-duration:.3s}
+@media(prefers-reduced-motion:reduce){.view-content[data-state=active],.form-grid .new-category,.dash-skeleton i{animation:none}:root[data-theme] :is(.dash-meter i,.goal-track i),.dash-day-bar{transition:none}}

@@ -101,7 +101,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
       <button type="button" role="tab" aria-selected={tab === "groups"} className={tab === "groups" ? "active" : ""} onClick={() => setTab("groups")}>Groups</button>
       <button type="button" role="tab" aria-selected={tab === "friends"} className={tab === "friends" ? "active" : ""} onClick={() => setTab("friends")}>Friends{requests > 0 && <span className="fg-count" aria-label={`${requests} requests`}>{requests}</span>}</button>
     </div>
-    <label className="circle-nick">Your name in Friends & Groups<input maxLength={40} value={nickname} onChange={event => setNickname(event.target.value)} autoComplete="nickname"/></label>
+    {!(open && tab === "groups") && <label className="circle-nick">Your name in Friends & Groups<input maxLength={40} value={nickname} onChange={event => setNickname(event.target.value)} autoComplete="nickname"/></label>}
 
     {tab === "friends" ? <FriendsList userId={userId} displayName={nickname} friendInvite={friendInvite} mine={mine} active={active && tab === "friends"} onConfirm={onConfirm} onNotice={onNotice} onRequests={onRequests}/>
     : open ? <GroupDetail key={open.id} circle={open} userId={userId} onBack={() => setOpenId(null)} onChanged={refresh} onConfirm={onConfirm} onNotice={onNotice}/>
@@ -139,7 +139,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
           <label><input type="checkbox" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
           <label><input type="checkbox" checked={sharing.paused} onChange={() => toggle("paused")}/> Pause sharing everywhere</label>
         </div>
-        {circles.length > 0 && <p className="fg-note">Applies to all {circles.length} of your groups.</p>}
+        {circles.length > 0 && <p className="fg-note">{circles.length === 1 ? "Applies to your group." : `Applies to all ${circles.length} of your groups.`}</p>}
       </section>
     </>}
   </div>;

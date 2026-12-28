@@ -30,19 +30,25 @@ function Empty({ title, hint, action, onAction }: { title: string; hint: string;
   return <div className="dash-empty"><strong>{title}</strong><p>{hint}</p><button type="button" className="outline-button" onClick={onAction}><Plus size={16}/> {action}</button></div>;
 }
 
+/** Quiet placeholders while a week loads, so "No spending yet" never flashes before the real numbers. */
+function SkeletonRows() {
+  return <div className="dash-skeleton" role="status" aria-label="Loading">{[0, 1, 2, 3].map(row => <i key={row}/>)}</div>;
+}
+
 function Head({ kicker, title, link, onLink }: { kicker: string; title: string; link?: string; onLink?: () => void }) {
   return <div className="dash-head" data-kicker={kicker}><h2>{title}</h2>{link && <button type="button" className="link-button" onClick={onLink}>{link} <ArrowRight size={16}/></button>}</div>;
 }
 
 export function Dashboard(p: DashboardProps) {
   const hasBudget = p.budgetCents !== null && p.budgetCents > 0;
+  const remaining = Math.max(0, (p.budgetCents ?? 0) - p.spent);
   const used = hasBudget ? p.spent / (p.budgetCents as number) : 0;
-  const level = used > 1 ? "over" : used >= .8 ? "near" : "ok";
+  const level = used >= 1 ? "over" : used >= .8 ? "near" : "ok";
   const LevelIcon = level === "over" ? OctagonAlert : level === "near" ? TriangleAlert : CircleCheck;
-  const levelText = level === "over" ? "Over budget" : level === "near" ? "Close to your limit" : "On track";
+  const levelText = level === "over" ? "Budget used up" : level === "near" ? "Close to your limit" : "On track";
 
   const change = p.prevSpent > 0 ? Math.round((p.spent - p.prevSpent) / p.prevSpent * 100) : null;
-  const maxDay = Math.max(...p.daily.map(d => d.spent), 0);
+  const maxDay = p.loading ? 0 : Math.max(...p.daily.map(d => d.spent), 0);
   const topDay = maxDay > 0 ? p.daily.find(d => d.spent === maxDay)?.date : undefined;
 
   // Composition: up to 6 named categories, the tail folds into "Other". Segments are stacked in
@@ -66,9 +72,9 @@ export function Dashboard(p: DashboardProps) {
           <span>{change === 0 ? "Same as last week" : `${Math.abs(change)}% ${change > 0 ? "higher" : "lower"} than last week`}</span>
         </p>}
         {!p.loading && (hasBudget
-          ? <button type="button" className="dash-meter-wrap" onClick={p.onBudget} aria-label={`Weekly budget: ${Math.round(used * 100)} percent used. ${levelText}. Change budget`}>
+          ? <button type="button" className="dash-meter-wrap" onClick={p.onBudget} aria-label={`Weekly budget: ${Math.round(used * 100)} percent used. ${levelText}. ${money(remaining)} left. Change budget`}>
               <span className="dash-meter" data-level={level} aria-hidden="true"><i style={{ width: `${Math.min(100, used * 100)}%` }}/></span>
-              <span className="dash-meter-text"><span className="dash-level" data-level={level}><LevelIcon size={15} aria-hidden="true"/>{levelText}</span><span>{money(Math.abs((p.budgetCents as number) - p.spent))} {used > 1 ? "over" : "left"} of {money(p.budgetCents as number)}</span></span>
+              <span className="dash-meter-text"><span className="dash-level" data-level={level}><LevelIcon size={15} aria-hidden="true"/>{levelText}</span><span>{money(remaining)} left of {money(p.budgetCents as number)}</span></span>
             </button>
           : <button type="button" className="dash-cta-link" onClick={p.onBudget}>Set a weekly budget <ArrowRight size={14}/></button>)}
       </div>
@@ -96,7 +102,7 @@ export function Dashboard(p: DashboardProps) {
     <div className="dash-grid">
       <section className="dash-card" aria-labelledby="dash-cat">
         <Head kicker="This week" title="Where it went"/>
-        {legend.length ? <>
+        {p.loading ? <SkeletonRows/> : legend.length ? <>
           <div className="dash-stack" role="img" aria-label={`Spending by category: ${legend.map(item => `${item.name} ${pct(item.amount)} percent`).join(", ")}`}>
             {stacked.map(item => <span key={item.name} tabIndex={0} data-tip={`${item.name}: ${money(item.amount)} (${pct(item.amount)}%)`} style={{ flexGrow: Math.max(item.amount, total * .015), background: item.color }}/>)}
           </div>
@@ -110,7 +116,7 @@ export function Dashboard(p: DashboardProps) {
 
       <section className="dash-card">
         <Head kicker="Latest" title="Recent activity" link="See all" onLink={() => p.go("activity")}/>
-        {p.recent.length ? <ul className="dash-recent">{p.recent.slice(0, 5).map(e => <li key={e.id}>
+        {p.loading ? <SkeletonRows/> : p.recent.length ? <ul className="dash-recent">{p.recent.slice(0, 5).map(e => <li key={e.id}>
           <span className={`dash-cat-icon ${e.kind === "loan" ? "lent" : ""}`}>{e.kind === "loan" ? <ArrowDownLeft size={18} aria-hidden="true"/> : <CategoryIcon name={e.category}/>}</span>
           <div><strong>{e.description}</strong><small>{dayLabel(e.date)} · {e.kind === "loan" ? `Lent to ${e.borrower}` : e.category}</small></div>
           <b className="num">{money(e.amountCents)}</b></li>)}</ul>
