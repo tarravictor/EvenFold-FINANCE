@@ -179,7 +179,7 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
       </div>}
       {mode === "register" && <label className="signin-consent">
         <input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)}/>
-        <span>I have read the <button type="button" onClick={() => setLegal("privacy")}>privacy notice</button> and agree to the <button type="button" onClick={() => setLegal("terms")}>terms</button>.</span>
+        <span>I have read the <button type="button" onClick={() => setLegal("privacy")}>Privacy</button> and agree to the <button type="button" onClick={() => setLegal("terms")}>Terms &amp; Conditions</button>.</span>
       </label>}
       {alert}
       {!configured && <p className="signin-error">Accounts are not set up on this copy of the app yet.</p>}
@@ -209,8 +209,9 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
       <header className="signin-top"><Brand/><ThemeToggle/></header>
       <div className="signin-panel">{form}</div>
       <footer className="signin-foot">
-        <button type="button" onClick={() => setLegal("privacy")}>Privacy · RA 10173</button>
-        <button type="button" onClick={() => setLegal("terms")}>Terms</button>
+        <button type="button" onClick={() => setLegal("privacy")}>Privacy</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" onClick={() => setLegal("terms")}>Terms &amp; Conditions</button>
       </footer>
     </section>
     <LegalDialog topic={legal} onClose={() => setLegal(null)}/>
