@@ -29,7 +29,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/img/glass-top.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="/assets/site.css?v=11">
+<link rel="stylesheet" href="/assets/site.css?v=12">
 <script>try{var t=localStorage.getItem("ef-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 
 <script type="application/ld+json">
@@ -41,7 +41,18 @@
       "@id": "https://evenfold-finance.site.je/#website",
       "url": "https://evenfold-finance.site.je/",
       "name": "EvenFold Finance",
-      "inLanguage": "en"
+      "inLanguage": "en-PH",
+      "publisher": {"@id": "https://evenfold-finance.site.je/#org"}
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://evenfold-finance.site.je/#org",
+      "name": "EvenFold Finance",
+      "url": "https://evenfold-finance.site.je/",
+      "logo": {"@type": "ImageObject", "url": "https://evenfold-finance.site.je/assets/img/apple-touch-icon.png"},
+      "email": "tickets@evenfold-finance.p.tawk.email",
+      "founder": {"@id": "https://evenfold-finance.site.je/#creator"},
+      "sameAs": ["https://tarravictor.github.io/EvenFold-FINANCE/", "https://github.com/tarravictor/EvenFold-FINANCE"]
     },
     {
       "@type": "SoftwareApplication",
@@ -144,6 +155,7 @@
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-3m4 3V8m4 7v-5"/></svg></span>
           <h3>Budget and track spending</h3>
           <p>Set a weekly budget and log each purchase in a few taps. EvenFold shows how much is left, whether you are on track, and which categories took the most.</p>
+          <a class="more-link" href="/budget-tracker/">More about the budget tracker <span aria-hidden="true">&rarr;</span></a>
         </div>
         <figure class="shot"><img src="/assets/img/home.webp" alt="Spent this week card showing ₱2,280 spent, 27% lower than last week, and ₱2,720 left of a ₱5,000 budget" width="600" height="1299" loading="lazy" decoding="async"></figure>
       </article>
@@ -166,6 +178,7 @@
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20v-7M12 13 6 5m6 8 6-8M6 5v4M6 5h4m8 0v4m0-4h-4"/></svg></span>
         <h3>Split bills</h3>
         <p>Enter the total and who is sharing. Everyone gets an equal share, down to the cent, and repayments are tracked separately from your spending.</p>
+          <a class="more-link" href="/split-bills/">How splitting works <span aria-hidden="true">&rarr;</span></a>
         <div class="peek" aria-hidden="false"><figure class="phone mini" data-rise style="--rise:80px"><img src="/assets/img/split.webp" alt="Split a payment form for a new group bill" width="600" height="1299" loading="lazy" decoding="async"></figure></div>
       </article>
 
@@ -190,7 +203,10 @@
         <li><b>Private by default.</b> Sharing with friends starts switched off, and you choose what they see.</li>
         <li><b>Settle up</b> with a clear list of who pays whom.</li>
       </ul>
-      <a class="btn btn-mint" href="https://tarravictor.github.io/EvenFold-FINANCE/">Try now</a>
+      <div class="cta-row">
+        <a class="btn btn-mint" href="https://tarravictor.github.io/EvenFold-FINANCE/">Try now</a>
+        <a class="btn btn-ghost glass" href="/split-bills/">Learn more</a>
+      </div>
     </div>
     <div class="split-art reveal">
       <figure class="phone" data-rise style="--rise:90px"><img src="/assets/img/group.webp" alt="Baguio trip group with 4 people, showing You are owed ₱7,735 and who owes whom" width="600" height="1299" loading="lazy" decoding="async"></figure>
@@ -213,6 +229,7 @@
         <li><b>Nothing saves by itself.</b> You check each field and tap Save.</li>
         <li><b>Still learning.</b> It is in Beta, so faded or crumpled receipts may need a fix.</li>
       </ul>
+      <a class="more-link" href="/receipt-scanner/">More about receipt scanning <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
 </section>
@@ -354,7 +371,9 @@
       <span><b>EvenFold</b><small>FINANCE</small></span>
     </a>
     <nav aria-label="Footer" class="foot-links">
-      <a href="#features">Features</a>
+      <a href="/budget-tracker/">Budget tracker</a>
+      <a href="/split-bills/">Split bills</a>
+      <a href="/receipt-scanner/">Receipt scanner</a>
       <a href="#creator">Creator</a>
       <a href="#contact">Contact</a>
       <a href="/privacy/">Privacy</a>
@@ -364,7 +383,7 @@
   </div>
 </footer>
 
-<script src="/assets/site.js?v=11" defer></script>
+<script src="/assets/site.js?v=12" defer></script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
