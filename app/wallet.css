@@ -45,7 +45,6 @@ body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe
 .confirm-primary-button:hover{background:#0c5642!important}
 .tour-highlight{border-color:#9fdfb4}
 .tour-count,.tour-panel .tour-skip{color:#116b52}
-.legal-copy a,.legal-dialog [data-slot=dialog-close]{color:#116b52!important}
 :root[data-theme=dark] :is(.primary-button,.settings-row .primary-button){background:#167b5d!important;color:#fff!important}
 :root[data-theme=dark] :is(.outline-button,.settings-row .outline-button,.planner-form .outline-button,.backup-panel .outline-button){background:#2b4338!important;border-color:#557463!important;color:#edf8f1!important}
 :root[data-theme=dark] .more-card>span,:root[data-theme=dark] .app-top .avatar{background:#2b4b3a;color:#bce9ca}

@@ -1,0 +1,65 @@
+/* Privacy notice and terms dialog. Loaded last (see web-client/main.tsx). Uses the --v2-* tokens from v2.css.
+   The header stays put and only .legal-copy scrolls, so the close button is always in reach. */
+:root[data-theme] .legal-dialog.legal-dialog{display:flex;flex-direction:column;gap:0;width:min(calc(100vw - 24px),680px);max-width:none;max-height:min(88dvh,820px);padding:0!important;overflow:hidden;border-radius:26px}
+.legal-head.legal-head{flex:none;flex-direction:row;align-items:center;gap:14px;padding:20px 68px 18px 22px;text-align:left;border-bottom:1px solid var(--v2-line)}
+.legal-badge{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--v2-accent);color:var(--v2-accent-ink)}
+.legal-head [data-slot=dialog-title]{font-size:21px;font-weight:750;letter-spacing:-.02em;line-height:1.2;color:var(--v2-ink)}
+.legal-head [data-slot=dialog-description]{margin-top:4px;font-size:14px;line-height:1.35}
+.legal-dialog>[data-slot=dialog-close]{top:24px;right:20px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--v2-surface-2);color:var(--v2-ink);opacity:1}
+
+.legal-copy{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px 22px 24px;font-size:15px;line-height:1.6}
+.legal-copy:focus-visible{outline-offset:-3px!important}
+.legal-copy p{margin:0}
+.legal-copy ul{list-style:none;margin:0;padding:0}
+:root[data-theme] .legal-copy :is(h3,strong,b){color:var(--v2-ink)}
+.legal-copy :is(a,.legal-lead button){color:var(--v2-accent-text);text-underline-offset:3px}
+.legal-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--v2-accent-soft);color:var(--v2-accent-text)}
+
+.legal-lead button{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* The short version */
+.legal-highlights{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0!important}
+.legal-highlights li{padding:14px;border-radius:18px;background:var(--v2-surface-2)}
+.legal-highlights strong{display:block;margin-top:10px;font-size:15px;line-height:1.3}
+.legal-highlights p{margin-top:3px;font-size:14px;line-height:1.45}
+
+.legal-section{margin-top:28px}
+.legal-section h3{display:flex;align-items:center;gap:11px;margin:0 0 12px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.legal-section>p+p{margin-top:10px}
+.legal-section>:is(.legal-points,.legal-items)+p:not(.legal-note),.legal-section>p+.legal-items{margin-top:14px}
+
+/* Icon rows: what we collect, and where it lives */
+.legal-items{border:1px solid var(--v2-line);border-radius:18px;overflow:hidden}
+.legal-items li{display:flex;gap:13px;padding:13px 15px}
+.legal-items li+li{border-top:1px solid var(--v2-line)}
+.legal-items li>svg{flex:none;margin-top:3px;color:var(--v2-accent-text)}
+.legal-items li>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.legal-items strong{font-size:15px;line-height:1.4}
+.legal-items p{flex-basis:100%;font-size:14px;line-height:1.5}
+.legal-where{font-size:14px;font-weight:600;color:var(--v2-accent-text)}
+
+.legal-note.legal-note{display:flex;gap:12px;margin-top:12px;padding:13px 15px;border-radius:16px;background:var(--v2-surface-2);font-size:14px;line-height:1.5}
+.legal-note svg{flex:none;margin-top:2px;color:var(--v2-accent-text)}
+.legal-note.is-warning{background:color-mix(in srgb,var(--v2-warn) 11%,transparent)}
+.legal-note.is-warning svg{color:var(--v2-warn)}
+
+.legal-points{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:12px!important}
+.legal-points li{display:flex;gap:11px;line-height:1.45}
+.legal-points svg{flex:none;margin-top:2px;color:var(--v2-accent-text)}
+
+.legal-contact{display:flex;gap:14px;margin-top:30px;padding:17px;border-radius:20px;background:var(--v2-accent-soft)}
+.legal-contact .legal-icon{background:var(--v2-accent);color:var(--v2-accent-ink)}
+.legal-contact>div{min-width:0}
+.legal-contact h3{margin:0;font-size:16px;font-weight:700;line-height:1.35}
+.legal-contact p{margin-top:2px}
+.legal-contact a{display:inline-block;padding:7px 0 3px;font-weight:650;overflow-wrap:anywhere;text-decoration:underline}
+.legal-links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:12px!important}
+.legal-links a{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:14px;text-decoration:underline}
+
+@media(max-width:520px){
+  .legal-head.legal-head{padding:16px 62px 15px 16px}
+  .legal-dialog>[data-slot=dialog-close]{top:20px;right:14px}
+  .legal-copy{padding:16px 16px 22px}
+  .legal-points{grid-template-columns:1fr}
+}
+@media(max-width:340px){.legal-highlights{grid-template-columns:1fr}}

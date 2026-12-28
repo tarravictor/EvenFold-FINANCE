@@ -1,27 +1,178 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  BarChart3, Clock3, Copy, Download, ExternalLink, EyeOff, FileText, History, Inbox, KeyRound, LayoutDashboard, Lock, MessageSquare,
+  OctagonXIcon, Pencil, QrCode, Receipt, SearchIcon, Settings2, Share2, Shield, ShieldCheck, Split, Trash2, TriangleAlert, UserRound, Users, Wallet, type AppIcon,
+} from "@/components/icons";
 
 export type LegalTopic = "privacy" | "terms" | null;
 
+// The same address the website's privacy policy publishes. VITE_PRIVACY_CONTACT overrides it at build time.
+const defaultContact = "tickets@evenfold-finance.p.tawk.email";
+const contactAddress = () => (typeof window !== "undefined" && window.EVENFOLD_PRIVACY_CONTACT) || defaultContact;
+
+function Contact({ title, text, subject }: { title: string; text: string; subject: string }) {
+  const contact = contactAddress();
+  return <div className="legal-contact">
+    <span className="legal-icon"><Inbox size={20}/></span>
+    <div><h3>{title}</h3><p>{text}</p><a href={`mailto:${contact}?subject=${encodeURIComponent(subject)}`}>{contact}</a></div>
+  </div>;
+}
+
+function Section({ icon: Icon, title, children }: { icon: AppIcon; title: string; children: ReactNode }) {
+  return <section className="legal-section">
+    <h3><span className="legal-icon"><Icon size={18}/></span>{title}</h3>
+    {children}
+  </section>;
+}
+
+type Item = { icon: AppIcon; title: string; text: string; where?: string };
+function Items({ items }: { items: Item[] }) {
+  return <ul className="legal-items">{items.map(({ icon: Icon, title, text, where }) => <li key={title}>
+    <Icon size={18}/>
+    <div><strong>{title}</strong>{where && <span className="legal-where">{where}</span>}<p>{text}</p></div>
+  </li>)}</ul>;
+}
+
+const highlights: { icon: AppIcon; title: string; text: string }[] = [
+  { icon: OctagonXIcon, title: "No ads, no selling", text: "Your records are never sold or used for advertising." },
+  { icon: Wallet, title: "No bank link", text: "EvenFold only has what you add yourself." },
+  { icon: Receipt, title: "Photos stay with you", text: "Receipt and QR images are not uploaded." },
+  { icon: EyeOff, title: "Sharing starts off", text: "Friends see your status only if you allow it." },
+];
+
+const collected: Item[] = [
+  { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase." },
+  { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
+  { icon: Users, title: "Friends & Groups, if you use it", text: "Your display name, friend code, connections and groups, plus the shared expenses, payments and goals added to a group." },
+  { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
+  { icon: QrCode, title: "Payment QR images", text: "Used in your browser to make a downloadable JPG. The app does not upload or save the image." },
+  { icon: MessageSquare, title: "Feedback and messages", text: "What you send us. The feedback form is run by Jotform, and emails to our contact address go through Tawk.to." },
+];
+
+const rights: [AppIcon, string][] = [
+  [SearchIcon, "Ask what personal data we hold and get access to it"],
+  [Pencil, "Correct data that is wrong"],
+  [Trash2, "Have your data deleted or blocked"],
+  [Copy, "Get a copy of your data"],
+  [OctagonXIcon, "Object to processing or withdraw consent"],
+  [MessageSquare, "Raise a concern with us or the National Privacy Commission"],
+];
+
+const places: Item[] = [
+  { icon: LayoutDashboard, title: "The app itself", where: "GitHub Pages", text: "Hosts the app's files, not your records." },
+  { icon: Lock, title: "Account, finance and group records", where: "Supabase", text: "Cloud database and sign-in." },
+  { icon: Inbox, title: "Account emails", where: "Gmail (Google)", text: "Sends messages such as sign-up confirmation to your email address." },
+  { icon: KeyRound, title: "Sign-in session and preferences", where: "Your browser", text: "Keeps you signed in and remembers choices such as your theme." },
+  { icon: Download, title: "Offline copy, if you turn it on", where: "This device (IndexedDB)", text: "Not encrypted. Removed when you sign out." },
+  { icon: History, title: "App files for offline loading", where: "Browser cache", text: "Your Supabase records are not kept in this cache." },
+  { icon: ShieldCheck, title: "Encrypted backups", where: "Wherever you save them", text: "Your passphrase is not uploaded." },
+  { icon: FileText, title: "CSV, PDF and JPG downloads", where: "Wherever you save them", text: "Not encrypted, so keep them somewhere safe." },
+];
+
+function Privacy() {
+  return <>
+    <p className="legal-lead">EvenFold Finance is a personal finance tracker developed by Victor Tarra, who is responsible for the personal data it handles. This notice explains, in plain language, how the app treats your information under the Philippines’ Data Privacy Act of 2012 (Republic Act No. 10173). It describes our practices and is not a claim of certification.</p>
+    <ul className="legal-highlights" aria-label="The short version">{highlights.map(({ icon: Icon, title, text }) => <li key={title}><span className="legal-icon"><Icon size={18}/></span><strong>{title}</strong><p>{text}</p></li>)}</ul>
+
+    <Section icon={FileText} title="Information you give us">
+      <Items items={collected}/>
+      <p className="legal-note"><Users size={18}/><span>Adding other people’s names? Let them know when appropriate, and enter only what you need.</span></p>
+    </Section>
+
+    <Section icon={BarChart3} title="How we use it">
+      <p>We use your data to show your tracker, calculate balances and reports, run Friends & Groups, send account emails, answer your messages, and keep your account secure.</p>
+      <p>Each account is set up to open only its own finance records. The service providers named in this notice process information to run the service for us, and may do so on servers outside the Philippines.</p>
+    </Section>
+
+    <Section icon={Share2} title="What friends and groups see">
+      <p>People you connect with see your display name. They see your budget status or goal progress only after you turn sharing on, and you can turn it off again.</p>
+      <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts. Your personal records stay out of it.</p>
+    </Section>
+
+    <Section icon={Clock3} title="How long we keep it">
+      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy.</p>
+      <p className="legal-note is-warning"><TriangleAlert size={18}/><span><b>What stays after you delete your account:</b> files you downloaded, offline copies on other devices, and shared entries in a group, which other members may still need for their balances.</span></p>
+    </Section>
+
+    <Section icon={ShieldCheck} title="Your rights">
+      <p>Under RA 10173, you may:</p>
+      <Points items={rights}/>
+    </Section>
+
+    <Section icon={Settings2} title="Where your data lives"><Items items={places}/></Section>
+
+    <Section icon={Shield} title="Security and updates">
+      <p>Use a strong password and keep your device locked. No online service can promise absolute security. If our practices change in an important way, we will update this notice and its date.</p>
+    </Section>
+
+    <Contact title="Privacy questions or requests" text="Email us and we will help. We may need to confirm it is you first." subject="EvenFold privacy request"/>
+    <ul className="legal-links">
+      <li><a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer">National Privacy Commission: your rights<ExternalLink size={16}/></a></li>
+      <li><a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noreferrer">Read RA 10173<ExternalLink size={16}/></a></li>
+    </ul>
+  </>;
+}
+
+function Points({ items }: { items: [AppIcon, string][] }) {
+  return <ul className="legal-points">{items.map(([Icon, text]) => <li key={text}><Icon size={18}/>{text}</li>)}</ul>;
+}
+
+function Terms({ onPrivacy }: { onPrivacy: () => void }) {
+  return <>
+    <p className="legal-lead">By using EvenFold Finance, you agree to these terms. Please read them along with our <button type="button" onClick={onPrivacy}>Privacy notice</button>.</p>
+
+    <Section icon={UserRound} title="Your responsibilities">
+      <p>By using the app, you agree to:</p>
+      <Points items={[[FileText, "Use it only for lawful personal record keeping"], [Pencil, "Provide accurate account information"], [KeyRound, "Keep your account access secure"]]}/>
+      <p>You are responsible for:</p>
+      <Points items={[[Lock, "Who can access your account"], [Users, "The information you choose to enter about other people"]]}/>
+    </Section>
+
+    <Section icon={Wallet} title="Financial records">
+      <p>The app calculates totals and equal group shares from the amounts you enter. Please check the figures before sending payment requests or making decisions based on them.</p>
+      <Items items={[
+        { icon: Receipt, title: "Paid bills", text: "A bill marked paid does not automatically add an expense." },
+        { icon: Split, title: "Splits", text: "A split is tracked separately from your spending." },
+      ]}/>
+      <p className="legal-note is-warning"><TriangleAlert size={18}/><span><b>The app is a tracking tool only.</b> It is not a bank, a payment processor, or a financial adviser.</span></p>
+    </Section>
+
+    <Section icon={Download} title="Exports and availability">
+      <p>PDF and JPG reports and split images are generated for your convenience. When sharing downloaded files or QR images, protect them as you would any personal document.</p>
+      <p>Features may change or become unavailable. Keep your own backup of any records you need.</p>
+    </Section>
+
+    <Section icon={ShieldCheck} title="Acceptable use">
+      <p>You agree not to:</p>
+      <Points items={[[OctagonXIcon, "Attempt to access another user’s account"], [OctagonXIcon, "Interfere with or disrupt the service"]]}/>
+    </Section>
+
+    <Section icon={History} title="Changes to these terms">
+      <p>These terms may be revised as the app evolves. If an updated version takes effect, continued use of the app means you accept that version.</p>
+      <p>If you disagree with the updated terms, stop using the app and request deletion of your account and records.</p>
+    </Section>
+
+    <Section icon={Trash2} title="How to delete your account">
+      <p>In the app, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. You can also ask us by email.</p>
+    </Section>
+    <Contact title="Delete by email, or ask a question" text="We may need to confirm it is you first." subject="EvenFold account request"/>
+  </>;
+}
+
 export function LegalDialog({ topic, onClose }: { topic: LegalTopic; onClose: () => void }) {
-  return <Dialog open={topic !== null} onOpenChange={open => { if (!open) onClose(); }}>
+  const [fromTerms, setFromTerms] = useState(false); // the terms link to the privacy notice in the same dialog
+  const privacy = topic === "privacy" || fromTerms;
+  const title = privacy ? "Privacy notice" : "Terms and conditions";
+  return <Dialog open={topic !== null} onOpenChange={open => { if (!open) { setFromTerms(false); onClose(); } }}>
     <DialogContent className="legal-dialog">
-      <DialogHeader><DialogTitle>{topic === "privacy" ? "Privacy notice" : "Terms and conditions"}</DialogTitle><DialogDescription>EvenFold FINANCE · Last updated October 3, 2026</DialogDescription></DialogHeader>
-      {topic === "privacy" ? <div className="legal-copy">
-        <p>EvenFold FINANCE is a personal finance tracker developed by Victor Tarra with Claude Code and Codex. This notice describes how the app handles your information in the context of the Philippines’ Data Privacy Act of 2012 (Republic Act No. 10173). It does not claim a certification of compliance.</p>
-        <h3>What you provide</h3><p>Account registration may collect your email address and authentication details. You can enter expenses, budgets, goals, bills, names of borrowers or group members, split amounts, and payment statuses. Please tell people whose names you add when appropriate, and enter only what you need. A payment QR image is processed in your browser to create a downloadable JPG; the app does not upload or save that image.</p>
-        <h3>Purpose and access</h3><p>The app uses your data to show your tracker, calculate balances and reports, and secure your account. Each signed-in account should be able to access only its own finance records. Hosting and database providers may process information to provide the service. We do not use your records for advertising or sell them.</p>
-        <h3>Retention and your choices</h3><p>Finance records remain until you delete them or request account deletion. Download a report for your records before deleting data. You may request access, correction, deletion or a copy of your personal data, object to processing where applicable, and raise a privacy concern under RA 10173. For account deletion or a privacy request, contact {typeof window !== "undefined" && window.EVENFOLD_PRIVACY_CONTACT ? <a href={`mailto:${window.EVENFOLD_PRIVACY_CONTACT}`}>{window.EVENFOLD_PRIVACY_CONTACT}</a> : "the privacy administrator once a contact address is published."}</p>
-        <h3>Security and updates</h3><p>Use a strong password and keep your device secure. No online service can promise absolute security. If these practices materially change, the notice will be updated here with a new date.</p>
-        <h3>Cloud, offline access, and backups</h3><p>The static app is hosted on GitHub Pages. Authentication and finance records use Supabase. Session tokens are stored in this browser to keep you signed in. If you enable offline viewing, an unencrypted copy of this account's records is stored in IndexedDB on this device and removed on sign-out. Other device copies and downloaded files are not removed by account deletion. The app shell is cached for offline loading; the service worker does not cache Supabase API responses. Encrypted backups use a passphrase that is not uploaded by the backup feature. CSV, PDF, and JPG downloads are not encrypted. The companion's journal is part of your cloud finance records.</p>
-        <p className="legal-source">Learn about your rights at the <a href="https://privacy.gov.ph/data-subject-rights/" target="_blank" rel="noreferrer">National Privacy Commission</a> and read <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noreferrer">RA 10173</a>.</p>
-      </div> : <div className="legal-copy">
-        <p>By using EvenFold FINANCE, you agree to use it for lawful personal record keeping and to provide accurate account information. You are responsible for access to your account and for the information you choose to enter about other people.</p>
-        <h3>Financial records</h3><p>The app calculates totals and equal group shares from the amounts you enter. Check the figures before sending payment requests or making decisions. A bill marked paid does not automatically add an expense, and a split is tracked separately from spending. The app is a tracking tool, not a bank, payment processor, or financial adviser.</p>
-        <h3>Exports and availability</h3><p>PDF and JPG reports and split images are generated for your convenience. Protect downloaded files and QR images when sharing them. Features may change or become unavailable; keep your own backup of records you need.</p>
-        <h3>Acceptable use and changes</h3><p>Do not attempt to access another account or interfere with the service. These terms may be revised as the app evolves. Continued use after an updated version takes effect means you accept that version. If you disagree, stop using the app and request deletion of your account and records.</p>
-      </div>}
+      <DialogHeader className="legal-head">
+        <span className="legal-badge">{privacy ? <ShieldCheck size={24}/> : <FileText size={24}/>}</span>
+        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 28, 2026</DialogDescription></div>
+      </DialogHeader>
+      <div key={title} className="legal-copy" role="region" aria-label={title} tabIndex={0}>{privacy ? <Privacy/> : <Terms onPrivacy={() => setFromTerms(true)}/>}</div>
     </DialogContent>
   </Dialog>;
 }
