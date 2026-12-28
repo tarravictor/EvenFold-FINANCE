@@ -1,0 +1,37 @@
+WELCOME TO EVENFOLD FINANCE
+
+Hi {{ if .Data.first_name }}{{ printf "%.30s" .Data.first_name }}{{ else }}there{{ end }},
+
+Welcome to EvenFold Finance. I'm Victor Tarra, and I'm thrilled to have you on board.
+
+We built EvenFold Finance to make your financial life simpler, smarter, and more transparent, and I'm excited for you to experience it firsthand. Let's get you set up.
+
+Victor Tarra
+Founder & CEO, EvenFold Finance
+
+
+VERIFY MY EMAIL
+{{ .SiteURL }}#token_hash={{ .TokenHash }}&type=email
+
+This link works for 1 hour and can be used once.
+
+
+HOW TO USE EVENFOLD FINANCE
+
+1. Verify your email address
+   Open the link above. It takes one tap.
+
+2. Set up your profile
+   Open Account to check your name, the one friends see in groups.
+
+3. Explore your dashboard
+   Add your first expense, set a weekly budget, or scan a receipt.
+
+4. Choose your preferences
+   In Settings, pick light or dark mode, categories and currencies.
+
+5. Reach out anytime
+   Need help? Write to tickets@evenfold-finance.p.tawk.email.
+
+
+You received this because someone created an EvenFold Finance account with this address. If that was not you, ignore this email and the account stays unconfirmed.

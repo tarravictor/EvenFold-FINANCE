@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Home from "../app/page";
-import { AuthScreen } from "./auth-screen";
+import { AuthScreen, type EmailLink } from "./auth-screen";
+import { AuthError, AuthRejected, hasCode } from "./auth-errors";
 import { ToastHost, notify, notifyError } from "../app/toast";
 import { ConfirmDialog, type ConfirmTarget } from "../app/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -43,7 +44,7 @@ const authRedirectUrl = typeof window !== "undefined" ? new URL(import.meta.env.
 if (url && key) window.EVENFOLD_CONFIG = { url: url.replace(/\/$/, ""), key };
 if (hasPrivacyContact) window.EVENFOLD_PRIVACY_CONTACT = privacyContact;
 
-type SessionUser = { id?: string; email?: string; user_metadata?: { full_name?: string; name?: string } };
+type SessionUser = { id?: string; email?: string; identities?: unknown[]; user_metadata?: { full_name?: string; name?: string } };
 type Session = { access_token: string; refresh_token: string; expires_at?: number; expires_in?: number; user?: SessionUser };
 const storageKey = "evenfold-session-v1";
 
@@ -61,8 +62,6 @@ function displayName(user?: SessionUser) {
   return user?.email?.split("@")[0] || "there";
 }
 
-/** The server answered and refused. Anything else (no signal, timeout, server trouble) may work on another try. */
-class AuthRejected extends Error {}
 const retryDelay = 15000;
 
 async function auth(path: string, body: unknown, token?: string): Promise<Session> {
@@ -72,10 +71,10 @@ async function auth(path: string, body: unknown, token?: string): Promise<Sessio
     headers: { apikey: key, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),
   });
-  const result = await response.json() as Session & { msg?: string; error_description?: string; message?: string };
+  const result = await response.json().catch(() => ({})) as Session & { msg?: string; error_code?: string; error_description?: string; message?: string };
   if (!response.ok) {
     const text = result.msg || result.error_description || result.message || "Authentication failed.";
-    throw [400, 401, 403, 404].includes(response.status) ? new AuthRejected(text) : new Error(text);
+    throw new ([400, 401, 403, 404].includes(response.status) ? AuthRejected : AuthError)(text, result.error_code);
   }
   return result;
 }
@@ -109,6 +108,7 @@ function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [message, setMessage] = useState("");
+  const [emailLink, setEmailLink] = useState<EmailLink | null>(null);
   const [refreshTry, setRefreshTry] = useState(0);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
@@ -145,6 +145,10 @@ function App() {
     async function restore() {
       rememberInvite();
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      // The welcome email links here. Nothing is confirmed until the person presses the button, because mail
+      // scanners open links by themselves and would use up the one-time token.
+      const tokenHash = hash.get("token_hash");
+      if (tokenHash) { setEmailLink({ state: "confirm", tokenHash }); setChecking(false); return; }
       const hashError = hash.get("error_description") || hash.get("error");
       const hashSession = hash.get("access_token") && hash.get("refresh_token") ? {
         access_token: hash.get("access_token") || "",
@@ -154,7 +158,10 @@ function App() {
       } : null;
       // Clear only sign-in hashes. Invite links (#join=, #friend=) must survive until the app reads them.
       if (hashSession || hashError || hash.has("access_token")) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-      if (hashError) { setMessage(hashError); setChecking(false); return; }
+      if (hashError) {
+        if (hash.get("error_code") === "otp_expired") setEmailLink({ state: "expired" }); else setMessage(hashError);
+        setChecking(false); return;
+      }
       if (hashSession) {
         try {
           const response = await fetch(`${url}/auth/v1/user`, { headers: { apikey: key || "", Authorization: `Bearer ${hashSession.access_token}` } });
@@ -216,11 +223,44 @@ function App() {
 
   async function signUp(fullName: string, email: string, password: string) {
     setMessage("");
-    const result = await auth(`signup?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email, password, data: { full_name: fullName || email.split("@")[0] } });
-    if (!result.access_token) return false;
+    // first_name fills the greeting in the welcome email (supabase/templates/confirm-signup.html).
+    const firstName = fullName.split(/\s+/)[0].replace(/[^\p{L}\p{M}'’-]/gu, "").slice(0, 30);
+    const result = await auth(`signup?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { email, password, data: { full_name: fullName || email.split("@")[0], first_name: firstName } }) as Session & SessionUser;
+    if (!result.access_token) {
+      // For an email that is already confirmed, Supabase sends nothing and returns a user with no identities.
+      return (result.user || result).identities?.length === 0 ? "exists" : "confirm";
+    }
     save({ ...result, expires_at: expiry(result) });
     notify("Account created", { detail: "Welcome to EvenFold." });
-    return true;
+    return "signed-in";
+  }
+
+  async function resendConfirmation(email: string) {
+    await auth(`resend?redirect_to=${encodeURIComponent(authRedirectUrl)}`, { type: "signup", email });
+  }
+
+  function clearEmailLink() {
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    setEmailLink(null);
+  }
+
+  async function confirmEmail(tokenHash: string) {
+    try {
+      const result = await auth("verify", { type: "email", token_hash: tokenHash });
+      clearEmailLink();
+      save({ ...result, expires_at: expiry(result) });
+      notify("Email confirmed", { detail: "Welcome to EvenFold." });
+    } catch (error) {
+      if (!hasCode(error, "otp_expired")) throw error;
+      clearEmailLink();
+      setEmailLink({ state: "expired" });
+    }
+  }
+
+  function leaveEmailLink() {
+    clearEmailLink();
+    // Someone already signed in on this device goes back to their account instead of the sign-in form.
+    if (read()) window.location.reload();
   }
 
   async function sendReset(email: string) {
@@ -334,7 +374,7 @@ function App() {
     <ConfirmDialog target={accountConfirm} busy={!!accountBusy} onClose={() => setAccountConfirm(null)}/>
   </>;
 
-  return <AuthScreen configured={Boolean(url && key)} notice={message} signIn={signIn} signUp={signUp} sendReset={sendReset}/>;
+  return <AuthScreen configured={Boolean(url && key)} notice={message} signIn={signIn} signUp={signUp} sendReset={sendReset} resendConfirmation={resendConfirmation} emailLink={emailLink} confirmEmail={confirmEmail} leaveEmailLink={leaveEmailLink}/>;
   }
 }
 
