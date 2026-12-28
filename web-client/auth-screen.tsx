@@ -209,8 +209,9 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
       <header className="signin-top"><Brand/><ThemeToggle/></header>
       <div className="signin-panel">{form}</div>
       <footer className="signin-foot">
-        <button type="button" onClick={() => setLegal("privacy")}>Privacy · RA 10173</button>
-        <button type="button" onClick={() => setLegal("terms")}>Terms</button>
+        <button type="button" onClick={() => setLegal("privacy")}>Privacy</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" onClick={() => setLegal("terms")}>Terms &amp; Conditions</button>
       </footer>
     </section>
     <LegalDialog topic={legal} onClose={() => setLegal(null)}/>

@@ -73,7 +73,7 @@
 :root[data-theme] .signin-sent .signin-after{align-self:center;margin-top:8px}
 .signin-after-row{display:flex;justify-content:center;gap:24px}
 
-.signin-foot{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap}
+.signin-foot{display:flex;justify-content:center;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13px;color:var(--v2-muted)}
 :root[data-theme] .signin-foot button{border:0;background:none;padding:8px 4px;font-size:13px;color:var(--v2-muted)}
 :root[data-theme] .signin-foot button:hover{color:var(--v2-ink)}
 
