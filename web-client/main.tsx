@@ -22,6 +22,7 @@ import "../app/glass-nav.css";
 import "../app/loader.css";
 import "../app/receipt-scan.css";
 import "../app/feedback-ui.css";
+import "../app/legal.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
