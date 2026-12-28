@@ -1,9 +1,13 @@
 import React, { useEffect, useId, useState } from "react";
 import { LegalDialog, LegalTopic } from "../app/legal";
 import { ArrowLeft, Check, Eye, EyeOff, Inbox, Moon, ShieldCheck, Sun, Users, Wallet } from "@/components/icons";
+import { authErrorText, hasCode } from "./auth-errors";
 import { preference, setPreference } from "../app/device-settings";
 
 export type AuthMode = "sign-in" | "register" | "reset";
+
+/** Set when the page was opened from a link in an email. */
+export type EmailLink = { state: "confirm"; tokenHash: string } | { state: "expired" };
 
 type Props = {
   /** False when the Supabase URL or key is missing from the build. */
@@ -11,12 +15,18 @@ type Props = {
   /** A message from outside the form, such as an expired email link. */
   notice?: string;
   signIn: (email: string, password: string) => Promise<void>;
-  /** Resolves true when Supabase signed the user straight in, false when an email confirmation is needed. */
-  signUp: (name: string, email: string, password: string) => Promise<boolean>;
+  /** "confirm" means an email was sent; "exists" means the address already has a confirmed account. */
+  signUp: (name: string, email: string, password: string) => Promise<"signed-in" | "confirm" | "exists">;
   sendReset: (email: string) => Promise<void>;
+  resendConfirmation: (email: string) => Promise<void>;
+  emailLink: EmailLink | null;
+  confirmEmail: (tokenHash: string) => Promise<void>;
+  leaveEmailLink: () => void;
 };
 
 const base = import.meta.env.BASE_URL;
+/** Supabase accepts one confirmation email per address every 60 seconds. */
+const resendWait = 60;
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === "dark" ? "dark" : "light");
@@ -33,7 +43,7 @@ function Brand() {
   return <div className="signin-brand"><img src={`${base}app-icon.svg`} alt="" width={36} height={36}/><span>EvenFold <b>Finance</b></span></div>;
 }
 
-export function AuthScreen({ configured, notice, signIn, signUp, sendReset }: Props) {
+export function AuthScreen({ configured, notice, signIn, signUp, sendReset, resendConfirmation, emailLink, confirmEmail, leaveEmailLink }: Props) {
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,7 +52,9 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset }: Pr
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState<null | "confirm" | "reset">(null);
+  const [sent, setSent] = useState<null | "confirm" | "unconfirmed" | "reset">(null);
+  const [resent, setResent] = useState(false);
+  const [wait, setWait] = useState(0);
   const [legal, setLegal] = useState<LegalTopic>(null);
   const id = useId();
 
@@ -50,10 +62,16 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset }: Pr
   // Remember the theme choice between visits, matching Settings.
   useEffect(() => { document.documentElement.dataset.theme = preference("theme", "light") === "dark" ? "dark" : "light"; }, []);
 
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
   const checks = [["At least 12 characters", password.length >= 12], ["A letter", /[a-z]/i.test(password)], ["A number", /\d/.test(password)]] as const;
   const passwordOk = checks.every(c => c[1]);
 
-  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setShowPassword(false); }
+  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setResent(false); setShowPassword(false); }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -63,27 +81,71 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset }: Pr
       if (mode === "reset") { await sendReset(email.trim()); setSent("reset"); }
       else if (mode === "register") {
         if (password.length < 12) throw new Error("Use at least 12 characters for your password.");
-        const signedIn = await signUp(name.trim(), email.trim(), password);
-        if (!signedIn) setSent("confirm");
+        const result = await signUp(name.trim(), email.trim(), password);
+        if (result === "confirm") { setSent("confirm"); setWait(resendWait); }
+        if (result === "exists") { go("sign-in"); setError("This email already has an account. Sign in, or use Forgot password if you need a new one."); }
       } else await signIn(email.trim(), password);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Please try again.");
+      if (mode === "sign-in" && hasCode(e, "email_not_confirmed")) setSent("unconfirmed");
+      else setError(authErrorText(e));
     } finally {
       setBusy(false);
     }
   }
 
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try { await action(); } catch (e) { setError(authErrorText(e)); } finally { setBusy(false); }
+  }
+  const resend = () => run(async () => { setResent(false); await resendConfirmation(email.trim()); setResent(true); setWait(resendWait); });
+  function leave(next: AuthMode) { go(next); leaveEmailLink(); }
+
   const heading = mode === "register" ? "Create your account" : mode === "reset" ? "Reset your password" : "Welcome back";
   const intro = mode === "register" ? "It takes a minute. Your records stay private to you." : mode === "reset" ? "Enter the email you signed up with and we will send you a link to choose a new password." : "Sign in to see your spending, bills and groups.";
 
-  const form = sent ? <div className="signin-sent" role="status">
+  const alert = <p role="alert" className={error ? "signin-error" : "sr-only"}>{error}</p>;
+  const resentNote = <p role="status" className={resent ? "signin-ok" : "sr-only"}>{resent ? "Sent. If this address is waiting to be confirmed, a new email arrives in a minute or two. Use the newest one; older links stop working." : ""}</p>;
+  const resendLabel = busy ? "Please wait..." : wait ? `Send again in ${wait}s` : resent || sent === "confirm" ? "Send it again" : "Send a new confirmation email";
+
+  const form = emailLink?.state === "confirm" ? <div className="signin-sent">
+    <span className="signin-sent-icon"><ShieldCheck size={24}/></span>
+    <h1>Confirm your email</h1>
+    <p>One tap and your EvenFold account is ready.</p>
+    {alert}
+    <button type="button" className="signin-primary" disabled={busy || !configured} onClick={() => void run(() => confirmEmail(emailLink.tokenHash))}>{busy ? "Please wait..." : "Confirm and continue"}</button>
+    <button type="button" className="signin-link signin-after" onClick={() => leave("sign-in")}>Back to sign in</button>
+  </div> : emailLink?.state === "expired" ? <form className="signin-form signin-sent" onSubmit={event => { event.preventDefault(); void resend(); }}>
+    <div>
+      <span className="signin-sent-icon"><Inbox size={24}/></span>
+      <h1>This link no longer works</h1>
+      <p>It has expired or was already used. If you confirmed your email before, just sign in. If not, we can send you a new link.</p>
+    </div>
+    <div className="signin-field">
+      <label htmlFor={`${id}-resend`}>Email address</label>
+      <input id={`${id}-resend`} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/>
+    </div>
+    {alert}{resentNote}
+    <button className="signin-primary" disabled={busy || !configured || wait > 0}>{resendLabel}</button>
+    <div className="signin-after-row">
+      <button type="button" className="signin-link" onClick={() => leave("sign-in")}>Sign in</button>
+      <button type="button" className="signin-link" onClick={() => leave("reset")}>Reset password</button>
+    </div>
+  </form> : sent ? <div className="signin-sent">
     <span className="signin-sent-icon"><Inbox size={24}/></span>
-    <h1>Check your inbox</h1>
-    <p>{sent === "confirm"
-      ? <>We sent a confirmation link to <b>{email}</b>. Open it on this device to finish creating your account.</>
-      : <>If <b>{email}</b> has an account, a reset link is on its way. Open it on this device to set a new password.</>}</p>
-    <p className="signin-hint">No email after a few minutes? Check your spam folder.</p>
+    <div role="status">
+      <h1>{sent === "unconfirmed" ? "Confirm your email first" : "Check your inbox"}</h1>
+      <p>{sent === "confirm"
+        ? <>We sent a confirmation link to <b>{email}</b>. Open it to finish creating your account.</>
+        : sent === "unconfirmed"
+          ? <>Your account is waiting for you to confirm <b>{email}</b>. Open the link in the email we sent, or get a new one.</>
+          : <>If <b>{email}</b> has an account, a reset link is on its way. Open it on this device to set a new password.</>}</p>
+      {sent !== "unconfirmed" && <p className="signin-hint">No email after a few minutes? Check your spam folder.</p>}
+    </div>
+    {alert}{sent !== "reset" && resentNote}
     <button type="button" className="signin-primary" onClick={() => go("sign-in")}>Back to sign in</button>
+    {sent !== "reset" && <button type="button" className="signin-link signin-after" disabled={busy || wait > 0} onClick={() => void resend()}>{resendLabel}</button>}
+    {sent === "confirm" && <button type="button" className="signin-link signin-after" onClick={() => go("register")}>Wrong address? Change it</button>}
   </div> : <>
     {mode === "reset"
       ? <button type="button" className="signin-back" onClick={() => go("sign-in")}><ArrowLeft size={16}/> Back to sign in</button>
@@ -119,7 +181,7 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset }: Pr
         <input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)}/>
         <span>I have read the <button type="button" onClick={() => setLegal("privacy")}>privacy notice</button> and agree to the <button type="button" onClick={() => setLegal("terms")}>terms</button>.</span>
       </label>}
-      <p role="alert" className={error ? "signin-error" : "sr-only"}>{error}</p>
+      {alert}
       {!configured && <p className="signin-error">Accounts are not set up on this copy of the app yet.</p>}
       <button className="signin-primary" disabled={busy || !configured || (mode === "register" && (!passwordOk || !accepted))}>
         {busy ? "Please wait..." : mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
