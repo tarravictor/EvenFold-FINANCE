@@ -134,10 +134,10 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
         <h2 id="circle-privacy-title"><Lock size={18}/> What your groups see</h2>
         <p>Group expenses and balances are visible to that group. Your personal finances are not, unless you switch an item on below. Then members see it as a status or percentage, never amounts or purchases.</p>
         <div className="circle-toggles">
-          <label><input type="checkbox" checked={sharing.budget} disabled={sharing.paused} onChange={() => toggle("budget")}/> Budget status (on track, watching, over)</label>
-          <label><input type="checkbox" checked={sharing.days} disabled={sharing.paused} onChange={() => toggle("days")}/> Days logged this week</label>
-          <label><input type="checkbox" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
-          <label><input type="checkbox" checked={sharing.paused} onChange={() => toggle("paused")}/> Pause sharing everywhere</label>
+          <label><input type="checkbox" role="switch" checked={sharing.budget} disabled={sharing.paused} onChange={() => toggle("budget")}/> Budget status (on track, watching, over)</label>
+          <label><input type="checkbox" role="switch" checked={sharing.days} disabled={sharing.paused} onChange={() => toggle("days")}/> Days logged this week</label>
+          <label><input type="checkbox" role="switch" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
+          <label><input type="checkbox" role="switch" checked={sharing.paused} onChange={() => toggle("paused")}/> Pause sharing everywhere</label>
         </div>
         {circles.length > 0 && <p className="fg-note">{circles.length === 1 ? "Applies to your group." : `Applies to all ${circles.length} of your groups.`}</p>}
       </section>

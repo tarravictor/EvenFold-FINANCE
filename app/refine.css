@@ -151,6 +151,19 @@
 }
 
 /* ---------- Groups ---------- */
+/* Sharing options are on/off switches: label on the left, switch on the right, the whole row clickable. */
+:root[data-theme] .circle-toggles{gap:0;margin-top:12px}
+:root[data-theme] .circle-toggles label{flex-direction:row-reverse;justify-content:space-between;gap:16px;min-height:52px;cursor:pointer}
+:root[data-theme] .circle-toggles label+label{border-top:1px solid var(--v2-line)}
+:root[data-theme] .circle-toggles label:has(input:disabled){color:var(--v2-muted);cursor:not-allowed}
+:root[data-theme] .circle-toggles input[role=switch]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:46px;height:28px;margin:0;border:1.5px solid var(--v2-subtle);border-radius:999px;background:var(--v2-surface-2);cursor:inherit;transition:background-color .2s ease,border-color .2s ease}
+:root[data-theme] .circle-toggles input[role=switch]::before{content:"";position:absolute;top:3.5px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--v2-subtle);transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .2s ease}
+:root[data-theme] .circle-toggles input[role=switch]:checked{background:var(--v2-accent-text);border-color:var(--v2-accent-text)}
+:root[data-theme] .circle-toggles input[role=switch]:checked::before{transform:translateX(17px);background:var(--v2-surface)}
+:root[data-theme] .circle-toggles input[role=switch]:disabled{opacity:.5}
+:root[data-theme] .circle-toggles input[role=switch]:focus-visible{outline:2px solid var(--v2-accent-text);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .circle-toggles input[role=switch],:root[data-theme] .circle-toggles input[role=switch]::before{transition:none}}
+
 :root[data-theme] .circles{gap:var(--gap)!important}
 :root[data-theme] :is(.circle-forms,.fg-detail,.fg-columns,.fg-groups,.fg-friends){gap:var(--gap)!important}
 :root[data-theme] .circles .dash-card{padding:var(--pad)!important}
