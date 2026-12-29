@@ -5,7 +5,7 @@ import { notifyError } from "./toast";
 import { ChevronRight, Lock, Plus, Users } from "@/components/icons";
 import { GroupDetail, GroupIcon } from "./group-detail";
 import { FriendsList } from "./friends-list";
-import { codePattern, healthFromBudget, createCircle, joinCircle, listCircles, pushStatus, readSharing, writeSharing, type Circle, type Sharing, type Status } from "./circles-client";
+import { codePattern, friendsEnabled, healthFromBudget, createCircle, joinCircle, listCircles, pushStatus, readSharing, writeSharing, type Circle, type Sharing, type Status } from "./circles-client";
 
 type Confirm = (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void;
 type Props = {
@@ -19,16 +19,16 @@ type Props = {
   onNotice: (message: string) => void;
 };
 
-// Friends & Groups is on. It needs the friend_circles and friends_groups migrations (see supabase/FRIENDS_SETUP.md).
+// Groups is on. It needs the friend_circles and friends_groups migrations (see supabase/FRIENDS_SETUP.md).
 // Set back to true to hide it behind the coming-soon card.
 export const friendsComingSoon = false;
 
 export function CirclesComingSoon() {
-  return <div className="empty-state circles-soon"><span className="empty-icon"><Users size={23}/></span><strong>Friends & Groups is coming soon</strong><p>Split shared costs with your barkada, see who owes whom, save up together, and cheer each other on. Nothing about your money is shared unless you switch it on.</p></div>;
+  return <div className="empty-state circles-soon"><span className="empty-icon"><Users size={23}/></span><strong>Groups is coming soon</strong><p>Split shared costs with your barkada, see who owes whom, save up together, and cheer each other on. Nothing about your money is shared unless you switch it on.</p></div>;
 }
 
 export function Circles({ userId, displayName, inviteCode, friendInvite = "", mine, active, onConfirm, onNotice }: Props) {
-  const [tab, setTab] = useState<"groups" | "friends">(friendInvite ? "friends" : "groups");
+  const [tab, setTab] = useState<"groups" | "friends">(friendsEnabled && friendInvite ? "friends" : "groups");
   const [circles, setCircles] = useState<Circle[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,7 +40,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   const [nickname, setNickname] = useState(displayName);
   const [requests, setRequests] = useState(0);
   useEffect(() => { if (inviteCode) { setCode(inviteCode); setTab("groups"); } }, [inviteCode]);
-  useEffect(() => { if (friendInvite) setTab("friends"); }, [friendInvite]);
+  useEffect(() => { if (friendsEnabled && friendInvite) setTab("friends"); }, [friendInvite]);
   useEffect(() => { if (!nickname && displayName) setNickname(displayName); }, [displayName]);
 
   const refresh = useCallback(async () => {
@@ -97,13 +97,13 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   const onRequests = useCallback((count: number) => setRequests(count), []);
 
   return <div className="circles fg">
-    <div className="fg-tabs" role="tablist" aria-label="Friends and groups">
+    {friendsEnabled && <div className="fg-tabs" role="tablist" aria-label="Friends and groups">
       <button type="button" role="tab" aria-selected={tab === "groups"} className={tab === "groups" ? "active" : ""} onClick={() => setTab("groups")}>Groups</button>
       <button type="button" role="tab" aria-selected={tab === "friends"} className={tab === "friends" ? "active" : ""} onClick={() => setTab("friends")}>Friends{requests > 0 && <span className="fg-count" aria-label={`${requests} requests`}>{requests}</span>}</button>
-    </div>
-    <label className="circle-nick">Your name in Friends & Groups<input maxLength={40} value={nickname} onChange={event => setNickname(event.target.value)} autoComplete="nickname"/></label>
+    </div>}
+    {!(open && tab === "groups") && <label className="circle-nick">Your name in groups<input maxLength={40} value={nickname} onChange={event => setNickname(event.target.value)} autoComplete="nickname"/></label>}
 
-    {tab === "friends" ? <FriendsList userId={userId} displayName={nickname} friendInvite={friendInvite} mine={mine} active={active && tab === "friends"} onConfirm={onConfirm} onNotice={onNotice} onRequests={onRequests}/>
+    {friendsEnabled && tab === "friends" ? <FriendsList userId={userId} displayName={nickname} friendInvite={friendInvite} mine={mine} active={active && tab === "friends"} onConfirm={onConfirm} onNotice={onNotice} onRequests={onRequests}/>
     : open ? <GroupDetail key={open.id} circle={open} userId={userId} onBack={() => setOpenId(null)} onChanged={refresh} onConfirm={onConfirm} onNotice={onNotice}/>
     : <>
       {error && <div className="error-banner" role="alert">{error}</div>}
@@ -134,12 +134,12 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
         <h2 id="circle-privacy-title"><Lock size={18}/> What your groups see</h2>
         <p>Group expenses and balances are visible to that group. Your personal finances are not, unless you switch an item on below. Then members see it as a status or percentage, never amounts or purchases.</p>
         <div className="circle-toggles">
-          <label><input type="checkbox" checked={sharing.budget} disabled={sharing.paused} onChange={() => toggle("budget")}/> Budget status (on track, watching, over)</label>
-          <label><input type="checkbox" checked={sharing.days} disabled={sharing.paused} onChange={() => toggle("days")}/> Days logged this week</label>
-          <label><input type="checkbox" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
-          <label><input type="checkbox" checked={sharing.paused} onChange={() => toggle("paused")}/> Pause sharing everywhere</label>
+          <label><input type="checkbox" role="switch" checked={sharing.budget} disabled={sharing.paused} onChange={() => toggle("budget")}/> Budget status (on track, watching, over)</label>
+          <label><input type="checkbox" role="switch" checked={sharing.days} disabled={sharing.paused} onChange={() => toggle("days")}/> Days logged this week</label>
+          <label><input type="checkbox" role="switch" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
+          <label><input type="checkbox" role="switch" checked={sharing.paused} onChange={() => toggle("paused")}/> Pause sharing everywhere</label>
         </div>
-        {circles.length > 0 && <p className="fg-note">Applies to all {circles.length} of your groups.</p>}
+        {circles.length > 0 && <p className="fg-note">{circles.length === 1 ? "Applies to your group." : `Applies to all ${circles.length} of your groups.`}</p>}
       </section>
     </>}
   </div>;

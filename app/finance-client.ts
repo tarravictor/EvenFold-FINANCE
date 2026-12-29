@@ -34,11 +34,22 @@ function entryAmount(s: Stored, p: Record<string, unknown>) {
   if (converted < 1 || converted > 1000000000) throw new Error("Converted amount exceeds the supported range.");
   return { amountCents: converted, source: { currency: p.currency as "USD" | "EUR" | "JPY" | "SGD" | "AUD", amountCents: source, rate } };
 }
+const baseNames = ["Food", "Groceries", "Transport", "School", "Bills", "Other"];
+/** The category for an expense. Typing a new name next to "Other" saves it as a custom category, or reuses one with the same name. */
+function entryCategory(s: Stored, p: Record<string, unknown>) {
+  if (typeof p.newCategory !== "string" || !p.newCategory.trim()) return label(p.category, "category");
+  const name = label(p.newCategory, "category");
+  const known = [...baseNames, ...s.customCategories].find(x => x.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (known) return known;
+  if (s.customCategories.length >= 50) throw new Error("You already have 50 custom categories. Remove one in Settings first.");
+  s.customCategories.push(name);
+  return name;
+}
 function mutate(s: Stored, p: Record<string, unknown>) {
   switch (p.action) {
     case "category_add": {
       const name = label(p.name, "category");
-      if (s.customCategories.length >= 50 || [...s.customCategories, "Food", "Coffee", "Groceries", "Transport", "School", "Bills", "Other"].some(x => x.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error("Choose a unique category (maximum 50 custom categories).");
+      if (s.customCategories.length >= 50 || [...s.customCategories, ...baseNames].some(x => x.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error("Choose a unique category (maximum 50 custom categories).");
       s.customCategories.push(name); break;
     }
     case "category_delete": {
@@ -86,8 +97,8 @@ function mutate(s: Stored, p: Record<string, unknown>) {
     }
     case "journal_delete": s.journal = s.journal.filter(x => x.id !== id(p.id)); break;
     case "budget": { const week = asDate(p.weekStart); if (!isWeekStart(week)) throw new Error("Choose a valid week."); s.budgets[week] = amount(p.amount, true); break; }
-    case "add": { const week = asDate(p.weekStart), date = asDate(p.date); if (!isWeekStart(week) || date < week || date >= addDays(week, 7)) throw new Error("Choose a date in this week."); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); s.entries.unshift({ id: crypto.randomUUID(), date, kind: p.kind, description: label(p.description, "description"), category: p.kind === "loan" ? "Lent money" : label(p.category, "category"), borrower: p.kind === "loan" ? label(p.borrower, "borrower") : null, ...entryAmount(s,p), settled: 0 }); break; }
-    case "edit": { const entry = s.entries.find(e => e.id === id(p.id)); if (!entry) throw new Error("Invalid entry."); const date = asDate(p.date); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); entry.date = date; entry.kind = p.kind; entry.description = label(p.description, "description"); Object.assign(entry, entryAmount(s,p)); entry.category = p.kind === "loan" ? "Lent money" : label(p.category, "category"); entry.borrower = p.kind === "loan" ? label(p.borrower, "borrower") : null; break; }
+    case "add": { const week = asDate(p.weekStart), date = asDate(p.date); if (!isWeekStart(week) || date < week || date >= addDays(week, 7)) throw new Error("Choose a date in this week."); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); s.entries.unshift({ id: crypto.randomUUID(), date, kind: p.kind, description: label(p.description, "description"), category: p.kind === "loan" ? "Lent money" : entryCategory(s, p), borrower: p.kind === "loan" ? label(p.borrower, "borrower") : null, ...entryAmount(s,p), settled: 0 }); break; }
+    case "edit": { const entry = s.entries.find(e => e.id === id(p.id)); if (!entry) throw new Error("Invalid entry."); const date = asDate(p.date); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); entry.date = date; entry.kind = p.kind; entry.description = label(p.description, "description"); Object.assign(entry, entryAmount(s,p)); entry.category = p.kind === "loan" ? "Lent money" : entryCategory(s, p); entry.borrower = p.kind === "loan" ? label(p.borrower, "borrower") : null; break; }
     case "delete": s.entries = s.entries.filter(e => e.id !== id(p.id)); break;
     case "settle": { const e = s.entries.find(e => e.id === id(p.id) && e.kind === "loan"); if (!e) throw new Error("Invalid loan."); e.settled = e.settled ? 0 : 1; break; }
     case "add_split": { const date = asDate(p.date), title = label(p.title, "bill name"), totalCents = amount(p.total); if (!Array.isArray(p.people) || p.people.length < 1 || p.people.length > 19) throw new Error("Choose 2 to 20 people."); const names = ["You", ...p.people.map(x => label(x, "person's name"))]; if (new Set(names.map(x => x.toLocaleLowerCase())).size !== names.length || typeof p.payer !== "string" || !names.includes(p.payer)) throw new Error("Choose unique names and a payer."); const splitId = crypto.randomUUID(), base = Math.floor(totalCents / names.length), rest = totalCents % names.length; s.groupSplits.unshift({ id: splitId, title, date, totalCents, payer: p.payer, shares: names.map((name, i) => ({ id: crypto.randomUUID(), splitId, name, amountCents: base + (i < rest ? 1 : 0), paid: name === p.payer ? 1 : 0 })) }); break; }

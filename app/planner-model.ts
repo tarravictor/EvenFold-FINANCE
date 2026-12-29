@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const categories = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills", "Other"];
+export const categories = ["Food", "Groceries", "Transport", "School", "Bills", "Other"];
 const cents = z.number().int().min(0).max(1000000000);
 export const validDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => {
   const t = new Date(d + "T12:00:00Z");

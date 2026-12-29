@@ -1,11 +1,12 @@
 "use client";
 
+import { DateField } from "./date-field";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyError } from "./toast";
 import { ArrowLeft, Briefcase, QrCode, Copy, Crown, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { money, todayInManila } from "./finance-utils";
+import { dayLabel, money, todayInManila } from "./finance-utils";
 import {
   addGroupExpense, addGroupGoal, ago, contributeGroupGoal, deleteGroupExpense, deleteGroupGoal, evenSplit, groupIcons, healthFromBudget, healthLabel, inviteLink, leaveCircle,
   loadGroup, netBalances, recordSettlement, removeMember, rotateCode, setMemberRole, simplifyDebts, updateGroup,
@@ -82,7 +83,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
 
     <section className="dash-card fg-balance" aria-label="Your balance in this group">
       <span className="mini-label">YOUR BALANCE</span>
-      {!detail ? <p className="circle-quiet" role="status">Loading…</p> : mine === 0 ? <p className="fg-big">All settled</p> : mine > 0 ? <p className="fg-big fg-pos">You are owed {money(mine)}</p> : <p className="fg-big">You owe {money(-mine)}</p>}
+      {!detail ? <p className="circle-quiet" role="status">Loading…</p> : mine === 0 ? <p className="fg-big">All settled</p> : mine > 0 ? <p className="fg-big fg-pos">You are owed {money(mine)}</p> : <p className="fg-big fg-neg">You owe {money(-mine)}</p>}
     </section>
 
     <div className="fg-columns">
@@ -93,7 +94,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
           <span className="fg-amount">{money(t.amount)}</span>
           {userId && (t.from === userId || t.to === userId) && <button type="button" className="outline-button fg-small" onClick={() => openSettle(t.from, t.to, t.amount)}>Record payment</button>}
         </li>)}</ul>}
-        <p className="fg-note">Fewest payments that settle everyone.</p>
+        <p className="fg-note">Suggested payments that settle everyone.</p>
       </section>
 
       <section className="dash-card" aria-labelledby="fg-goals">
@@ -104,7 +105,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
           return <li key={g.id} className="fg-goal">
             <div className="fg-row"><strong>{g.name}</strong><span className="fg-amount">{pct}%</span></div>
             <span className="dash-meter" role="progressbar" aria-label={`${g.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }}/></span>
-            <p className="fg-note">{money(g.saved_cents)} of {money(g.target_cents)}{g.due ? ` · by ${g.due}` : ""}</p>
+            <p className="fg-note">{money(g.saved_cents)} of {money(g.target_cents)}{g.due ? ` · by ${dayLabel(g.due, { month: "short", day: "numeric", year: "numeric" })}` : ""}</p>
             <div className="fg-inline">
               <button type="button" className="outline-button fg-small" onClick={() => setGoalMove({ id: g.id, name: g.name, sign: 1 })}>Add</button>
               <button type="button" className="outline-button fg-small" disabled={!g.saved_cents} onClick={() => setGoalMove({ id: g.id, name: g.name, sign: -1 })}>Withdraw</button>
@@ -123,7 +124,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
         const canDelete = canManage || e.created_by === userId;
         return <li key={e.id} className="fg-row fg-expense">
           <span className="fg-ring fg-ring-sm" aria-hidden="true"><Receipt size={16}/></span>
-          <span className="fg-grow"><strong>{e.title}</strong><small>{e.spent_on} · {name(e.paid_by)} paid · split {e.split_among.length} {e.split_among.length === 1 ? "way" : "ways"}{share ? ` · your share ${money(share)}` : ""}</small></span>
+          <span className="fg-grow"><strong>{e.title}</strong><small>{dayLabel(e.spent_on, { month: "short", day: "numeric" })} · {name(e.paid_by)} paid · split {e.split_among.length} {e.split_among.length === 1 ? "way" : "ways"}{share ? ` · your share ${money(share)}` : ""}</small></span>
           <span className="fg-amount">{money(e.amount_cents)}</span>
           {canDelete && <button type="button" className="icon-control" aria-label={`Remove ${e.title}`} onClick={() => onConfirm({ title: `Remove ${e.title}?`, detail: "Balances update for everyone in the group.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => deleteGroupExpense(e.id), "Expense removed") })}><Trash2 size={16}/></button>}
         </li>;
@@ -176,7 +177,7 @@ function MemberLine({ member, you, balance }: { member: Member; you: boolean; ba
     <span className="circle-avatar" aria-hidden="true">{member.display_name.slice(0, 1).toUpperCase()}</span>
     <span className="fg-grow"><strong>{member.display_name}{you && <small className="fg-you"> (you)</small>}</strong>
       <small>{member.role !== "member" && <span className="fg-role">{member.role === "owner" ? <Crown size={12}/> : <Shield size={12}/>} {roleLabel[member.role]}</span>}{health ? ` ${healthLabel[health]}` : ""}{s.goal ? ` · ${s.goal.name} ${s.goal.pct}%` : ""}{s.daysLogged !== undefined ? ` · ${s.daysLogged} ${s.daysLogged === 1 ? "day" : "days"} logged` : ""}</small></span>
-    <span className={`fg-amount ${balance > 0 ? "fg-pos" : ""}`}>{balance === 0 ? "Even" : balance > 0 ? `+${money(balance)}` : `−${money(-balance)}`}</span>
+    <span className={`fg-amount ${balance > 0 ? "fg-pos" : balance < 0 ? "fg-neg" : ""}`}>{balance === 0 ? "Even" : balance > 0 ? `+${money(balance)}` : `−${money(-balance)}`}</span>
   </li>;
 }
 
@@ -193,7 +194,7 @@ function ExpenseDialog({ circle, userId, busy, onClose, onSave }: { circle: Circ
       <label>What was it for?<input required maxLength={80} placeholder="e.g. Groceries" value={title} onChange={e => setTitle(e.target.value)}/></label>
       <label>Amount (₱)<input required type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)}/></label>
       <label>Paid by<select value={paidBy} onChange={e => setPaidBy(e.target.value)}>{circle.circle_members.map(m => <option key={m.user_id} value={m.user_id}>{m.user_id === userId ? "You" : m.display_name}</option>)}</select></label>
-      <label>Date<input required type="date" max={todayInManila()} value={date} onChange={e => setDate(e.target.value)}/></label>
+      <label>Date<DateField label="Date" max={todayInManila()} value={date} onChange={setDate}/></label>
       <fieldset className="fg-split"><legend>Split between</legend>{circle.circle_members.map(m => {
         const i = split.indexOf(m.user_id);
         return <label key={m.user_id}><input type="checkbox" checked={i >= 0} onChange={() => setSplit(i >= 0 ? split.filter(id => id !== m.user_id) : circle.circle_members.map(x => x.user_id).filter(id => id === m.user_id || split.includes(id)))}/> {m.user_id === userId ? "You" : m.display_name}{i >= 0 && cents ? <span className="fg-amount">{money(shares[i])}</span> : null}</label>;
@@ -209,7 +210,7 @@ function GoalDialog({ busy, onClose, onSave }: { busy: boolean; onClose: () => v
     <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(name, toCents(target), due || null); }}>
       <label>Goal name<input required maxLength={60} placeholder="e.g. Boracay trip" value={name} onChange={e => setName(e.target.value)}/></label>
       <label>Target (₱)<input required type="number" min="1" max="10000000" step="0.01" value={target} onChange={e => setTarget(e.target.value)}/></label>
-      <label>Target date (optional)<input type="date" min={todayInManila()} value={due} onChange={e => setDue(e.target.value)}/></label>
+      <label>Target date (optional)<DateField label="Target date" optional min={todayInManila()} value={due} onChange={setDue}/></label>
       <button className="primary-button" disabled={busy}>Create goal</button>
     </form></DialogContent></Dialog>;
 }

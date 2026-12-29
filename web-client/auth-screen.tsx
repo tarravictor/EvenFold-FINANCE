@@ -200,7 +200,7 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
         <ul>
           <li><Wallet size={20}/><span><b>Track every peso</b>Spending, bills and goals in one place.</span></li>
           <li><Users size={20}/><span><b>Split with friends</b>Groups, shared expenses and settle-ups.</span></li>
-          <li><ShieldCheck size={20}/><span><b>Private by default</b>Friends see a status, never your amounts.</span></li>
+          <li><ShieldCheck size={20}/><span><b>Private by default</b>Groups see a status, never your personal records.</span></li>
         </ul>
       </div>
       <p className="signin-side-foot">© 2026 EvenFold Finance · Developed by Victor Tarra</p>
