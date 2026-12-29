@@ -1,16 +1,17 @@
 "use client";
 
 import { DateField } from "./date-field";
+import { PaymentDialog, ProofDialog, type Payment } from "./payment-dialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyError } from "./toast";
-import { ArrowLeft, Briefcase, QrCode, Copy, Crown, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
+import { ArrowLeft, Briefcase, QrCode, Copy, CreditCard, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { dayLabel, money, todayInManila } from "./finance-utils";
 import {
   addGroupExpense, addGroupGoal, dateTime, contributeGroupGoal, deleteGroupExpense, deleteGroupGoal, evenSplit, groupIcons, healthFromBudget, healthLabel, inviteLink, leaveCircle,
-  loadGroup, netBalances, recordSettlement, removeMember, rotateCode, setMemberRole, simplifyDebts, updateGroup,
-  type Circle, type GroupDetail as Detail, type GroupIcon, type Member, type Role,
+  loadGroup, netBalances, recordPayment, removeMember, rotateCode, setMemberRole, simplifyDebts, updateGroup,
+  type Circle, type GroupDetail as Detail, type GroupIcon, type GroupSettlement, type Member, type Role,
 } from "./circles-client";
 
 type Confirm = (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void;
@@ -29,7 +30,8 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<null | "expense" | "settle" | "goal" | "manage">(null);
-  const [settle, setSettle] = useState<{ from: string; to: string; amount: string }>({ from: "", to: "", amount: "" });
+  const [settle, setSettle] = useState<Payment>({ from: "", to: "", amount: "" });
+  const [proof, setProof] = useState<GroupSettlement | null>(null);
   const [qr, setQr] = useState("");
   const [goalMove, setGoalMove] = useState<{ id: string; name: string; sign: 1 | -1 } | null>(null);
   const members = circle.circle_members;
@@ -54,6 +56,8 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
   const net = useMemo(() => detail ? netBalances(detail) : {}, [detail]);
   const transfers = useMemo(() => simplifyDebts(net), [net]);
   const mine = userId ? net[userId] ?? 0 : 0;
+
+  const paidLine = (p: GroupSettlement) => `${name(p.from_user)} paid ${p.to_user === userId ? "you" : name(p.to_user)}`;
 
   async function share() {
     const url = inviteLink(circle.code);
@@ -131,6 +135,16 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
       })}</ul>}
     </section>
 
+    <section className="dash-card" aria-labelledby="fg-payments">
+      <h3 id="fg-payments">Payments</h3>
+      {!detail ? null : detail.settlements.length === 0 ? <p className="circle-quiet">No payments recorded yet.</p> : <ul className="fg-list">{detail.settlements.map(p => <li key={p.id} className="fg-row fg-expense fg-payment">
+        <span className="fg-ring fg-ring-sm" aria-hidden="true">{p.method === "online" ? <CreditCard size={16}/> : <HandCoins size={16}/>}</span>
+        <span className="fg-grow"><strong>{paidLine(p)}</strong><small>{p.method ? `${p.method === "cash" ? "Cash" : "Online"} · ` : ""}{dateTime(p.created_at)}</small></span>
+        <span className="fg-amount">{money(p.amount_cents)}</span>
+        {detail.proofs.includes(p.id) && <button type="button" className="outline-button fg-small" aria-label={`View proof: ${paidLine(p)} ${money(p.amount_cents)}`} onClick={() => setProof(p)}><FileImage size={16}/> View proof</button>}
+      </li>)}</ul>}
+    </section>
+
     <div className="fg-columns">
       <section className="dash-card" aria-labelledby="fg-members">
         <h3 id="fg-members">Members</h3>
@@ -154,14 +168,8 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
 
     {qr && <Dialog open onOpenChange={open => { if (!open) setQr(""); }}><DialogContent className="fg-qr-dialog"><DialogHeader><DialogTitle>Scan to join {circle.name}</DialogTitle><DialogDescription>Or enter the code {circle.code}.</DialogDescription></DialogHeader><img className="fg-qr" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} alt={`QR code to join ${circle.name}`} width={220} height={220}/></DialogContent></Dialog>}
     {dialog === "expense" && userId && <ExpenseDialog circle={circle} userId={userId} busy={busy} onClose={() => setDialog(null)} onSave={(title, cents, paidBy, split, date) => run(() => addGroupExpense(circle.id, title, cents, paidBy, split, date), "Expense added").then(ok => { if (ok) setDialog(null); })}/>}
-    {dialog === "settle" && <Dialog open onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent><DialogHeader><DialogTitle>Record a payment</DialogTitle><DialogDescription>Only the person who paid or the person paid can record it.</DialogDescription></DialogHeader>
-      <form className="form-grid" onSubmit={event => { event.preventDefault(); void run(() => recordSettlement(circle.id, settle.from, settle.to, toCents(settle.amount)), "Payment recorded").then(ok => { if (ok) setDialog(null); }); }}>
-        <label>Who paid<select required value={settle.from} onChange={e => setSettle({ ...settle, from: e.target.value })}><option value="">Choose</option>{members.map(m => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
-        <label>Paid to<select required value={settle.to} onChange={e => setSettle({ ...settle, to: e.target.value })}><option value="">Choose</option>{members.filter(m => m.user_id !== settle.from).map(m => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
-        <label>Amount (₱)<input required type="number" min="0.01" max="1000000" step="0.01" value={settle.amount} onChange={e => setSettle({ ...settle, amount: e.target.value })}/></label>
-        {settle.from && settle.to && userId && ![settle.from, settle.to].includes(userId) && <p className="form-error">You can only record a payment you made or received.</p>}
-        <button className="primary-button" disabled={busy || !userId || ![settle.from, settle.to].includes(userId)}>Record payment</button>
-      </form></DialogContent></Dialog>}
+    {dialog === "settle" && <PaymentDialog start={settle} members={members} userId={userId} busy={busy} name={name} onClose={() => setDialog(null)} onSave={(pay, method, proof) => void run(() => recordPayment(circle.id, pay.from, pay.to, toCents(pay.amount), method, proof), "Payment recorded").then(ok => { if (ok) setDialog(null); })}/>}
+    {proof && <ProofDialog payment={proof} title={`${paidLine(proof)} · ${money(proof.amount_cents)} · ${dateTime(proof.created_at)}`} onClose={() => setProof(null)}/>}
     {dialog === "goal" && <GoalDialog busy={busy} onClose={() => setDialog(null)} onSave={(goalName, cents, due) => run(() => addGroupGoal(circle.id, goalName, cents, due), "Goal added").then(ok => { if (ok) setDialog(null); })}/>}
     {goalMove && <AmountDialog title={`${goalMove.sign > 0 ? "Add to" : "Withdraw from"} ${goalMove.name}`} busy={busy} onClose={() => setGoalMove(null)} onSave={cents => run(() => contributeGroupGoal(goalMove.id, cents * goalMove.sign), goalMove.sign > 0 ? "Added to goal" : "Withdrawn").then(ok => { if (ok) setGoalMove(null); })}/>}
     {dialog === "manage" && <ManageDialog circle={circle} userId={userId} myRole={myRole} busy={busy} onClose={() => setDialog(null)} run={run} onConfirm={onConfirm} balance={id => net[id] ?? 0}/>}

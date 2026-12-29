@@ -13,6 +13,9 @@ select item, case when ok then 'yes' else 'MISSING' end as ready from (values
   ('shared status (friends_groups)',       to_regclass('public.shared_status') is not null),
   ('list_connections function',            to_regprocedure('public.list_connections()') is not null),
   ('add_group_expense function',           to_regprocedure('public.add_group_expense(uuid, text, integer, uuid, uuid[], date)') is not null),
+  ('payment method (payment_proof)',       exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'group_settlements' and column_name = 'method')),
+  ('record_payment function (payment_proof)', to_regprocedure('public.record_payment(uuid, uuid, uuid, integer, text, text)') is not null),
+  ('private payment proofs (payment_proof)', exists (select 1 from pg_class where oid = to_regclass('public.group_payment_proofs') and relrowsecurity)),
   ('row level security on every table',    (select count(*) = 9 from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
         and c.relname in ('circles', 'circle_members', 'group_expenses', 'group_settlements', 'group_goals', 'group_activity', 'friend_codes', 'connections', 'shared_status')))
