@@ -34,7 +34,7 @@ function entryAmount(s: Stored, p: Record<string, unknown>) {
   if (converted < 1 || converted > 1000000000) throw new Error("Converted amount exceeds the supported range.");
   return { amountCents: converted, source: { currency: p.currency as "USD" | "EUR" | "JPY" | "SGD" | "AUD", amountCents: source, rate } };
 }
-const baseNames = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills", "Other"];
+const baseNames = ["Food", "Groceries", "Transport", "School", "Bills", "Other"];
 /** The category for an expense. Typing a new name next to "Other" saves it as a custom category, or reuses one with the same name. */
 function entryCategory(s: Stored, p: Record<string, unknown>) {
   if (typeof p.newCategory !== "string" || !p.newCategory.trim()) return label(p.category, "category");

@@ -8,6 +8,7 @@ export const CategoryIcon = ({ name, size = 18 }: { name: string; size?: number 
    category itself, never to its rank, so "Food" is the same blue every week. Custom categories take
    the remaining hues in the order they were created; anything beyond that folds into grey "Other". */
 const palette = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
+// Coffee is no longer offered, but entries saved under it keep their icon and colour.
 const baseOrder = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills"];
 const OTHER = "#7d8d87";
 const slotOf = (name: string, custom: string[]) => {
