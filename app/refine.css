@@ -34,6 +34,8 @@
    touch deeper so its white label stays readable. */
 :root[data-theme=dark] .app-confirm .confirm-danger-button{background:#e5262b!important}
 :root[data-theme=dark] .dash-delta[data-dir=up] svg{color:var(--v2-danger)}
+/* A hairline arrow washes its colour out at this size, so the week-on-week arrows are drawn heavier. */
+:root[data-theme] .dash-delta svg{--icon-stroke:2;width:18px;height:18px}
 
 /* A used-up budget reads as "nothing left", not as an alarm. */
 :root[data-theme] .dash-level[data-level=over]{color:var(--v2-warn)!important}
