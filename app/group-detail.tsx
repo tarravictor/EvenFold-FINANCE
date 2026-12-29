@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "./date-field";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyError } from "./toast";
 import { ArrowLeft, Briefcase, QrCode, Copy, Crown, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
@@ -193,7 +194,7 @@ function ExpenseDialog({ circle, userId, busy, onClose, onSave }: { circle: Circ
       <label>What was it for?<input required maxLength={80} placeholder="e.g. Groceries" value={title} onChange={e => setTitle(e.target.value)}/></label>
       <label>Amount (₱)<input required type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)}/></label>
       <label>Paid by<select value={paidBy} onChange={e => setPaidBy(e.target.value)}>{circle.circle_members.map(m => <option key={m.user_id} value={m.user_id}>{m.user_id === userId ? "You" : m.display_name}</option>)}</select></label>
-      <label>Date<input required type="date" max={todayInManila()} value={date} onChange={e => setDate(e.target.value)}/></label>
+      <label>Date<DateField label="Date" max={todayInManila()} value={date} onChange={setDate}/></label>
       <fieldset className="fg-split"><legend>Split between</legend>{circle.circle_members.map(m => {
         const i = split.indexOf(m.user_id);
         return <label key={m.user_id}><input type="checkbox" checked={i >= 0} onChange={() => setSplit(i >= 0 ? split.filter(id => id !== m.user_id) : circle.circle_members.map(x => x.user_id).filter(id => id === m.user_id || split.includes(id)))}/> {m.user_id === userId ? "You" : m.display_name}{i >= 0 && cents ? <span className="fg-amount">{money(shares[i])}</span> : null}</label>;
@@ -209,7 +210,7 @@ function GoalDialog({ busy, onClose, onSave }: { busy: boolean; onClose: () => v
     <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(name, toCents(target), due || null); }}>
       <label>Goal name<input required maxLength={60} placeholder="e.g. Boracay trip" value={name} onChange={e => setName(e.target.value)}/></label>
       <label>Target (₱)<input required type="number" min="1" max="10000000" step="0.01" value={target} onChange={e => setTarget(e.target.value)}/></label>
-      <label>Target date (optional)<input type="date" min={todayInManila()} value={due} onChange={e => setDue(e.target.value)}/></label>
+      <label>Target date (optional)<DateField label="Target date" optional min={todayInManila()} value={due} onChange={setDue}/></label>
       <button className="primary-button" disabled={busy}>Create goal</button>
     </form></DialogContent></Dialog>;
 }

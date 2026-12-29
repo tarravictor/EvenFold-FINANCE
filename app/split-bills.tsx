@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Download, FileImage, Plus, Trash2, Users } from "@/components/icons";
 import { dayLabel, GroupSplit, money, todayInManila } from "./finance-utils";
+import { DateField } from "./date-field";
 import { makeSplitImage } from "./split-image";
 
 type Props = {
@@ -86,7 +87,7 @@ export function SplitBills({ splits, saving, loading, error, onSave, onConfirm }
       <p className="split-intro">Add the total and everyone sharing it. Each person pays an equal share, down to the cent. Splits track repayments separately from spending; record your own share as an expense if you want it in your budget.</p>
       <form className="form-grid" onSubmit={event => void submit(event)}>
         <label>What was the bill for?<input required maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Dinner with friends"/></label>
-        <div className="split-two-fields"><label>Total bill (₱)<input required type="number" min="0.01" max="10000000" step="0.01" inputMode="decimal" value={total} onChange={event => setTotal(event.target.value)} placeholder="0.00"/></label><label>Date<input required type="date" value={date} onChange={event => setDate(event.target.value)}/></label></div>
+        <div className="split-two-fields"><label>Total bill (₱)<input required type="number" min="0.01" max="10000000" step="0.01" inputMode="decimal" value={total} onChange={event => setTotal(event.target.value)} placeholder="0.00"/></label><label>Date<DateField label="Date" value={date} onChange={setDate}/></label></div>
         <div className="split-people-heading"><div><strong>Who is splitting?</strong><span>You are included in the split.</span></div><span>{names.length} people</span></div>
         <div className="split-person-list"><div className="split-person"><span className="split-person-number">1</span><strong>You</strong></div>{people.map((name, index) => <div className="split-person" key={index}><span className="split-person-number">{index + 2}</span><input aria-label={`Person ${index + 2} name`} required maxLength={100} value={name} onChange={event => setPeople(current => current.map((value, i) => i === index ? event.target.value : value))} placeholder={`Friend ${index + 1}`}/>{people.length > 1 && <button type="button" className="delete-button" aria-label={`Remove person ${index + 2}`} onClick={() => { setPeople(current => current.filter((_, i) => i !== index)); setPayerIndex(0); }}><Trash2 size={17}/></button>}</div>)}</div>
         <button type="button" className="outline-button split-add-person" disabled={people.length >= 19} onClick={() => setPeople(current => [...current, ""])}><Plus size={17}/> Add person</button>
