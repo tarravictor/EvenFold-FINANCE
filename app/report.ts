@@ -1,4 +1,4 @@
-import { addDays, Bill, dayLabel, Entry, Goal, GroupSplit, money, monthLabel, weekLabel } from "./finance-utils";
+import { addDays, Bill, dayLabel, Entry, Goal, goalDue, GroupSplit, money, monthLabel, weekLabel } from "./finance-utils";
 
 type Report = { period: "week" | "month" | "year"; weekStart: string; monthStart: string; entries: Entry[]; allLoans: Entry[]; groupSplits: GroupSplit[]; budgetCents: number | null; bills: Bill[]; goals: Goal[] };
 
@@ -48,9 +48,10 @@ function barRow(label: string, amount: number, max: number, pct?: number): Block
 function listRow(label: string, detail: string, amount: string): Block {
   return { h: 62, ops: [text(label, 0, 28, { size: 21, weight: 600, color: C.ink, max: 640 }), ...(detail ? [text(detail, 0, 50, { size: 16, color: C.muted, max: 640 })] : []), text(amount, WIDTH, 34, { size: 21, weight: 700, color: C.ink, align: "right" }), line(60)] };
 }
-function goalRow(name: string, saved: number, target: number): Block {
+function goalRow(goal: Goal): Block {
+  const { name, savedCents: saved, targetCents: target } = goal, due = goalDue(goal);
   const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
-  return { h: 92, ops: [text(name, 0, 30, { size: 21, weight: 600, color: C.ink, max: 520 }), text(`${money(saved)} of ${money(target)}`, WIDTH, 30, { size: 20, weight: 700, color: C.ink, align: "right" }), rect(0, 46, WIDTH, 14, C.track, 7), ...(pct ? [rect(0, 46, Math.max(14, WIDTH * pct / 100), 14, C.primary, 7)] : []), text(`${pct}% saved`, 0, 82, { size: 16, color: C.muted }), text(`${money(Math.max(0, target - saved))} to go`, WIDTH, 82, { size: 16, color: C.muted, align: "right" }), line(90)] };
+  return { h: 92, ops: [text(name, 0, 30, { size: 21, weight: 600, color: C.ink, max: 520 }), text(`${money(saved)} of ${money(target)}`, WIDTH, 30, { size: 20, weight: 700, color: C.ink, align: "right" }), rect(0, 46, WIDTH, 14, C.track, 7), ...(pct ? [rect(0, 46, Math.max(14, WIDTH * pct / 100), 14, C.primary, 7)] : []), text(`${pct}% saved${due ? ` · ${due.date}${due.left ? ` (${due.left})` : ""}` : ""}`, 0, 82, { size: 16, color: C.muted }), text(`${money(Math.max(0, target - saved))} to go`, WIDTH, 82, { size: 16, color: C.muted, align: "right" }), line(90)] };
 }
 function txRow(e: Entry, index: number): Block {
   const kind = e.kind === "loan" ? `Lent to ${e.borrower || "someone"}${e.settled ? " · Repaid" : " · Not repaid yet"}` : e.category;
@@ -110,7 +111,7 @@ function build(data: Report) {
   blocks.push(...section("Owed to me · current snapshot", [...people].sort((a, b) => b[1] - a[1]).map(([name, amount]) => listRow(name, "", money(amount)))));
   blocks.push(...section("You owe on group bills · current snapshot", groupDebts.map(({ split, share }) => listRow(split.payer, split.title, money(share.amountCents)))));
   blocks.push(...section("Bills · current snapshot", [...data.bills].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).map(b => listRow(b.name, `Due ${dayLabel(b.dueDate)} · ${b.paid ? "Paid" : "Unpaid"}`, money(b.amountCents)))));
-  blocks.push(...section("Savings goals · current snapshot", data.goals.map(g => goalRow(g.name, g.savedCents, g.targetCents))));
+  blocks.push(...section("Savings goals · current snapshot", data.goals.map(g => goalRow(g))));
   blocks.push({ h: 96, ops: [line(24), text("Loans and savings are tracked separately from spending. All amounts are in Philippine pesos (PHP).", 0, 62, { size: 16, color: C.muted })] });
   return { blocks, periodName, generated };
 }

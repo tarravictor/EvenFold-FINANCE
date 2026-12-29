@@ -8,7 +8,7 @@ import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { dayLabel, money, todayInManila } from "./finance-utils";
 import {
-  addGroupExpense, addGroupGoal, ago, contributeGroupGoal, deleteGroupExpense, deleteGroupGoal, evenSplit, groupIcons, healthFromBudget, healthLabel, inviteLink, leaveCircle,
+  addGroupExpense, addGroupGoal, dateTime, contributeGroupGoal, deleteGroupExpense, deleteGroupGoal, evenSplit, groupIcons, healthFromBudget, healthLabel, inviteLink, leaveCircle,
   loadGroup, netBalances, recordSettlement, removeMember, rotateCode, setMemberRole, simplifyDebts, updateGroup,
   type Circle, type GroupDetail as Detail, type GroupIcon, type Member, type Role,
 } from "./circles-client";
@@ -139,7 +139,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
       </section>
       <section className="dash-card" aria-labelledby="fg-activity">
         <h3 id="fg-activity">Activity</h3>
-        {!detail ? null : detail.activity.length === 0 ? <p className="circle-quiet">Nothing yet.</p> : <ul className="fg-list fg-activity">{detail.activity.map(a => <li key={a.id} className="fg-row"><span className="fg-grow">{a.text}<small>{ago(a.created_at)}</small></span>{a.amount_cents ? <span className="fg-amount">{money(a.amount_cents)}</span> : null}</li>)}</ul>}
+        {!detail ? null : detail.activity.length === 0 ? <p className="circle-quiet">Nothing yet.</p> : <ul className="fg-list fg-activity">{detail.activity.map(a => <li key={a.id} className="fg-row"><span className="fg-grow">{a.text}<small>{dateTime(a.created_at)}</small></span>{a.amount_cents ? <span className="fg-amount">{money(a.amount_cents)}</span> : null}</li>)}</ul>}
       </section>
     </div>
 

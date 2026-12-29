@@ -2,7 +2,7 @@ export type Entry = { id: string; date: string; kind: "expense" | "loan"; descri
 export type GroupShare = { id: string; splitId: string; name: string; amountCents: number; paid: number };
 export type GroupSplit = { id: string; date: string; title: string; totalCents: number; payer: string; shares: GroupShare[] };
 export type Bill = { id: string; name: string; amountCents: number; dueDate: string; paid: number };
-export type Goal = { id: string; name: string; targetCents: number; savedCents: number };
+export type Goal = { id: string; name: string; targetCents: number; savedCents: number; dueDate?: string };
 export const money = (cents: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(cents / 100);
 export function addDays(date: string, count: number) {
   const value = new Date(`${date}T12:00:00Z`);
@@ -44,4 +44,13 @@ export function weekLabel(start: string) {
     ? `${Number(end.slice(8, 10))}, ${end.slice(0, 4)}`
     : dayLabel(end, { month: "short", day: "numeric", year: "numeric" });
   return `${first} – ${last}`;
+}
+/** A goal's due date and the time left, such as "Due Feb 14, 2027 · 47 days left". No countdown once the goal is reached. */
+export function goalDue(goal: Goal, today = todayInManila()) {
+  if (!goal.dueDate) return null;
+  const date = `Due ${dayLabel(goal.dueDate, { month: "short", day: "numeric", year: "numeric" })}`;
+  if (goal.savedCents >= goal.targetCents) return { date, left: "", late: false };
+  const days = Math.round((Date.parse(goal.dueDate) - Date.parse(today)) / 86400000), count = Math.abs(days);
+  const unit = count === 1 ? "day" : "days";
+  return { date, left: days === 0 ? "due today" : days > 0 ? `${count} ${unit} left` : `${count} ${unit} overdue`, late: days < 0 };
 }

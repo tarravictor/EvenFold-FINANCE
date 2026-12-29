@@ -115,6 +115,12 @@
 :root[data-theme] :is(.split-two-fields,.form-pair) :is(input,select){width:100%;min-width:0}
 
 /* ---------- Goals ---------- */
+:root[data-theme] .goal-card .goal-due{display:flex;align-items:center;gap:6px;margin-top:6px!important;font-size:14px;line-height:20px}
+.goal-due svg{flex:none}
+:root[data-theme] .goal-card .goal-due b{font-weight:600;color:var(--v2-ink)!important}
+:root[data-theme] .goal-card .goal-due b[data-late]{color:var(--v2-danger)!important}
+:root[data-theme] .goal-card-head{gap:4px}
+:root[data-theme] .goal-card-head h2{margin-left:6px!important}
 @media(max-width:870px){
   :root[data-theme] .section-toolbar{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between}
   :root[data-theme] .section-toolbar>div{min-width:0}
