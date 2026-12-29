@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   BarChart3, Clock3, Copy, Download, ExternalLink, EyeOff, FileText, History, Inbox, KeyRound, LayoutDashboard, Lock, MessageSquare,
-  OctagonXIcon, Pencil, QrCode, Receipt, SearchIcon, Settings2, Share2, Shield, ShieldCheck, Split, Trash2, TriangleAlert, UserRound, Users, Wallet, type AppIcon,
+  OctagonXIcon, Pencil, QrCode, Receipt, SearchIcon, Settings2, Share2, Shield, ShieldCheck, Split, Trash2, TriangleAlert, UserRound, Users, Wallet, type AppIcon, FileImage,
 } from "@/components/icons";
 
 export type LegalTopic = "privacy" | "terms" | null;
@@ -39,7 +39,7 @@ function Items({ items }: { items: Item[] }) {
 const highlights: { icon: AppIcon; title: string; text: string }[] = [
   { icon: OctagonXIcon, title: "No ads, no selling", text: "Your records are never sold or used for advertising." },
   { icon: Wallet, title: "No bank link", text: "EvenFold only has what you add yourself." },
-  { icon: Receipt, title: "Photos stay with you", text: "Receipt and QR images are not uploaded." },
+  { icon: Receipt, title: "Photos stay with you", text: "Receipt and QR images are not uploaded. Payment proofs are the exception." },
   { icon: EyeOff, title: "Sharing starts off", text: "Groups see your status only if you allow it." },
 ];
 
@@ -48,6 +48,7 @@ const collected: Item[] = [
   { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
   { icon: Users, title: "Groups, if you use them", text: "Your display name and groups, plus the shared expenses, payments and goals added to a group. If you used the earlier Friends feature, your friend code and connections are still stored." },
   { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
+  { icon: FileImage, title: "Payment proofs", text: "If you record an online group payment, the screenshot you add is uploaded and stored with that payment. A smaller copy is made on your device first." },
   { icon: QrCode, title: "Payment QR images", text: "Used in your browser to make a downloadable JPG. The app does not upload or save the image." },
   { icon: MessageSquare, title: "Feedback and messages", text: "What you send us. The feedback form is run by Jotform, and emails to our contact address go through Tawk.to." },
 ];
@@ -89,11 +90,12 @@ function Privacy() {
 
     <Section icon={Share2} title="What groups see">
       <p>People in your groups see your display name. They see your budget status, days logged or goal progress only after you turn sharing on, and you can turn it off again.</p>
-      <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts. Your personal records stay out of it.</p>
+      <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts and whether a payment was cash or online. Your personal records stay out of it.</p>
+      <p>A proof of payment screenshot can be opened only by the person who paid and the person paid. Cover any account details you do not want them to see before you add it.</p>
     </Section>
 
     <Section icon={Clock3} title="How long we keep it">
-      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy.</p>
+      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy. Payment screenshots you added are deleted with your account.</p>
       <p className="legal-note is-warning"><TriangleAlert size={18}/><span><b>What stays after you delete your account:</b> files you downloaded, offline copies on other devices, and shared entries in a group, which other members may still need for their balances.</span></p>
     </Section>
 

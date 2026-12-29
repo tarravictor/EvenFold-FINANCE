@@ -7,10 +7,12 @@ export type GroupIcon = "users" | "home" | "plane" | "utensils" | "heart" | "bri
 export type Circle = { id: string; name: string; code: string; icon: GroupIcon; created_by: string | null; circle_members: Member[] };
 export type Sharing = { budget: boolean; goal: boolean; days: boolean; paused: boolean };
 export type GroupExpense = { id: string; title: string; amount_cents: number; paid_by: string; split_among: string[]; spent_on: string; created_by: string | null; created_at: string };
-export type GroupSettlement = { id: string; from_user: string; to_user: string; amount_cents: number; created_at: string };
+export type PaymentMethod = "cash" | "online";
+// method is missing on payments recorded before December 2026.
+export type GroupSettlement = { id: string; from_user: string; to_user: string; amount_cents: number; created_at: string; method?: PaymentMethod | null };
 export type GroupGoal = { id: string; name: string; target_cents: number; saved_cents: number; due: string | null; created_by: string | null };
 export type GroupActivity = { id: number; actor: string | null; kind: string; text: string; amount_cents: number | null; created_at: string };
-export type GroupDetail = { expenses: GroupExpense[]; settlements: GroupSettlement[]; goals: GroupGoal[]; activity: GroupActivity[] };
+export type GroupDetail = { expenses: GroupExpense[]; settlements: GroupSettlement[]; proofs: string[]; goals: GroupGoal[]; activity: GroupActivity[] };
 export type ShareLevel = "none" | "status" | "status_goals";
 /** One-to-one friends are switched off: the app is groups only. Saved friend data stays on the server. Set to true to bring the tab back. */
 export const friendsEnabled: boolean = false;
@@ -58,7 +60,9 @@ export const setMemberRole = (id: string, user: string, role: Role) => rpc("set_
 export const removeMember = (id: string, user: string) => rpc("remove_member", { p_circle: id, p_user: user });
 export const addGroupExpense = (id: string, title: string, cents: number, paidBy: string, splitAmong: string[], spentOn: string) => rpc("add_group_expense", { p_circle: id, p_title: title, p_amount_cents: cents, p_paid_by: paidBy, p_split_among: splitAmong, p_spent_on: spentOn }) as Promise<string>;
 export const deleteGroupExpense = (expense: string) => rpc("delete_group_expense", { p_expense: expense });
-export const recordSettlement = (id: string, from: string, to: string, cents: number) => rpc("record_settlement", { p_circle: id, p_from: from, p_to: to, p_amount_cents: cents });
+/** proof is a JPEG data URL; the server requires one for online payments. */
+export const recordPayment = (id: string, from: string, to: string, cents: number, method: PaymentMethod, proof: string | null) => rpc("record_payment", { p_circle: id, p_from: from, p_to: to, p_amount_cents: cents, p_method: method, p_proof: proof ? proof.slice(proof.indexOf(",") + 1) : null });
+export const loadProof = (payment: string) => rpc("payment_proof", { p_settlement: payment }) as Promise<string | null>;
 export const addGroupGoal = (id: string, name: string, targetCents: number, due: string | null) => rpc("add_group_goal", { p_circle: id, p_name: name, p_target_cents: targetCents, p_due: due });
 export const contributeGroupGoal = (goal: string, cents: number) => rpc("contribute_group_goal", { p_goal: goal, p_amount_cents: cents });
 export const deleteGroupGoal = (goal: string) => rpc("delete_group_goal", { p_goal: goal });
@@ -74,13 +78,15 @@ async function callAll(path: string) {
 }
 export async function loadGroup(id: string): Promise<GroupDetail> {
   const q = `circle_id=eq.${id}`;
-  const [expenses, settlements, goals, activity] = await Promise.all([
+  const [expenses, settlements, goals, activity, proofs] = await Promise.all([
     callAll(`group_expenses?${q}&order=spent_on.desc,created_at.desc,id.asc`),
     callAll(`group_settlements?${q}&order=created_at.desc,id.asc`),
     call(`group_goals?${q}&order=created_at.asc`, "GET"),
     call(`group_activity?${q}&order=created_at.desc&limit=50`, "GET"),
+    // Only proofs you may open come back. Balances matter more, so a problem here never blocks the group.
+    callAll(`group_payment_proofs?${q}&select=settlement_id&order=settlement_id.asc`).catch(() => []),
   ]);
-  return { expenses, settlements, goals, activity };
+  return { expenses, settlements, goals, activity, proofs: proofs.map((p: { settlement_id: string }) => p.settlement_id) };
 }
 export async function pushStatus(circles: Circle[], userId: string, status: Status) {
   await Promise.all(circles.map(circle => call(`circle_members?circle_id=eq.${circle.id}&user_id=eq.${userId}`, "PATCH", { status, updated_at: new Date().toISOString() })));

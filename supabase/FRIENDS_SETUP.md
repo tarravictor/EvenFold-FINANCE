@@ -13,3 +13,8 @@ Friends & Groups needs two database migrations on the live Supabase project befo
 
 Do not run `20261031000000_friend_circles.sql` on its own after `friends_groups` is applied: it would put back the
 older versions of the group functions. Use `friends-setup.sql`, which always runs them in order.
+
+## Cash or online payments with proof (December 2026)
+
+Run `supabase/migrations/20261229000000_payment_proof.sql` once, after the setup above and before deploying the app
+version that asks for the payment method. It is one transaction and safe to run twice. Then run `friends-check.sql` again.
