@@ -118,12 +118,10 @@ export function healthFromBudget(pct: number | null): Health | null {
 }
 export const healthLabel: Record<Health, string> = { on_track: "On track", watch: "Watching spending", over_budget: "Over budget" };
 
-export function ago(iso: string) {
-  const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 90) return "just now";
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
-  if (seconds < 86400) return `${Math.round(seconds / 3600)} h ago`;
-  return `${Math.round(seconds / 86400)} d ago`;
+/** Date and 12-hour time in Manila, such as "Dec 28, 2026 · 2:35 PM". */
+export function dateTime(iso: string) {
+  const at = new Date(iso), part = (options: Intl.DateTimeFormatOptions) => at.toLocaleString("en-US", { ...options, timeZone: "Asia/Manila" });
+  return `${part({ month: "short", day: "numeric", year: "numeric" })} · ${part({ hour: "numeric", minute: "2-digit", hour12: true })}`;
 }
 
 // Balances. Mirrors group_net() in the migration: leftover centavos go to the first people in the split.

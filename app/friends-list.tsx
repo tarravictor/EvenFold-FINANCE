@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { Check, Copy, Lock, QrCode, RefreshCw, Share2, Trash2, UserPlus, XIcon } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  ago, cleanFriendCode, friendLink, healthFromBudget, healthLabel, listConnections, myFriendCode, pushHealth, removeConnection, requestConnection,
+  dateTime, cleanFriendCode, friendLink, healthFromBudget, healthLabel, listConnections, myFriendCode, pushHealth, removeConnection, requestConnection,
   respondConnection, rotateFriendCode, setConnectionShare, showFriendCode, type Connection, type ShareLevel,
 } from "./circles-client";
 
@@ -115,7 +115,7 @@ export function FriendsList({ userId, displayName, friendInvite, mine, active, o
       <h3 id="fg-requests">Requests <span className="fg-count">{incoming.length}</span></h3>
       <ul className="fg-list">{incoming.map(c => <li key={c.id} className="fg-row">
         <span className="circle-avatar" aria-hidden="true">{c.friend_name.slice(0, 1).toUpperCase()}</span>
-        <span className="fg-grow"><strong>{c.friend_name}</strong><small>Wants to connect · {ago(c.created_at)}</small></span>
+        <span className="fg-grow"><strong>{c.friend_name}</strong><small>Wants to connect · {dateTime(c.created_at)}</small></span>
         <button type="button" className="primary-button fg-small" disabled={busy} onClick={() => void run(() => respondConnection(c.id, true), `You and ${c.friend_name} are now friends`)}><Check size={16}/> Accept</button>
         <button type="button" className="outline-button fg-small" disabled={busy} onClick={() => void run(() => respondConnection(c.id, false), "Request declined")}><XIcon size={16}/> Decline</button>
       </li>)}</ul>
@@ -127,7 +127,7 @@ export function FriendsList({ userId, displayName, friendInvite, mine, active, o
       {loading ? <p className="circle-quiet" role="status">Loading…</p> : friends.length === 0 ? <p className="circle-quiet">No friends yet. Share your code to get started.</p> : <ul className="fg-list">{friends.map(c => <li key={c.id} className="fg-row fg-friend">
         <span className="circle-avatar" aria-hidden="true">{c.friend_name.slice(0, 1).toUpperCase()}</span>
         <span className="fg-grow"><strong>{c.friend_name}</strong>
-          <small>{c.their_health ? <><span className={`fg-health fg-${c.their_health}`}>{healthLabel[c.their_health]}</span>{c.their_goal ? ` · ${c.their_goal.name} ${c.their_goal.pct}%` : ""}{c.their_updated_at ? ` · ${ago(c.their_updated_at)}` : ""}</> : "Not sharing with you"}</small></span>
+          <small>{c.their_health ? <><span className={`fg-health fg-${c.their_health}`}>{healthLabel[c.their_health]}</span>{c.their_goal ? ` · ${c.their_goal.name} ${c.their_goal.pct}%` : ""}{c.their_updated_at ? ` · ${dateTime(c.their_updated_at)}` : ""}</> : "Not sharing with you"}</small></span>
         <label className="fg-share">You share<select value={c.my_share} disabled={busy} onChange={e => void run(() => setConnectionShare(c.id, e.target.value as ShareLevel), "Sharing updated")}>{(Object.keys(shareText) as ShareLevel[]).map(level => <option key={level} value={level} disabled={level === "status_goals" && !mine.goal}>{shareText[level]}</option>)}</select></label>
         <button type="button" className="icon-control" aria-label={`Remove ${c.friend_name}`} onClick={() => onConfirm({ title: `Remove ${c.friend_name}?`, detail: "You stop seeing each other's status. Shared groups are not affected.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => removeConnection(c.id), "Friend removed") })}><Trash2 size={16}/></button>
       </li>)}</ul>}
@@ -135,7 +135,7 @@ export function FriendsList({ userId, displayName, friendInvite, mine, active, o
 
     {outgoing.length > 0 && <section className="dash-card" aria-labelledby="fg-sent">
       <h3 id="fg-sent">Sent requests</h3>
-      <ul className="fg-list">{outgoing.map(c => <li key={c.id} className="fg-row"><span className="fg-grow"><strong>{c.friend_name}</strong><small>Waiting · sent {ago(c.created_at)}</small></span><button type="button" className="outline-button fg-small" disabled={busy} onClick={() => void run(() => removeConnection(c.id), "Request cancelled")}>Cancel</button></li>)}</ul>
+      <ul className="fg-list">{outgoing.map(c => <li key={c.id} className="fg-row"><span className="fg-grow"><strong>{c.friend_name}</strong><small>Waiting · sent {dateTime(c.created_at)}</small></span><button type="button" className="outline-button fg-small" disabled={busy} onClick={() => void run(() => removeConnection(c.id), "Request cancelled")}>Cancel</button></li>)}</ul>
     </section>}
 
     {qr && <Dialog open onOpenChange={open => { if (!open) setQr(""); }}><DialogContent className="fg-qr-dialog"><DialogHeader><DialogTitle>Scan to add me</DialogTitle><DialogDescription>Opens EvenFold with your code filled in. {showFriendCode(code)}</DialogDescription></DialogHeader>
