@@ -85,7 +85,7 @@ export function Dashboard(p: DashboardProps) {
           ["Split a bill", Split, () => p.go("splits")],
           ["To collect", HandCoins, () => p.go("collect")],
           ["Goals", Target, () => p.go("goals")],
-          ["Friends", Users, () => p.go("circles")],
+          ["Groups", Users, () => p.go("circles")],
           ["Export", Download, p.onExport],
         ] as const).map(([label, Icon, onClick]) => <li key={label}><button type="button" onClick={onClick}><span className="v2-action-ring"><Icon size={20}/></span><span className="v2-action-label">{label}</span></button></li>)}</ul>
       </nav>

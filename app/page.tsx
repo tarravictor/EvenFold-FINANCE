@@ -15,11 +15,12 @@ import { CsvPanel } from "./csv-panel";
 import { emptyPlanner, type Planner } from "./planner-model";
 import { categories as baseCategories } from "./planner-model";
 import { preference, setPreference } from "./device-settings";
-import { Sparkles, UserRoundPlus, Settings2, Repeat2, CreditCard } from "@/components/icons";
+import { Sparkles, HandCoins, Settings2, Repeat2, CreditCard } from "@/components/icons";
 import { SplitBills } from "./split-bills";
 import { LegalDialog, LegalTopic } from "./legal";
 import { Onboarding } from "./onboarding";
 import { Circles, CirclesComingSoon, friendsComingSoon } from "./circles";
+import { friendsEnabled } from "./circles-client";
 import { clearPendingInvite, invitedCode } from "./pending-invite";
 import { loadFinance, saveFinance } from "./finance-client";
 import { ReceiptScan } from "./receipt-scan";
@@ -54,10 +55,10 @@ function savedMessage(payload: Record<string, unknown>): { message: string; deta
 const navigation: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Home", icon: HomeIcon },
   { id: "activity", label: "Activity", icon: History },
-  { id: "collect", label: "To collect", icon: Users },
+  { id: "collect", label: "To collect", icon: HandCoins },
   { id: "splits", label: "Split bills", icon: CircleDollarSign },
   { id: "goals", label: "Goals", icon: Target },
-  { id: "circles", label: "Friends", icon: UserRoundPlus },
+  { id: "circles", label: "Groups", icon: Users },
   { id: "reports", label: "Reports", icon: FileText },
   { id: "settings", label: "Settings", icon: SettingsGear },
 ];
@@ -72,7 +73,7 @@ const pageCopy: Record<View, { title: string; detail: string }> = {
   activity: { title: "Activity", detail: "Every expense and loan this week." },
   collect: { title: "To collect", detail: "Loans and group shares not yet paid back." },
   splits: { title: "Split bills", detail: "Share a bill and track who has paid." },
-  circles: { title: "Friends & Groups", detail: "Shared costs and settling up. Private by default." },
+  circles: { title: "Groups", detail: "Shared costs and settling up. Private by default." },
   goals: { title: "Goals", detail: "What you are saving for." },
   reports: { title: "Reports", detail: "Download a record of any week, month or year." },
 };
@@ -110,6 +111,11 @@ export default function Home({ accountName = "there", accountEmail, onAccount, o
   const [inviteCode] = useState(() => invitedCode("join"));
   const [friendInvite] = useState(() => invitedCode("friend"));
   useEffect(clearPendingInvite, []);
+  useEffect(() => {
+    if (friendsEnabled || !/^#friend=/.test(window.location.hash)) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    notify("Friend links are no longer used", { detail: "Ask for a group invite code instead, then join from Groups." });
+  }, []);
   const [view, setView] = useState<View>(inviteCode || friendInvite ? "circles" : "overview");
   const [search, setSearch] = useState("");
   // Phone nav shrinks while scrolling down and comes back on scroll up (see glass-nav.css).

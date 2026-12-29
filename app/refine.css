@@ -148,7 +148,7 @@
   :root[data-theme] .settings-help .primary-button{padding-inline:14px}
 }
 
-/* ---------- Friends & Groups ---------- */
+/* ---------- Groups ---------- */
 :root[data-theme] .circles{gap:var(--gap)!important}
 :root[data-theme] :is(.circle-forms,.fg-detail,.fg-columns,.fg-groups,.fg-friends){gap:var(--gap)!important}
 :root[data-theme] .circles .dash-card{padding:var(--pad)!important}

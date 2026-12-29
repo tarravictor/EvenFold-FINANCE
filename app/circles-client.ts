@@ -12,6 +12,9 @@ export type GroupGoal = { id: string; name: string; target_cents: number; saved_
 export type GroupActivity = { id: number; actor: string | null; kind: string; text: string; amount_cents: number | null; created_at: string };
 export type GroupDetail = { expenses: GroupExpense[]; settlements: GroupSettlement[]; goals: GroupGoal[]; activity: GroupActivity[] };
 export type ShareLevel = "none" | "status" | "status_goals";
+/** One-to-one friends are switched off: the app is groups only. Saved friend data stays on the server. Set to true to bring the tab back. */
+export const friendsEnabled: boolean = false;
+
 export type Connection = { id: string; friend_id: string; friend_name: string; state: "connected" | "pending_incoming" | "pending_outgoing"; my_share: ShareLevel; their_health: Health | null; their_goal: { name: string; pct: number } | null; their_updated_at: string | null; created_at: string };
 
 export const codePattern = /^[A-HJ-NP-Z2-9]{8}$/;
@@ -26,9 +29,9 @@ export function readSharing(): Sharing {
 export function writeSharing(value: Sharing) { localStorage.setItem(sharingKey, JSON.stringify(value)); }
 
 async function call(path: string, method: "GET" | "POST" | "PATCH", body?: unknown, prefer?: string) {
-  if (!navigator.onLine) throw new Error("Reconnect to use Friends.");
+  if (!navigator.onLine) throw new Error("Reconnect to use Groups.");
   const c = window.EVENFOLD_CONFIG;
-  if (!c || !window.EVENFOLD_TOKEN) throw new Error("Sign in to use Friends.");
+  if (!c || !window.EVENFOLD_TOKEN) throw new Error("Sign in to use Groups.");
   const response = await fetch(`${c.url}/rest/v1/${path}`, {
     method,
     headers: { apikey: c.key, Authorization: `Bearer ${window.EVENFOLD_TOKEN}`, "Content-Type": "application/json", ...(prefer ? { Prefer: prefer } : {}) },
@@ -36,7 +39,7 @@ async function call(path: string, method: "GET" | "POST" | "PATCH", body?: unkno
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({})) as { message?: string; code?: string };
-    if (error.code === "PGRST202" || error.code === "42P01" || error.code === "42703" || error.code === "PGRST200" || error.code === "PGRST204" || error.code === "PGRST205") throw new Error("Friends & Groups are not set up on this server yet.");
+    if (error.code === "PGRST202" || error.code === "42P01" || error.code === "42703" || error.code === "PGRST200" || error.code === "PGRST204" || error.code === "PGRST205") throw new Error("Groups are not set up on this server yet.");
     throw new Error(error.message || "Something went wrong. Please try again.");
   }
   const text = await response.text();

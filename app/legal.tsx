@@ -40,13 +40,13 @@ const highlights: { icon: AppIcon; title: string; text: string }[] = [
   { icon: OctagonXIcon, title: "No ads, no selling", text: "Your records are never sold or used for advertising." },
   { icon: Wallet, title: "No bank link", text: "EvenFold only has what you add yourself." },
   { icon: Receipt, title: "Photos stay with you", text: "Receipt and QR images are not uploaded." },
-  { icon: EyeOff, title: "Sharing starts off", text: "Friends see your status only if you allow it." },
+  { icon: EyeOff, title: "Sharing starts off", text: "Groups see your status only if you allow it." },
 ];
 
 const collected: Item[] = [
   { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase." },
   { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
-  { icon: Users, title: "Friends & Groups, if you use it", text: "Your display name, friend code, connections and groups, plus the shared expenses, payments and goals added to a group." },
+  { icon: Users, title: "Groups, if you use them", text: "Your display name and groups, plus the shared expenses, payments and goals added to a group. If you used the earlier Friends feature, your friend code and connections are still stored." },
   { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
   { icon: QrCode, title: "Payment QR images", text: "Used in your browser to make a downloadable JPG. The app does not upload or save the image." },
   { icon: MessageSquare, title: "Feedback and messages", text: "What you send us. The feedback form is run by Jotform, and emails to our contact address go through Tawk.to." },
@@ -83,12 +83,12 @@ function Privacy() {
     </Section>
 
     <Section icon={BarChart3} title="How we use it">
-      <p>We use your data to show your tracker, calculate balances and reports, run Friends & Groups, send account emails, answer your messages, and keep your account secure.</p>
+      <p>We use your data to show your tracker, calculate balances and reports, run Groups, send account emails, answer your messages, and keep your account secure.</p>
       <p>Each account is set up to open only its own finance records. The service providers named in this notice process information to run the service for us, and may do so on servers outside the Philippines.</p>
     </Section>
 
-    <Section icon={Share2} title="What friends and groups see">
-      <p>People you connect with see your display name. They see your budget status or goal progress only after you turn sharing on, and you can turn it off again.</p>
+    <Section icon={Share2} title="What groups see">
+      <p>People in your groups see your display name. They see your budget status, days logged or goal progress only after you turn sharing on, and you can turn it off again.</p>
       <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts. Your personal records stay out of it.</p>
     </Section>
 
@@ -170,7 +170,7 @@ export function LegalDialog({ topic, onClose }: { topic: LegalTopic; onClose: ()
     <DialogContent className="legal-dialog">
       <DialogHeader className="legal-head">
         <span className="legal-badge">{privacy ? <ShieldCheck size={24}/> : <FileText size={24}/>}</span>
-        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 28, 2026</DialogDescription></div>
+        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 29, 2026</DialogDescription></div>
       </DialogHeader>
       <div key={title} className="legal-copy" role="region" aria-label={title} tabIndex={0}>{privacy ? <Privacy/> : <Terms onPrivacy={() => setFromTerms(true)}/>}</div>
     </DialogContent>
