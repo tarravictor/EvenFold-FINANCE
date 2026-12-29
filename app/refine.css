@@ -30,8 +30,14 @@
 /* Balances: green when you are owed, red when you owe, plain when even. */
 :root[data-theme] .fg-neg{color:var(--v2-danger)}
 
+/* Dark mode uses a bright red (--v2-danger in v2.css). These two kept their own duller red. The button is a
+   touch deeper so its white label stays readable. */
+:root[data-theme=dark] .app-confirm .confirm-danger-button{background:#e5262b!important}
+:root[data-theme=dark] .dash-delta[data-dir=up] svg{color:var(--v2-danger)}
+
 /* A used-up budget reads as "nothing left", not as an alarm. */
 :root[data-theme] .dash-level[data-level=over]{color:var(--v2-warn)!important}
+:root[data-theme] .dash-level[data-level=over] svg{color:currentColor}
 :root[data-theme] .dash-meter[data-level=over] i{background:var(--v2-warn)!important}
 
 /* ---------- Home ---------- */
@@ -40,6 +46,15 @@
 :root[data-theme] .dash-head .link-button{min-height:32px!important;padding:0!important}
 :root[data-theme] :is(.dash-recent,.dash-legend){gap:0!important}
 :root[data-theme] .dash-recent li>div{padding:0!important;margin:0!important}
+/* The two cards beside each other end on the same line; the shorter list spreads its rows to fill the space. */
+@media(min-width:1000px){
+  :root[data-theme] .dash-grid{align-items:stretch}
+  :root[data-theme] .dash-grid>.dash-card{display:flex;flex-direction:column}
+  :root[data-theme] :is(.dash-legend,.dash-recent){display:flex!important;flex-direction:column;flex:1 1 auto}
+  :root[data-theme] :is(.dash-legend,.dash-recent)>li{flex:1 1 auto;align-content:center}
+  :root[data-theme] .dash-legend>li{max-height:72px}
+  :root[data-theme] .dash-recent>li{max-height:88px}
+}
 .dash-skeleton{display:grid;gap:12px;padding:8px 0}
 .dash-skeleton i{display:block;height:36px;border-radius:10px;background:linear-gradient(90deg,var(--v2-surface-2) 25%,var(--v2-line) 50%,var(--v2-surface-2) 75%);background-size:200% 100%;animation:ef-shimmer 1.4s linear infinite}
 .dash-skeleton i:nth-child(2){opacity:.8}.dash-skeleton i:nth-child(3){opacity:.6}.dash-skeleton i:nth-child(4){opacity:.4}
@@ -68,7 +83,7 @@
 }
 
 /* ---------- To collect ---------- */
-:root[data-theme] .borrower-grid{align-items:start}
+:root[data-theme] .borrower-grid{align-items:stretch}
 @media(min-width:871px){:root[data-theme] .borrower-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 :root[data-theme] .collect-banner{border:1px solid var(--v2-line)!important}
 :root[data-theme] .group-collect{margin:0!important}

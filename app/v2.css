@@ -17,7 +17,7 @@
   --v2-bg:#0e0f13;--v2-surface:#16181d;--v2-surface-2:#1e2127;--v2-line:#2a2e36;
   --v2-ink:#f5f7f8;--v2-muted:#a0a6b0;--v2-subtle:#7e848e;
   --v2-accent:#2df29f;--v2-accent-ink:#0e0f13;--v2-accent-text:#2df29f;--v2-accent-soft:rgba(45,242,159,.12);
-  --v2-danger:#ff7a7a;--v2-warn:#f5c45c;
+  --v2-danger:#ff3b3b;--v2-warn:#f5c45c;
   --v2-shadow:0 24px 48px -12px rgba(0,0,0,.6);
   --icon-stroke:1;
 }
