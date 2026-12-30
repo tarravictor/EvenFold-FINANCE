@@ -195,6 +195,7 @@
 .form-grid .form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:480px){:root[data-theme] .entry-dialog{gap:12px;padding-top:20px}.entry-dialog .form-grid{gap:12px}}
 .form-grid .form-pair-amount{grid-template-columns:minmax(0,1fr) 124px}
+.form-grid .form-pair-amount.amount-only{grid-template-columns:minmax(0,1fr)}
 .form-pair>label{min-width:0}
 .form-pair select{text-overflow:ellipsis}
 .form-grid .new-category{animation:view-in .24s cubic-bezier(.22,1,.36,1) both}
