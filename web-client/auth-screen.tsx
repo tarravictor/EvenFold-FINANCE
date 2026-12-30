@@ -1,6 +1,8 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { LegalDialog, LegalTopic } from "../app/legal";
-import { ArrowLeft, Check, Eye, EyeOff, Inbox, Moon, ShieldCheck, Sun, Users, Wallet } from "@/components/icons";
+import { ArrowLeft, Eye, EyeOff, Inbox, Moon, ShieldCheck, Sun, Users, Wallet } from "@/components/icons";
+import { NewPasswordField } from "./new-password-field";
+import { passwordOk } from "./password-strength";
 import { authErrorText, hasCode } from "./auth-errors";
 import { BusyLabel } from "../app/progress";
 import { preference, setPreference } from "../app/device-settings";
@@ -57,6 +59,9 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
   const [resent, setResent] = useState(false);
   const [wait, setWait] = useState(0);
   const [legal, setLegal] = useState<LegalTopic>(null);
+  // Set when someone presses "Create account": password rules that are not met turn red.
+  const [tried, setTried] = useState(false);
+  const passwordInput = useRef<HTMLInputElement>(null);
   const id = useId();
 
   useEffect(() => { if (notice) setError(notice); }, [notice]);
@@ -69,19 +74,16 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
     return () => clearTimeout(timer);
   }, [wait]);
 
-  const checks = [["At least 12 characters", password.length >= 12], ["A letter", /[a-z]/i.test(password)], ["A number", /\d/.test(password)]] as const;
-  const passwordOk = checks.every(c => c[1]);
-
-  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setResent(false); setShowPassword(false); }
+  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setResent(false); setShowPassword(false); setTried(false); }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (mode === "register" && !passwordOk(password)) { setTried(true); passwordInput.current?.focus(); return; }
     setBusy(true);
     setError("");
     try {
       if (mode === "reset") { await sendReset(email.trim()); setSent("reset"); }
       else if (mode === "register") {
-        if (password.length < 12) throw new Error("Use at least 12 characters for your password.");
         const result = await signUp(name.trim(), email.trim(), password);
         if (result === "confirm") { setSent("confirm"); setWait(resendWait); }
         if (result === "exists") { go("sign-in"); setError("This email already has an account. Sign in, or use Forgot password if you need a new one."); }
@@ -165,18 +167,16 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
         <label htmlFor={`${id}-email`}>Email address</label>
         <input id={`${id}-email`} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/>
       </div>
-      {mode !== "reset" && <div className="signin-field">
+      {mode === "register" && <NewPasswordField id={`${id}-password`} value={password} onChange={setPassword} showErrors={tried} personal={[name, email]} inputRef={passwordInput}/>}
+      {mode === "sign-in" && <div className="signin-field">
         <div className="signin-label-row">
           <label htmlFor={`${id}-password`}>Password</label>
-          {mode === "sign-in" && <button type="button" className="signin-link" onClick={() => go("reset")}>Forgot password?</button>}
+          <button type="button" className="signin-link" onClick={() => go("reset")}>Forgot password?</button>
         </div>
         <div className="signin-password">
-          <input id={`${id}-password`} autoComplete={mode === "register" ? "new-password" : "current-password"} type={showPassword ? "text" : "password"} minLength={mode === "register" ? 12 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "register" ? "At least 12 characters" : "Your password"} aria-describedby={mode === "register" ? `${id}-checks` : undefined}/>
-          <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
+          <input id={`${id}-password`} autoComplete="current-password" type={showPassword ? "text" : "password"} required value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password"/>
+          <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-controls={`${id}-password`} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
         </div>
-        {mode === "register" && <ul id={`${id}-checks`} className="signin-checks" aria-label="Password requirements">
-          {checks.map(([label, ok]) => <li key={label} data-ok={ok}><span aria-hidden="true">{ok ? <Check size={14}/> : null}</span>{label}<span className="sr-only">{ok ? " (done)" : " (not yet)"}</span></li>)}
-        </ul>}
       </div>}
       {mode === "register" && <label className="signin-consent">
         <input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)}/>
@@ -184,7 +184,8 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
       </label>}
       {alert}
       {!configured && <p className="signin-error">Accounts are not set up on this copy of the app yet.</p>}
-      <button className="signin-primary" disabled={busy || !configured || (mode === "register" && (!passwordOk || !accepted))}>
+      {/* The click also marks the password when the browser stops the form at an earlier empty field. */}
+      <button className="signin-primary" disabled={busy || !configured} onClick={() => setTried(true)}>
         <BusyLabel busy={busy} text={mode === "register" ? "Creating your account…" : mode === "reset" ? "Sending link…" : "Signing in…"}>{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</BusyLabel>
       </button>
     </form>
