@@ -38,11 +38,35 @@
 :root[data-theme] .signin-password input{padding-right:52px!important}
 :root[data-theme] .signin-password button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--v2-muted);padding:0}
 :root[data-theme] .signin-password button:hover{color:var(--v2-ink);background:var(--v2-surface-2)}
-.signin-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--v2-muted)}
-.signin-checks li{display:inline-flex;align-items:center;gap:6px}
-.signin-checks li>span[aria-hidden]{width:16px;height:16px;border-radius:999px;border:1px solid var(--v2-line);display:grid;place-items:center}
-.signin-checks li[data-ok=true]{color:var(--v2-ink)}
-.signin-checks li[data-ok=true]>span[aria-hidden]{border-color:var(--v2-accent-text);color:var(--v2-accent-text)}
+
+/* Choosing a password: strength meter and rule checklist */
+.new-password{gap:8px}
+:root[data-theme] .new-password .signin-password input{min-height:52px;border-radius:14px;transition:border-color .15s,box-shadow .15s}
+:root[data-theme] .new-password .signin-password input:focus{outline:none!important;border-color:var(--v2-accent-text)!important;box-shadow:0 0 0 3px var(--v2-accent-soft)!important}
+:root[data-theme] .new-password[data-invalid] .signin-password input{border-color:var(--v2-danger)!important}
+:root[data-theme] .new-password[data-invalid] .signin-password input:focus{border-color:var(--v2-danger)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--v2-danger) 16%,transparent)!important}
+.new-password-error{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:14px;line-height:1.4;font-weight:500;color:var(--v2-danger)}
+.new-password-error svg{flex:none;margin-top:2px}
+.strength{display:grid;gap:8px;margin-top:6px;--level:var(--v2-muted)}
+.strength[data-level=Weak]{--level:var(--v2-danger)}
+.strength[data-level=Fair]{--level:var(--v2-warn)}
+:root[data-theme=light] .strength[data-level=Fair]{--level:#855900}
+.strength[data-level=Strong]{--level:var(--v2-accent-text)}
+.strength-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.strength-bar i{height:5px;border-radius:999px;background:color-mix(in srgb,var(--v2-ink) 12%,transparent);transition:background .2s}
+.strength-bar i[data-on]{background:var(--level)}
+.strength p{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:13px;line-height:18px;color:var(--v2-muted)}
+:root[data-theme] .strength b{font-weight:700;color:var(--level)!important}
+.strength small{font-size:13px;line-height:1.4;color:var(--v2-muted)}
+.password-rules{display:grid;gap:10px;margin:8px 0 4px;padding:0;list-style:none;font-size:14px;line-height:20px;color:var(--v2-muted)}
+.password-rules li{display:flex;align-items:center;gap:9px;transition:color .15s}
+.rule-icon{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%}
+.rule-icon svg{stroke-width:2.6!important}
+.password-rules [data-state=open] .rule-icon::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.password-rules [data-state=met]{color:var(--v2-ink)}
+.password-rules [data-state=met] .rule-icon{background:var(--v2-accent-text);color:var(--v2-surface);animation:tick-pop .3s cubic-bezier(.34,1.56,.64,1)}
+.password-rules [data-state=missing]{color:var(--v2-danger)}
+.password-rules [data-state=missing] .rule-icon{background:color-mix(in srgb,var(--v2-danger) 14%,transparent)}
 .signin-consent{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:var(--v2-muted)}
 .signin-consent input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--v2-accent-text)}
 :root[data-theme] :is(.signin-consent button,.signin-link){border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--v2-accent-text);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
