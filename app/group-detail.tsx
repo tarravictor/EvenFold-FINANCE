@@ -3,7 +3,8 @@
 import { DateField } from "./date-field";
 import { PaymentDialog, ProofDialog, type Payment } from "./payment-dialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { notifyError } from "./toast";
+import { notifyError, startWork } from "./toast";
+import { BusyLabel, SkeletonRows } from "./progress";
 import { ArrowLeft, Briefcase, QrCode, Copy, CreditCard, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, Receipt, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -46,11 +47,12 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
   }, [circle.id]);
   useEffect(() => { void reload(); }, [reload]);
 
-  async function run(task: () => Promise<unknown>, done: string) {
+  async function run(task: () => Promise<unknown>, done: string, doing = "Saving…") {
     setBusy(true); setError("");
+    const finish = startWork(doing);
     try { await task(); await Promise.all([reload(), onChanged()]); onNotice(done); return true; }
     catch (cause) { const message = cause instanceof Error ? cause.message : "Something went wrong."; setError(message); notifyError("That did not work", message); return false; }
-    finally { setBusy(false); }
+    finally { finish(); setBusy(false); }
   }
 
   const net = useMemo(() => detail ? netBalances(detail) : {}, [detail]);
@@ -87,13 +89,13 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
 
     <section className="dash-card fg-balance" aria-label="Your balance in this group">
       <span className="mini-label">YOUR BALANCE</span>
-      {!detail ? <p className="circle-quiet" role="status">Loading…</p> : mine === 0 ? <p className="fg-big">All settled</p> : mine > 0 ? <p className="fg-big fg-pos">You are owed {money(mine)}</p> : <p className="fg-big fg-neg">You owe {money(-mine)}</p>}
+      {!detail ? <SkeletonRows rows={1} label="Loading your balance"/> : mine === 0 ? <p className="fg-big">All settled</p> : mine > 0 ? <p className="fg-big fg-pos">You are owed {money(mine)}</p> : <p className="fg-big fg-neg">You owe {money(-mine)}</p>}
     </section>
 
     <div className="fg-columns">
       <section className="dash-card" aria-labelledby="fg-owes">
         <h3 id="fg-owes">Who owes whom</h3>
-        {!detail ? null : transfers.length === 0 ? <p className="circle-quiet">Everyone is even.</p> : <ul className="fg-list">{transfers.map(t => <li key={`${t.from}-${t.to}`} className="fg-row">
+        {!detail ? <SkeletonRows rows={2}/> : transfers.length === 0 ? <p className="circle-quiet">Everyone is even.</p> : <ul className="fg-list">{transfers.map(t => <li key={`${t.from}-${t.to}`} className="fg-row">
           <span><strong>{name(t.from)}</strong> {t.from === userId ? "pay" : "pays"} <strong>{name(t.to)}</strong></span>
           <span className="fg-amount">{money(t.amount)}</span>
           {userId && (t.from === userId || t.to === userId) && <button type="button" className="outline-button fg-small" onClick={() => openSettle(t.from, t.to, t.amount)}>Record payment</button>}
@@ -103,7 +105,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
 
       <section className="dash-card" aria-labelledby="fg-goals">
         <div className="fg-section-head"><h3 id="fg-goals">Group goals</h3><button type="button" className="outline-button fg-small" onClick={() => setDialog("goal")}><Target size={16}/> New goal</button></div>
-        {!detail ? null : detail.goals.length === 0 ? <p className="circle-quiet">Save up together for a trip, a gift or anything else.</p> : <ul className="fg-list">{detail.goals.map(g => {
+        {!detail ? <SkeletonRows rows={2}/> : detail.goals.length === 0 ? <p className="circle-quiet">Save up together for a trip, a gift or anything else.</p> : <ul className="fg-list">{detail.goals.map(g => {
           const pct = Math.min(100, Math.round(g.saved_cents / g.target_cents * 100));
           const canDelete = canManage || g.created_by === userId;
           return <li key={g.id} className="fg-goal">
@@ -113,7 +115,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
             <div className="fg-inline">
               <button type="button" className="outline-button fg-small" onClick={() => setGoalMove({ id: g.id, name: g.name, sign: 1 })}>Add</button>
               <button type="button" className="outline-button fg-small" disabled={!g.saved_cents} onClick={() => setGoalMove({ id: g.id, name: g.name, sign: -1 })}>Withdraw</button>
-              {canDelete && <button type="button" className="icon-control" aria-label={`Delete goal ${g.name}`} onClick={() => onConfirm({ title: `Delete ${g.name}?`, detail: "The goal and its saved total are removed for everyone in the group.", confirmLabel: "Delete goal", tone: "danger", onConfirm: () => run(() => deleteGroupGoal(g.id), "Goal deleted") })}><Trash2 size={16}/></button>}
+              {canDelete && <button type="button" className="icon-control" aria-label={`Delete goal ${g.name}`} onClick={() => onConfirm({ title: `Delete ${g.name}?`, detail: "The goal and its saved total are removed for everyone in the group.", confirmLabel: "Delete goal", tone: "danger", onConfirm: () => run(() => deleteGroupGoal(g.id), "Goal deleted", "Deleting goal…") })}><Trash2 size={16}/></button>}
             </div>
           </li>;
         })}</ul>}
@@ -122,7 +124,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
 
     <section className="dash-card" aria-labelledby="fg-expenses">
       <h3 id="fg-expenses">Expenses</h3>
-      {!detail ? null : detail.expenses.length === 0 ? <p className="circle-quiet">No shared expenses yet. Add the first one.</p> : <ul className="fg-list">{detail.expenses.map(e => {
+      {!detail ? <SkeletonRows rows={2}/> : detail.expenses.length === 0 ? <p className="circle-quiet">No shared expenses yet. Add the first one.</p> : <ul className="fg-list">{detail.expenses.map(e => {
         const idx = userId ? e.split_among.indexOf(userId) : -1;
         const share = idx >= 0 ? evenSplit(e.amount_cents, e.split_among.length)[idx] : 0;
         const canDelete = canManage || e.created_by === userId;
@@ -130,14 +132,14 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
           <span className="fg-ring fg-ring-sm" aria-hidden="true"><Receipt size={16}/></span>
           <span className="fg-grow"><strong>{e.title}</strong><small>{dayLabel(e.spent_on, { month: "short", day: "numeric" })} · {name(e.paid_by)} paid · split {e.split_among.length} {e.split_among.length === 1 ? "way" : "ways"}{share ? ` · your share ${money(share)}` : ""}</small></span>
           <span className="fg-amount">{money(e.amount_cents)}</span>
-          {canDelete && <button type="button" className="icon-control" aria-label={`Remove ${e.title}`} onClick={() => onConfirm({ title: `Remove ${e.title}?`, detail: "Balances update for everyone in the group.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => deleteGroupExpense(e.id), "Expense removed") })}><Trash2 size={16}/></button>}
+          {canDelete && <button type="button" className="icon-control" aria-label={`Remove ${e.title}`} onClick={() => onConfirm({ title: `Remove ${e.title}?`, detail: "Balances update for everyone in the group.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => deleteGroupExpense(e.id), "Expense removed", "Removing expense…") })}><Trash2 size={16}/></button>}
         </li>;
       })}</ul>}
     </section>
 
     <section className="dash-card" aria-labelledby="fg-payments">
       <h3 id="fg-payments">Payments</h3>
-      {!detail ? null : detail.settlements.length === 0 ? <p className="circle-quiet">No payments recorded yet.</p> : <ul className="fg-list">{detail.settlements.map(p => <li key={p.id} className="fg-row fg-expense fg-payment">
+      {!detail ? <SkeletonRows rows={2}/> : detail.settlements.length === 0 ? <p className="circle-quiet">No payments recorded yet.</p> : <ul className="fg-list">{detail.settlements.map(p => <li key={p.id} className="fg-row fg-expense fg-payment">
         <span className="fg-ring fg-ring-sm" aria-hidden="true">{p.method === "online" ? <CreditCard size={16}/> : <HandCoins size={16}/>}</span>
         <span className="fg-grow"><strong>{paidLine(p)}</strong><small>{p.method ? `${p.method === "cash" ? "Cash" : "Online"} · ` : ""}{dateTime(p.created_at)}</small></span>
         <span className="fg-amount">{money(p.amount_cents)}</span>
@@ -153,7 +155,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
       </section>
       <section className="dash-card" aria-labelledby="fg-activity">
         <h3 id="fg-activity">Activity</h3>
-        {!detail ? null : detail.activity.length === 0 ? <p className="circle-quiet">Nothing yet.</p> : <ul className="fg-list fg-activity">{detail.activity.map(a => <li key={a.id} className="fg-row"><span className="fg-grow">{a.text}<small>{dateTime(a.created_at)}</small></span>{a.amount_cents ? <span className="fg-amount">{money(a.amount_cents)}</span> : null}</li>)}</ul>}
+        {!detail ? <SkeletonRows rows={2}/> : detail.activity.length === 0 ? <p className="circle-quiet">Nothing yet.</p> : <ul className="fg-list fg-activity">{detail.activity.map(a => <li key={a.id} className="fg-row"><span className="fg-grow">{a.text}<small>{dateTime(a.created_at)}</small></span>{a.amount_cents ? <span className="fg-amount">{money(a.amount_cents)}</span> : null}</li>)}</ul>}
       </section>
     </div>
 
@@ -161,9 +163,9 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
       <div className="circle-code"><span>Invite code</span><code>{circle.code}</code>
         <button type="button" className="icon-control" aria-label="Copy invite code" onClick={async () => { try { await navigator.clipboard.writeText(circle.code); onNotice("Code copied"); } catch { setError("Could not copy. Select the code and copy it by hand."); } }}><Copy size={16}/></button>
         <button type="button" className="icon-control" aria-label="Show invite QR code" onClick={() => QRCode.toString(inviteLink(circle.code), { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0e0f13", light: "#ffffff" } }).then(setQr).catch(() => setError("Could not make a QR code. Share the link instead."))}><QrCode size={16}/></button>
-        {canManage && <button type="button" className="icon-control" aria-label="Replace invite code" onClick={() => onConfirm({ title: "Replace the invite code?", detail: "The old code and link stop working. People already in the group stay.", confirmLabel: "Replace code", onConfirm: () => run(() => rotateCode(circle.id), "New invite code ready") })}><RefreshCw size={16}/></button>}
+        {canManage && <button type="button" className="icon-control" aria-label="Replace invite code" onClick={() => onConfirm({ title: "Replace the invite code?", detail: "The old code and link stop working. People already in the group stay.", confirmLabel: "Replace code", onConfirm: () => run(() => rotateCode(circle.id), "New invite code ready", "Making a new code…") })}><RefreshCw size={16}/></button>}
       </div>
-      <button type="button" className="outline-button" onClick={() => onConfirm({ title: `Leave ${circle.name}?`, detail: mine !== 0 ? "Settle your balance first. You can leave once it is zero." : myRole === "owner" ? "An admin, or the longest-standing member, becomes the owner." : "You will stop seeing this group.", confirmLabel: "Leave", tone: "danger", onConfirm: async () => { if (await run(() => leaveCircle(circle.id), "You left the group")) onBack(); } })}><LogOut size={16}/> Leave group</button>
+      <button type="button" className="outline-button" onClick={() => onConfirm({ title: `Leave ${circle.name}?`, detail: mine !== 0 ? "Settle your balance first. You can leave once it is zero." : myRole === "owner" ? "An admin, or the longest-standing member, becomes the owner." : "You will stop seeing this group.", confirmLabel: "Leave", tone: "danger", onConfirm: async () => { if (await run(() => leaveCircle(circle.id), "You left the group", "Leaving the group…")) onBack(); } })}><LogOut size={16}/> Leave group</button>
     </section>
 
     {qr && <Dialog open onOpenChange={open => { if (!open) setQr(""); }}><DialogContent className="fg-qr-dialog"><DialogHeader><DialogTitle>Scan to join {circle.name}</DialogTitle><DialogDescription>Or enter the code {circle.code}.</DialogDescription></DialogHeader><img className="fg-qr" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} alt={`QR code to join ${circle.name}`} width={220} height={220}/></DialogContent></Dialog>}
@@ -208,7 +210,7 @@ function ExpenseDialog({ circle, userId, busy, onClose, onSave }: { circle: Circ
         return <label key={m.user_id}><input type="checkbox" checked={i >= 0} onChange={() => setSplit(i >= 0 ? split.filter(id => id !== m.user_id) : circle.circle_members.map(x => x.user_id).filter(id => id === m.user_id || split.includes(id)))}/> {m.user_id === userId ? "You" : m.display_name}{i >= 0 && cents ? <span className="fg-amount">{money(shares[i])}</span> : null}</label>;
       })}</fieldset>
       {!split.length && <p className="form-error">Pick at least one person.</p>}
-      <button className="primary-button" disabled={busy || !split.length}>{busy ? "Saving…" : "Add expense"}</button>
+      <button className="primary-button" disabled={busy || !split.length}><BusyLabel busy={busy} text="Saving…">Add expense</BusyLabel></button>
     </form></DialogContent></Dialog>;
 }
 
@@ -219,7 +221,7 @@ function GoalDialog({ busy, onClose, onSave }: { busy: boolean; onClose: () => v
       <label>Goal name<input required maxLength={60} placeholder="e.g. Boracay trip" value={name} onChange={e => setName(e.target.value)}/></label>
       <label>Target (₱)<input required type="number" min="1" max="10000000" step="0.01" value={target} onChange={e => setTarget(e.target.value)}/></label>
       <label>Target date (optional)<DateField label="Target date" optional min={todayInManila()} value={due} onChange={setDue}/></label>
-      <button className="primary-button" disabled={busy}>Create goal</button>
+      <button className="primary-button" disabled={busy}><BusyLabel busy={busy} text="Creating…">Create goal</BusyLabel></button>
     </form></DialogContent></Dialog>;
 }
 
@@ -228,18 +230,18 @@ function AmountDialog({ title, busy, onClose, onSave }: { title: string; busy: b
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>Group goals are tracked separately from your personal spending.</DialogDescription></DialogHeader>
     <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(toCents(amount)); }}>
       <label>Amount (₱)<input required autoFocus type="number" min="0.01" max="1000000" step="0.01" value={amount} onChange={e => setAmount(e.target.value)}/></label>
-      <button className="primary-button" disabled={busy}>Save</button>
+      <button className="primary-button" disabled={busy}><BusyLabel busy={busy} text="Saving…">Save</BusyLabel></button>
     </form></DialogContent></Dialog>;
 }
 
-function ManageDialog({ circle, userId, myRole, busy, onClose, run, onConfirm, balance }: { circle: Circle; userId?: string; myRole: Role; busy: boolean; onClose: () => void; run: (task: () => Promise<unknown>, done: string) => Promise<boolean>; onConfirm: Confirm; balance: (id: string) => number }) {
+function ManageDialog({ circle, userId, myRole, busy, onClose, run, onConfirm, balance }: { circle: Circle; userId?: string; myRole: Role; busy: boolean; onClose: () => void; run: (task: () => Promise<unknown>, done: string, doing?: string) => Promise<boolean>; onConfirm: Confirm; balance: (id: string) => number }) {
   const [name, setName] = useState(circle.name);
   const [icon, setIcon] = useState<GroupIcon>(circle.icon ?? "users");
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className="fg-manage"><DialogHeader><DialogTitle>Manage group</DialogTitle><DialogDescription>Owners can change roles. Owners and admins can edit the group and remove members.</DialogDescription></DialogHeader>
     <form className="form-grid" onSubmit={event => { event.preventDefault(); void run(() => updateGroup(circle.id, name, icon), "Group updated"); }}>
       <label>Group name<input required maxLength={40} value={name} onChange={e => setName(e.target.value)}/></label>
       <fieldset className="fg-icons"><legend>Cover icon</legend>{groupIcons.map(i => <label key={i} className={icon === i ? "active" : ""}><input type="radio" name="fg-icon" value={i} checked={icon === i} onChange={() => setIcon(i)}/><GroupIcon icon={i} size={18}/><span>{iconLabel[i]}</span></label>)}</fieldset>
-      <button className="primary-button" disabled={busy}>Save changes</button>
+      <button className="primary-button" disabled={busy}><BusyLabel busy={busy} text="Saving…">Save changes</BusyLabel></button>
     </form>
     <h3 className="fg-manage-h">People</h3>
     <ul className="fg-list">{circle.circle_members.filter(m => m.user_id !== userId).map(m => <li key={m.user_id} className="fg-row">
@@ -249,7 +251,7 @@ function ManageDialog({ circle, userId, myRole, busy, onClose, run, onConfirm, b
         if (role === "owner") onConfirm({ title: `Make ${m.display_name} the owner?`, detail: "You become an admin. Only the new owner can change roles.", confirmLabel: "Hand over", onConfirm: () => run(() => setMemberRole(circle.id, m.user_id, "owner"), "Ownership handed over").then(onClose) });
         else void run(() => setMemberRole(circle.id, m.user_id, role), "Role updated");
       }}><option value="member">Member</option><option value="admin">Admin</option><option value="owner">Owner</option></select>}
-      {(myRole === "owner" || (myRole === "admin" && m.role === "member")) && <button type="button" className="icon-control" aria-label={`Remove ${m.display_name}`} disabled={busy} onClick={() => onConfirm({ title: `Remove ${m.display_name}?`, detail: balance(m.user_id) !== 0 ? "Their balance must be settled first." : "They stop seeing this group. Their past expenses stay.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => removeMember(circle.id, m.user_id), "Member removed") })}><Trash2 size={16}/></button>}
+      {(myRole === "owner" || (myRole === "admin" && m.role === "member")) && <button type="button" className="icon-control" aria-label={`Remove ${m.display_name}`} disabled={busy} onClick={() => onConfirm({ title: `Remove ${m.display_name}?`, detail: balance(m.user_id) !== 0 ? "Their balance must be settled first." : "They stop seeing this group. Their past expenses stay.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => removeMember(circle.id, m.user_id), "Member removed", "Removing member…") })}><Trash2 size={16}/></button>}
     </li>)}</ul>
   </DialogContent></Dialog>;
 }

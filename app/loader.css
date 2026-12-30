@@ -1,10 +1,9 @@
-/* Start-up loader, 2026 Apple-style: the app icon on a frosted glass plate over a soft,
-   slowly drifting mint glow, with a classic eight-spoke activity indicator underneath.
+/* Full-screen loader: the logo, a line of text and a horizontal loading bar over a soft, slowly drifting mint glow.
    Loaded after polish.css, which holds the older .loader rules. */
 
 :root[data-theme] .loader{
   position:relative;overflow:hidden;isolation:isolate;
-  min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;
+  min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:0;padding:24px;
   background:var(--v2-bg);color:var(--v2-ink);text-align:center;
   animation:loader-in .5s cubic-bezier(.22,1,.36,1) both;
 }
@@ -17,46 +16,28 @@
 :root[data-theme=dark] .loader-aura i:first-child{background:radial-gradient(circle,rgba(45,242,159,.22),rgba(45,242,159,0) 70%)}
 :root[data-theme=dark] .loader-aura i:last-child{background:radial-gradient(circle,rgba(40,170,150,.18),rgba(40,170,150,0) 70%)}
 
-/* Glass plate */
-.loader-plate{
-  position:relative;width:112px;height:112px;border-radius:32px;display:grid;place-items:center;
-  background:rgba(255,255,255,.55);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 18px 40px -16px rgba(17,24,39,.28),0 2px 6px -2px rgba(17,24,39,.08),inset 0 0 0 .5px rgba(17,17,17,.08);
-  animation:loader-breathe 2.4s ease-in-out infinite;
-}
-.loader-plate::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,0) 50%)}
-:root[data-theme=dark] .loader-plate{
-  background:rgba(30,33,40,.55);border-color:rgba(255,255,255,.14);
-  box-shadow:0 18px 44px -16px rgba(0,0,0,.75),0 2px 6px -2px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(0,0,0,.4);
-}
-:root[data-theme=dark] .loader-plate::before{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 50%)}
-.loader-plate img{position:relative;display:block;width:64px;height:64px;border-radius:18px;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+.loader-logo{display:block;width:76px;height:76px;border-radius:22px;box-shadow:0 16px 32px -14px rgba(6,78,59,.5)}
+:root[data-theme] .loader-title{max-width:min(320px,100%);margin:20px 0 0;font-family:var(--font-head);font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--v2-ink);overflow-wrap:anywhere}
+.loader-title span{font-weight:400}
 
-/* Eight-spoke activity indicator */
-.loader-spinner{position:relative;display:block;width:22px;height:22px;margin-top:8px;color:var(--v2-muted)}
-.loader-spinner i{position:absolute;left:50%;top:0;width:2.5px;height:6.5px;margin-left:-1.25px;border-radius:2px;background:currentColor;transform-origin:50% 11px;opacity:.2;animation:loader-spoke .8s linear infinite}
-.loader-spinner i:nth-child(1){transform:rotate(0deg);animation-delay:-.1s}
-.loader-spinner i:nth-child(2){transform:rotate(45deg);animation-delay:-.2s}
-.loader-spinner i:nth-child(3){transform:rotate(90deg);animation-delay:-.3s}
-.loader-spinner i:nth-child(4){transform:rotate(135deg);animation-delay:-.4s}
-.loader-spinner i:nth-child(5){transform:rotate(180deg);animation-delay:-.5s}
-.loader-spinner i:nth-child(6){transform:rotate(225deg);animation-delay:-.6s}
-.loader-spinner i:nth-child(7){transform:rotate(270deg);animation-delay:-.7s}
-.loader-spinner i:nth-child(8){transform:rotate(315deg);animation-delay:-.8s}
+/* Loading bar: the fill creeps towards the end, a light runs along it, and data-done fills the rest. */
+.loader-bar{display:block;width:min(240px,64vw);height:8px;margin-top:24px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--v2-ink) 10%,transparent)}
+:root[data-theme=dark] .loader-bar{background:rgba(255,255,255,.14)}
+.loader-bar i{position:relative;display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,#12a873,var(--v2-accent));transform:translateX(-94%);animation:loader-fill 9s cubic-bezier(.08,.7,.2,1) forwards}
+.loader-bar b{position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);animation:loader-shine 1.3s ease-in-out infinite}
+.loader-bar[data-done] i{animation:none;transform:none;transition:transform .24s ease-out}
 
-:root[data-theme] .loader-label{margin:0;color:var(--v2-muted);font-size:13px;line-height:18px;font-weight:500;letter-spacing:.01em}
+:root[data-theme] .loader-label{margin:14px 0 0;color:var(--v2-muted);font-size:13px;line-height:18px;font-weight:500;letter-spacing:.01em}
 
 @keyframes loader-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
-@keyframes loader-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-@keyframes loader-spoke{0%{opacity:1}100%{opacity:.2}}
+@keyframes loader-fill{to{transform:translateX(-8%)}}
+@keyframes loader-shine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
 @keyframes loader-drift-a{to{transform:translate(60px,40px) scale(1.12)}}
 @keyframes loader-drift-b{to{transform:translate(-50px,-30px) scale(.92)}}
 
-/* Reduced motion: everything holds still; the spokes keep a graded, static look */
+/* Reduced motion: the bar holds still, part filled. */
 @media(prefers-reduced-motion:reduce){
-  :root[data-theme] .loader,.loader-plate,.loader-aura i,.loader-spinner i{animation:none!important}
-  .loader-spinner i:nth-child(1){opacity:1}.loader-spinner i:nth-child(2){opacity:.85}.loader-spinner i:nth-child(3){opacity:.7}.loader-spinner i:nth-child(4){opacity:.58}
-  .loader-spinner i:nth-child(5){opacity:.46}.loader-spinner i:nth-child(6){opacity:.36}.loader-spinner i:nth-child(7){opacity:.28}.loader-spinner i:nth-child(8){opacity:.2}
+  :root[data-theme] .loader,.loader-aura i,.loader-bar i,.loader-bar b{animation:none!important}
+  .loader-bar:not([data-done]) i{transform:translateX(-40%)}
+  .loader-bar b{display:none}
 }

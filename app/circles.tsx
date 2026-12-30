@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { notifyError } from "./toast";
+import { notifyError, startWork } from "./toast";
+import { BusyLabel, SkeletonRows } from "./progress";
 import { ChevronRight, Lock, Plus, Users } from "@/components/icons";
 import { GroupDetail, GroupIcon } from "./group-detail";
 import { FriendsList } from "./friends-list";
@@ -33,7 +34,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   const [openId, setOpenId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "create" | "join">("");
   const [sharing, setSharing] = useState<Sharing>(readSharing);
   const [name, setName] = useState("");
   const [code, setCode] = useState(inviteCode);
@@ -74,23 +75,24 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   }, [statusKey, circleKey, userId]);
 
   function toggle(key: keyof Sharing) { const next = { ...sharing, [key]: !sharing[key] }; setSharing(next); writeSharing(next); }
-  async function run(task: () => Promise<unknown>, done: string) {
-    setBusy(true); setError("");
+  async function run(kind: "create" | "join", task: () => Promise<unknown>, done: string) {
+    setBusy(kind); setError("");
+    const finish = startWork(kind === "create" ? "Creating your group…" : "Joining the group…");
     try { await task(); await refresh(); onNotice(done); return true; }
     catch (cause) { const message = cause instanceof Error ? cause.message : "Something went wrong."; setError(message); notifyError("That did not work", message); return false; }
-    finally { setBusy(false); }
+    finally { finish(); setBusy(""); }
   }
   async function create(event: React.FormEvent) {
     event.preventDefault();
     let id = "";
-    if (await run(async () => { id = await createCircle(name, nickname); }, "Group created")) { setName(""); setOpenId(id); }
+    if (await run("create", async () => { id = await createCircle(name, nickname); }, "Group created")) { setName(""); setOpenId(id); }
   }
   async function join(event: React.FormEvent) {
     event.preventDefault();
     const clean = code.trim().toUpperCase();
     if (!codePattern.test(clean)) { setError("Group invite codes are 8 letters and numbers."); return; }
     let id = "";
-    if (await run(async () => { id = await joinCircle(clean, nickname); }, "You joined the group")) { setCode(""); setOpenId(id); history.replaceState(null, "", window.location.pathname + window.location.search); }
+    if (await run("join", async () => { id = await joinCircle(clean, nickname); }, "You joined the group")) { setCode(""); setOpenId(id); history.replaceState(null, "", window.location.pathname + window.location.search); }
   }
 
   const open = circles.find(c => c.id === openId);
@@ -107,7 +109,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
     : open ? <GroupDetail key={open.id} circle={open} userId={userId} onBack={() => setOpenId(null)} onChanged={refresh} onConfirm={onConfirm} onNotice={onNotice}/>
     : <>
       {error && <div className="error-banner" role="alert">{error}</div>}
-      {loading ? <p className="circle-quiet" role="status">Loading your groups…</p> : circles.length === 0 ? <div className="empty-state"><span className="empty-icon"><Users size={23}/></span><strong>No groups yet</strong><p>Create one for your housemates, a trip or your barkada, or join with a code someone sent you.</p></div>
+      {loading ? <div className="dash-card"><SkeletonRows rows={3} label="Loading your groups"/></div> : circles.length === 0 ? <div className="empty-state"><span className="empty-icon"><Users size={23}/></span><strong>No groups yet</strong><p>Create one for your housemates, a trip or your barkada, or join with a code someone sent you.</p></div>
       : <ul className="fg-groups">{circles.map(circle => <li key={circle.id}>
         <button type="button" className="dash-card fg-group" onClick={() => setOpenId(circle.id)}>
           <GroupIcon icon={circle.icon ?? "users"}/>
@@ -121,12 +123,12 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
         <form className="dash-card form-grid" onSubmit={create}>
           <h2>Create a group</h2>
           <label>Group name<input required maxLength={40} placeholder="e.g. Barkada" value={name} onChange={event => setName(event.target.value)}/></label>
-          <button className="primary-button" disabled={busy || !nickname.trim()}><Plus size={17}/> Create group</button>
+          <button className="primary-button" disabled={!!busy || !nickname.trim()}><BusyLabel busy={busy === "create"} text="Creating…"><Plus size={17}/> Create group</BusyLabel></button>
         </form>
         <form className="dash-card form-grid" onSubmit={join}>
           <h2>Join with a code</h2>
           <label>Group invite code<input required maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="8 letters and numbers" value={code} onChange={event => setCode(event.target.value.toUpperCase())}/></label>
-          <button className="primary-button" disabled={busy || !nickname.trim()}><Users size={17}/> Join group</button>
+          <button className="primary-button" disabled={!!busy || !nickname.trim()}><BusyLabel busy={busy === "join"} text="Joining…"><Users size={17}/> Join group</BusyLabel></button>
         </form>
       </div>
 

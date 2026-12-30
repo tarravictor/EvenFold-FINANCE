@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from "react";
 import { LegalDialog, LegalTopic } from "../app/legal";
 import { ArrowLeft, Check, Eye, EyeOff, Inbox, Moon, ShieldCheck, Sun, Users, Wallet } from "@/components/icons";
 import { authErrorText, hasCode } from "./auth-errors";
+import { BusyLabel } from "../app/progress";
 import { preference, setPreference } from "../app/device-settings";
 
 export type AuthMode = "sign-in" | "register" | "reset";
@@ -106,14 +107,14 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
 
   const alert = <p role="alert" className={error ? "signin-error" : "sr-only"}>{error}</p>;
   const resentNote = <p role="status" className={resent ? "signin-ok" : "sr-only"}>{resent ? "Sent. If this address is waiting to be confirmed, a new email arrives in a minute or two. Use the newest one; older links stop working." : ""}</p>;
-  const resendLabel = busy ? "Please wait..." : wait ? `Send again in ${wait}s` : resent || sent === "confirm" ? "Send it again" : "Send a new confirmation email";
+  const resendLabel = busy ? <BusyLabel busy text="Sending…">{null}</BusyLabel> : wait ? `Send again in ${wait}s` : resent || sent === "confirm" ? "Send it again" : "Send a new confirmation email";
 
   const form = emailLink?.state === "confirm" ? <div className="signin-sent">
     <span className="signin-sent-icon"><ShieldCheck size={24}/></span>
     <h1>Confirm your email</h1>
     <p>One tap and your EvenFold account is ready.</p>
     {alert}
-    <button type="button" className="signin-primary" disabled={busy || !configured} onClick={() => void run(() => confirmEmail(emailLink.tokenHash))}>{busy ? "Please wait..." : "Confirm and continue"}</button>
+    <button type="button" className="signin-primary" disabled={busy || !configured} onClick={() => void run(() => confirmEmail(emailLink.tokenHash))}><BusyLabel busy={busy} text="Confirming…">Confirm and continue</BusyLabel></button>
     <button type="button" className="signin-link signin-after" onClick={() => leave("sign-in")}>Back to sign in</button>
   </div> : emailLink?.state === "expired" ? <form className="signin-form signin-sent" onSubmit={event => { event.preventDefault(); void resend(); }}>
     <div>
@@ -184,7 +185,7 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
       {alert}
       {!configured && <p className="signin-error">Accounts are not set up on this copy of the app yet.</p>}
       <button className="signin-primary" disabled={busy || !configured || (mode === "register" && (!passwordOk || !accepted))}>
-        {busy ? "Please wait..." : mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
+        <BusyLabel busy={busy} text={mode === "register" ? "Creating your account…" : mode === "reset" ? "Sending link…" : "Signing in…"}>{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</BusyLabel>
       </button>
     </form>
     {mode !== "reset" && <p className="signin-switch">{mode === "sign-in"

@@ -1,0 +1,45 @@
+/* Loading feedback inside the app: button spinners, placeholder rows and the "working" pill.
+   Loaded last (see web-client/main.tsx). The start-up screen itself is in loader.css. */
+
+.spinner{position:relative;display:inline-block;flex:none;width:1.15em;height:1.15em;font-size:max(1em,15px);vertical-align:-.2em;color:inherit}
+.spinner i{position:absolute;left:50%;top:0;width:.12em;height:.34em;margin-left:-.06em;border-radius:1em;background:currentColor;transform-origin:50% .575em;opacity:.2;animation:loader-spoke .8s linear infinite}
+.spinner i:nth-child(1){transform:rotate(0deg);animation-delay:-.1s}
+.spinner i:nth-child(2){transform:rotate(45deg);animation-delay:-.2s}
+.spinner i:nth-child(3){transform:rotate(90deg);animation-delay:-.3s}
+.spinner i:nth-child(4){transform:rotate(135deg);animation-delay:-.4s}
+.spinner i:nth-child(5){transform:rotate(180deg);animation-delay:-.5s}
+.spinner i:nth-child(6){transform:rotate(225deg);animation-delay:-.6s}
+.spinner i:nth-child(7){transform:rotate(270deg);animation-delay:-.7s}
+.spinner i:nth-child(8){transform:rotate(315deg);animation-delay:-.8s}
+
+/* A button that is working keeps its own colour. The grey disabled look means "you can't press this". */
+button:disabled:has(>.spinner){cursor:progress}
+:root[data-theme] button:has(>.spinner){display:inline-flex;align-items:center;justify-content:center;gap:9px}
+:root[data-theme] .primary-button:disabled:has(>.spinner){background:var(--v2-accent)!important;color:var(--v2-accent-ink)!important;border-color:transparent!important}
+:root[data-theme] .outline-button:disabled:has(>.spinner){background:var(--v2-surface)!important;color:var(--v2-ink)!important}
+:root[data-theme] button:disabled:has(>.spinner){opacity:1!important}
+
+.loading-note{display:flex;align-items:center;gap:9px;margin:0;padding:8px 0;color:var(--v2-muted);font-size:14px}
+.surface:not(.activity-surface)>.dash-skeleton{padding:20px}
+:root[data-theme=dark] .dash-skeleton i{background-image:linear-gradient(90deg,rgba(255,255,255,.07) 25%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.07) 75%)}
+/* The placeholder figure is a shape, not an amount. */
+:root[data-theme] .dash-hero-figure.is-loading{color:transparent!important}
+:root[data-theme] .collect-banner strong.is-loading{width:7ch;color:transparent!important;border-radius:10px;background:linear-gradient(90deg,var(--v2-surface-2) 25%,var(--v2-line) 50%,var(--v2-surface-2) 75%);background-size:200% 100%;animation:ef-shimmer 1.4s linear infinite;user-select:none}
+
+/* The working pill sits where the result toast will appear, then becomes it. It waits a moment so quick work does not flicker. */
+.app-toast.is-working{padding-right:22px;animation:toast-in .36s var(--glass-ease,cubic-bezier(.22,1,.36,1)) .12s both}
+.app-toast.is-working .app-toast-icon{background:var(--v2-accent-soft);color:var(--v2-accent-text);box-shadow:none}
+.app-toast.from-work{animation:toast-settle .28s cubic-bezier(.22,1,.36,1) both}
+.app-toast.from-work.is-leaving{animation:toast-out .22s ease-in both}
+.app-toast.tone-success .app-toast-icon svg{animation:tick-pop .42s cubic-bezier(.34,1.56,.64,1) .06s both}
+/* An open form already shows a spinner on its own button. */
+body:has([role=dialog][data-state=open]) .app-toast.is-working{display:none}
+@keyframes loader-spoke{0%{opacity:1}100%{opacity:.2}}
+@keyframes toast-settle{from{opacity:.5;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes tick-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .spinner i,.app-toast.is-working,.app-toast.from-work,.app-toast.tone-success .app-toast-icon svg,:root[data-theme] .collect-banner strong.is-loading{animation:none!important}
+  .spinner i:nth-child(1){opacity:1}.spinner i:nth-child(2){opacity:.85}.spinner i:nth-child(3){opacity:.7}.spinner i:nth-child(4){opacity:.58}
+  .spinner i:nth-child(5){opacity:.46}.spinner i:nth-child(6){opacity:.36}.spinner i:nth-child(7){opacity:.28}
+}

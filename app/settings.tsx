@@ -5,7 +5,7 @@ import { preference, setPreference, offlinePreference } from "./device-settings"
 import { offlineStore } from "./offline-store";
 import { readBackupState } from "./finance-client";
 import { BackupPanel } from "./backup-panel";
-import { notify, notifyError } from "./toast";
+import { notify, notifyError, startWork } from "./toast";
 import type { Planner } from "./planner-model";
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function Settings({ onAccount, onSignOut, onFeedback, onLegal, onTour, reload, data, save, confirm }: { onAccount?: () => void; onSignOut?: () => void; onFeedback?: () => void; onLegal?: (topic: "privacy" | "terms") => void; onTour?: () => void; reload: () => Promise<void>; data: Planner; save: (p: Record<string, unknown>) => Promise<boolean>; confirm: (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void }) {
@@ -25,6 +25,7 @@ export function Settings({ onAccount, onSignOut, onFeedback, onLegal, onTour, re
   }, []);
   async function cache(enabled: boolean) {
     setBusy(true); setMessage("");
+    const finish = startWork(enabled ? "Saving a copy on this device…" : "Removing the offline copy…");
     try {
       const owner = window.EVENFOLD_USER; if (!owner) throw new Error("Sign in again before changing offline access.");
       if (enabled) { const snapshot = await readBackupState(); await offlineStore(owner, snapshot); }
@@ -33,7 +34,7 @@ export function Settings({ onAccount, onSignOut, onFeedback, onLegal, onTour, re
       setMessage(enabled ? "Offline viewing enabled on this device. Records are stored unencrypted in this browser, so use a trusted device." : "Offline snapshot removed from this account on this device.");
       notify(enabled ? "Offline viewing on" : "Offline viewing off", { detail: enabled ? "A copy is saved in this browser." : "The copy on this device was removed." });
     } catch (e) { const text = e instanceof Error ? e.message : "Could not update offline access."; setMessage(text); notifyError("Offline viewing not changed", text); }
-    finally { setBusy(false); }
+    finally { finish(); setBusy(false); }
   }
   return <div className="settings-stack"><section className="settings-section"><h2>Your account</h2><div className="settings-row"><div><strong>Profile & security</strong><p>Name, email, password, and account deletion</p></div><button className="outline-button" onClick={onAccount} disabled={!onAccount}><UserRound size={18}/> Account</button></div><div className="settings-row"><div><strong>Sign out</strong><p>Removes this account's offline snapshot from this browser</p></div><button className="outline-button" onClick={onSignOut} disabled={!onSignOut}><LogOut size={18}/> Sign out</button></div></section>
     <section className="settings-section"><h2>On this device</h2><div className="settings-row"><label htmlFor="theme"><strong>Appearance</strong><p>Light is the default. Dark is easier on the eyes at night.</p></label><select id="theme" value={theme} onChange={e => { const value = e.target.value === "dark" ? "dark" : "light"; try { setPreference("theme", value); document.documentElement.dataset.theme = value; document.querySelector('meta[name="theme-color"]')?.setAttribute("content", value === "dark" ? "#0e0f13" : "#f4f5f7"); setTheme(value); notify(value === "dark" ? "Dark mode on" : "Light mode on"); } catch (error) { setMessage(String(error)); notifyError("Appearance not changed"); } }}><option value="light">Light</option><option value="dark">Dark</option></select></div><div className="settings-row"><label htmlFor="offline"><strong>Offline viewing</strong><p>Optional local copy. Cloud saving still requires a connection.</p></label><input id="offline" type="checkbox" checked={offline} disabled={busy} onChange={e => void cache(e.target.checked)} /></div><div className="settings-row"><div><strong>Install EvenFold</strong><p>{install ? "Open your tracker in its own app window." : "On iPhone: Share, then Add to Home Screen. Other browsers: use the install option in the browser menu when available."}</p></div>{install && <button className="outline-button" onClick={async () => { await install.prompt(); const choice = await install.userChoice; setInstall(null); if (choice.outcome === "accepted") notify("EvenFold installed"); }}><Download size={18}/> Install</button>}</div></section>

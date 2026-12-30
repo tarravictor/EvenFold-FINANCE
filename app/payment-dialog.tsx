@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyLabel, LoadingNote, Spinner } from "./progress";
 import { useEffect, useRef, useState } from "react";
 import { CreditCard, FileImage, HandCoins } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -40,13 +41,13 @@ export function PaymentDialog({ start, members, userId, busy, name, onClose, onS
         <label className={proof ? "pay-drop has-image" : "pay-drop"}>
           <input type="file" accept="image/*" aria-label="Proof of payment screenshot" aria-describedby="pay-proof-note" onChange={e => { void choose(e.target.files?.[0]); e.target.value = ""; }}/>
           {proof ? <img src={proof} alt="Your proof of payment"/> : <FileImage size={24}/>}
-          <span><strong>{reading ? "Preparing screenshot…" : proof ? "Change screenshot" : "Add proof of payment"}</strong>{!proof && !reading && <small>Choose the screenshot of your transfer</small>}</span>
+          <span><strong>{reading ? <><Spinner/> Preparing screenshot…</> : proof ? "Change screenshot" : "Add proof of payment"}</strong>{!proof && !reading && <small>Choose the screenshot of your transfer</small>}</span>
         </label>
         {problem && <p className="form-error" role="alert">{problem}</p>}
         <p id="pay-proof-note" className="fg-note">Only the person who paid and the person paid can open it. Cover any account details you do not want them to see.</p>
       </div>}
       {pay.from && pay.to && userId && !allowed && <p className="form-error">You can only record a payment you made or received.</p>}
-      <button className="primary-button" disabled={busy || reading || !allowed || needsProof}>{busy ? "Saving…" : "Record payment"}</button>
+      <button className="primary-button" disabled={busy || reading || !allowed || needsProof}><BusyLabel busy={busy} text="Saving…">Record payment</BusyLabel></button>
     </form></DialogContent></Dialog>;
 }
 
@@ -60,6 +61,6 @@ export function ProofDialog({ payment, title, onClose }: { payment: GroupSettlem
     return () => { open = false; };
   }, [payment.id]);
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>Proof of payment</DialogTitle><DialogDescription>{title}</DialogDescription></DialogHeader>
-    {problem ? <p className="form-error" role="alert">{problem}</p> : image ? <img className="pay-proof-full" src={image} alt={`Screenshot: ${title}`}/> : <p className="circle-quiet" role="status">Loading screenshot…</p>}
+    {problem ? <p className="form-error" role="alert">{problem}</p> : image ? <img className="pay-proof-full" src={image} alt={`Screenshot: ${title}`}/> : <LoadingNote text="Loading screenshot…"/>}
   </DialogContent></Dialog>;
 }

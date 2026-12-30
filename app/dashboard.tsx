@@ -1,3 +1,4 @@
+import { SkeletonRows } from "./progress";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, type LucideIcon } from "@/components/icons";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
 
@@ -29,11 +30,6 @@ export type DashboardProps = {
 
 function Empty({ title, hint, action, onAction }: { title: string; hint: string; action: string; onAction: () => void }) {
   return <div className="dash-empty"><strong>{title}</strong><p>{hint}</p><button type="button" className="outline-button" onClick={onAction}><Plus size={16}/> {action}</button></div>;
-}
-
-/** Quiet placeholders while a week loads, so "No spending yet" never flashes before the real numbers. */
-function SkeletonRows() {
-  return <div className="dash-skeleton" role="status" aria-label="Loading">{[0, 1, 2, 3].map(row => <i key={row}/>)}</div>;
 }
 
 function Head({ kicker, title, link, onLink }: { kicker: string; title: string; link?: string; onLink?: () => void }) {
