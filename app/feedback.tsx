@@ -1,3 +1,4 @@
+import { Spinner } from "./progress";
 import { useState } from "react";
 import { ExternalLink } from "@/components/icons";
 
@@ -12,7 +13,7 @@ export function Feedback() {
     </div>
     {!navigator.onLine && <p className="offline-notice" role="status">You're offline. Reconnect to load the feedback form.</p>}
     <div className="feedback-frame">
-      {!loaded && navigator.onLine && <p className="feedback-loading" role="status">Loading form…</p>}
+      {!loaded && navigator.onLine && <p className="feedback-loading" role="status"><Spinner/> Loading form…</p>}
       <iframe title="EvenFold feedback form" src={formUrl} loading="lazy" onLoad={() => setLoaded(true)} sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" allow="" />
     </div>
   </section>;

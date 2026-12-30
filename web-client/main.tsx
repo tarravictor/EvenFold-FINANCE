@@ -24,9 +24,11 @@ import "../app/receipt-scan.css";
 import "../app/feedback-ui.css";
 import "../app/legal.css";
 import "../app/refine.css";
+import "../app/progress.css";
 import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
+import { BusyLabel } from "../app/progress";
 import { rememberInvite } from "../app/pending-invite";
 
 document.documentElement.dataset.theme = preference("theme", "light") === "dark" ? "dark" : "light";
@@ -109,6 +111,8 @@ async function deleteAccount(token: string) {
 function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
+  // True right after signing in, so the loader greets the person while their records arrive.
+  const [justSignedIn, setJustSignedIn] = useState(false);
   const [message, setMessage] = useState("");
   const [emailLink, setEmailLink] = useState<EmailLink | null>(null);
   const [refreshTry, setRefreshTry] = useState(0);
@@ -219,6 +223,7 @@ function App() {
   async function signIn(email: string, password: string) {
     setMessage("");
     const result = await auth("token?grant_type=password", { email, password });
+    setJustSignedIn(true);
     save({ ...result, expires_at: expiry(result) });
     notify("Signed in");
   }
@@ -232,6 +237,7 @@ function App() {
       // For an email that is already confirmed, Supabase sends nothing and returns a user with no identities.
       return (result.user || result).identities?.length === 0 ? "exists" : "confirm";
     }
+    setJustSignedIn(true);
     save({ ...result, expires_at: expiry(result) });
     notify("Account created", { detail: "Welcome to EvenFold." });
     return "signed-in";
@@ -250,6 +256,7 @@ function App() {
     try {
       const result = await auth("verify", { type: "email", token_hash: tokenHash });
       clearEmailLink();
+      setJustSignedIn(true);
       save({ ...result, expires_at: expiry(result) });
       notify("Email confirmed", { detail: "Welcome to EvenFold." });
     } catch (error) {
@@ -352,24 +359,24 @@ function App() {
   function screen() {
   if (checking) return <Loader/>;
   if (session) return <>
-    <Home key={session.user?.id || "session"} accountName={name} accountEmail={session.user?.email} onAccount={() => setAccountOpen(true)} onSignOut={() => void signOut()}/>
+    <Home key={session.user?.id || "session"} welcome={justSignedIn} accountName={name} accountEmail={session.user?.email} onAccount={() => setAccountOpen(true)} onSignOut={() => void signOut()}/>
     <Dialog open={accountOpen} onOpenChange={setAccountOpen}><DialogContent className="account-dialog"><DialogHeader><DialogTitle>Account settings</DialogTitle><DialogDescription>Edit your profile, update your password, or delete your account.</DialogDescription></DialogHeader>
       <form className="form-grid account-section" onSubmit={saveProfile}>
         <h3>Edit information</h3>
         <label>Display name<input required maxLength={80} value={profileName} onChange={event => setProfileName(event.target.value)} placeholder="Your name"/></label>
         <label>Email address<input required type="email" value={profileEmail} onChange={event => setProfileEmail(event.target.value)} placeholder="you@example.com"/></label>
-        <button className="primary-button submit-button" disabled={!!accountBusy}>{accountBusy === "profile" ? "Saving..." : "Save profile"}</button>
+        <button className="primary-button submit-button" disabled={!!accountBusy}><BusyLabel busy={accountBusy === "profile"} text="Saving…">Save profile</BusyLabel></button>
       </form>
       <form className="form-grid account-section" onSubmit={savePassword}>
         <h3>Change password</h3>
         <label>New password<input type="password" minLength={12} value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 12 characters"/></label>
-        <button className="outline-button submit-button" disabled={!!accountBusy || !newPassword}>{accountBusy === "password" ? "Updating..." : "Update password"}</button>
+        <button className="outline-button submit-button" disabled={!!accountBusy || !newPassword}><BusyLabel busy={accountBusy === "password"} text="Updating…">Update password</BusyLabel></button>
       </form>
       <div className="account-section danger-zone">
         <h3>Delete account</h3>
         <p>This permanently deletes your EvenFold account and the finance data linked to it. This cannot be undone.</p>
         <label>Type DELETE to continue<input value={deleteConfirm} onChange={event => setDeleteConfirm(event.target.value)} placeholder="DELETE"/></label>
-        <button className="danger-button" disabled={!!accountBusy || deleteConfirm !== "DELETE"} onClick={() => setAccountConfirm({ title: "Delete your account?", detail: "Your EvenFold account and all finance records linked to it are permanently deleted. This cannot be undone.", confirmLabel: "Delete account", tone: "danger", onConfirm: deleteUserAccount })}>{accountBusy === "delete" ? "Deleting..." : "Delete account"}</button>
+        <button className="danger-button" disabled={!!accountBusy || deleteConfirm !== "DELETE"} onClick={() => setAccountConfirm({ title: "Delete your account?", detail: "Your EvenFold account and all finance records linked to it are permanently deleted. This cannot be undone.", confirmLabel: "Delete account", tone: "danger", onConfirm: deleteUserAccount })}><BusyLabel busy={accountBusy === "delete"} text="Deleting…">Delete account</BusyLabel></button>
       </div>
       {accountMessage && <p className="auth-message" role="status">{accountMessage}</p>}
     </DialogContent></Dialog>

@@ -1,3 +1,4 @@
+import { BusyLabel, Spinner } from "./progress";
 import { useEffect, useRef, useState } from "react";
 import Papa from "papaparse";
 import { type Entry, money } from "./finance-utils";
@@ -19,5 +20,5 @@ export function CsvPanel({ entries, save }: { entries: Entry[]; save: (p: Record
       parser.onerror = () => { setMessage("CSV could not be read. No data was changed."); setBusy(false); parser.terminate(); };
       parser.postMessage(await file.text());
     } catch { setBusy(false); setMessage("Could not read CSV."); }
-  }}/></label>{preview && <div className="backup-preview"><h3>Import {preview.length} rows?</h3><p>Total listed: {money(preview.reduce((n, e) => n + e.amountCents, 0))}. Existing records will remain.</p><button className="primary-button" disabled={busy} onClick={async () => { setBusy(true); try { if (await save({ action: "import_entries", entries: preview })) { setPreview(null); setMessage("Import complete. Identical existing rows were skipped."); } } finally { setBusy(false); } }}>Confirm import</button><button className="outline-button" disabled={busy} onClick={() => setPreview(null)}>Cancel</button></div>}<p className="inline-status">{busy ? "Processing..." : message}</p></section>;
+  }}/></label>{preview && <div className="backup-preview"><h3>Import {preview.length} rows?</h3><p>Total listed: {money(preview.reduce((n, e) => n + e.amountCents, 0))}. Existing records will remain.</p><button className="primary-button" disabled={busy} onClick={async () => { setBusy(true); try { if (await save({ action: "import_entries", entries: preview })) { setPreview(null); setMessage("Import complete. Identical existing rows were skipped."); } } finally { setBusy(false); } }}><BusyLabel busy={busy} text="Importing…">Confirm import</BusyLabel></button><button className="outline-button" disabled={busy} onClick={() => setPreview(null)}>Cancel</button></div>}<p className="inline-status">{busy ? <><Spinner/> Processing…</> : message}</p></section>;
 }
