@@ -127,3 +127,6 @@ export const Home = make("home", "Home");
 export const History = make("history", "History");
 export const CircleUser = make("circle-user", "CircleUser");
 export const SettingsGear = make("settings", "SettingsGear");
+// Drawn for EvenFold in the Hairline style; not part of the Hairline set.
+export const FaceScan = make("face-id", "FaceScan");
+export const Fingerprint = make("fingerprint", "Fingerprint");

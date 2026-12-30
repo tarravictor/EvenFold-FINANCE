@@ -119,7 +119,7 @@ function Entries({ entries, onDelete, onEdit, onAdd, hideDate }: { hideDate?: bo
   })}{entries.length > 25 && <div className="pagination"><button className="icon-control" aria-label="Previous transactions" disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeft size={18}/></button><span>{current + 1} / {Math.ceil(entries.length / 25)}</span><button className="icon-control" aria-label="Next transactions" disabled={(current + 1) * 25 >= entries.length} onClick={() => setPage(current + 1)}><ChevronRight size={18}/></button></div>}</div>;
 }
 
-export default function Home({ welcome = false, accountName = "there", accountEmail, onAccount, onSignOut }: { welcome?: boolean; accountName?: string; accountEmail?: string; onAccount?: () => void; onSignOut?: () => void }) {
+export default function Home({ welcome = false, accountName = "there", accountEmail, onReady, onAccount, onSignOut }: { welcome?: boolean; onReady?: () => void; accountName?: string; accountEmail?: string; onAccount?: () => void; onSignOut?: () => void }) {
   const [planner, setPlanner] = useState<Planner>(emptyPlanner);
   const [weeklyBudgets, setWeeklyBudgets] = useState<Record<string, number>>({});
   const [weekStart, setWeekStart] = useState(currentWeekStart);
@@ -217,6 +217,8 @@ export default function Home({ welcome = false, accountName = "there", accountEm
   useEffect(() => { if (greetingPhase === "ready" && !loading) setGreetingPhase("full"); }, [greetingPhase, loading]);
   // Let the bar reach the end before the app opens.
   useEffect(() => { if (greetingPhase !== "full") return; const open = window.setTimeout(() => setGreetingPhase("done"), 320); return () => window.clearTimeout(open); }, [greetingPhase]);
+  // The app is on screen and the first-time tour is not in the way.
+  useEffect(() => { if (greetingPhase === "done" && !tourOpen && localStorage.getItem("evenfold-tour-v1")) onReady?.(); }, [greetingPhase, tourOpen, onReady]);
   const days = useMemo(() => weekDays(weekStart), [weekStart]);
   const today = todayInManila();
   useEffect(() => {
@@ -241,7 +243,7 @@ export default function Home({ welcome = false, accountName = "there", accountEm
   }, []);
   useEffect(() => { if (!editingEntry && !entryOpen) setDate(days.includes(todayInManila()) ? todayInManila() : days[0]); }, [days, editingEntry, entryOpen]);
   useEffect(() => { if (!localStorage.getItem("evenfold-tour-v1")) setTourOpen(true); }, []);
-  const closeTour = useCallback(() => { setTourOpen(false); localStorage.setItem("evenfold-tour-v1", "seen"); }, []);
+  const closeTour = useCallback(() => { localStorage.setItem("evenfold-tour-v1", "seen"); setTourOpen(false); }, []);
   useEffect(() => () => { if (reportLink) URL.revokeObjectURL(reportLink.url); }, [reportLink]);
   useEffect(() => { setReportLink(null); }, [weekStart, reportPeriod]);
 

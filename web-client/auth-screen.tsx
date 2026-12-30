@@ -5,6 +5,8 @@ import { NewPasswordField } from "./new-password-field";
 import { passwordOk } from "./password-strength";
 import { authErrorText, hasCode } from "./auth-errors";
 import { BusyLabel } from "../app/progress";
+import { BiometricIcon, usePasskeysAvailable } from "./passkey-panel";
+import { biometric, passkeyHere, type AuthCall } from "./passkeys";
 import { preference, setPreference } from "../app/device-settings";
 
 export type AuthMode = "sign-in" | "register" | "reset";
@@ -18,6 +20,8 @@ type Props = {
   /** A message from outside the form, such as an expired email link. */
   notice?: string;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Sign in with Face ID or fingerprint. The button shows only when the device and Supabase both allow it. */
+  passkeys: { call: AuthCall; signIn: () => Promise<void> };
   /** "confirm" means an email was sent; "exists" means the address already has a confirmed account. */
   signUp: (name: string, email: string, password: string) => Promise<"signed-in" | "confirm" | "exists">;
   sendReset: (email: string) => Promise<void>;
@@ -46,7 +50,7 @@ function Brand() {
   return <div className="signin-brand"><img src={`${base}app-icon.svg`} alt="" width={36} height={36}/><span>EvenFold <b>Finance</b></span></div>;
 }
 
-export function AuthScreen({ configured, notice, signIn, signUp, sendReset, resendConfirmation, emailLink, confirmEmail, leaveEmailLink }: Props) {
+export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendReset, resendConfirmation, emailLink, confirmEmail, leaveEmailLink }: Props) {
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -54,6 +58,10 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
   const [accepted, setAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [checkingFace, setCheckingFace] = useState(false);
+  const passkeysReady = usePasskeysAvailable(passkeys.call, configured);
+  // Used here before: it comes first and the password form becomes the second choice.
+  const faceFirst = passkeysReady && mode === "sign-in" && Boolean(passkeyHere());
   const [error, setError] = useState("");
   const [sent, setSent] = useState<null | "confirm" | "unconfirmed" | "reset">(null);
   const [resent, setResent] = useState(false);
@@ -101,6 +109,7 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
     setError("");
     try { await action(); } catch (e) { setError(authErrorText(e)); } finally { setBusy(false); }
   }
+  const useFace = async () => { setCheckingFace(true); await run(passkeys.signIn); setCheckingFace(false); };
   const resend = () => run(async () => { setResent(false); await resendConfirmation(email.trim()); setResent(true); setWait(resendWait); });
   function leave(next: AuthMode) { go(next); leaveEmailLink(); }
 
@@ -110,6 +119,10 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
   const alert = <p role="alert" className={error ? "signin-error" : "sr-only"}>{error}</p>;
   const resentNote = <p role="status" className={resent ? "signin-ok" : "sr-only"}>{resent ? "Sent. If this address is waiting to be confirmed, a new email arrives in a minute or two. Use the newest one; older links stop working." : ""}</p>;
   const resendLabel = busy ? <BusyLabel busy text="Sending…">{null}</BusyLabel> : wait ? `Send again in ${wait}s` : resent || sent === "confirm" ? "Send it again" : "Send a new confirmation email";
+
+  const faceButton = <button type="button" className={faceFirst ? "signin-primary signin-face" : "signin-secondary signin-face"} disabled={busy} onClick={() => void useFace()}>
+    <BusyLabel busy={checkingFace} text="Waiting for your device…"><span className="passkey-label"><BiometricIcon size={24}/> Sign in with {biometric}</span></BusyLabel>
+  </button>;
 
   const form = emailLink?.state === "confirm" ? <div className="signin-sent">
     <span className="signin-sent-icon"><ShieldCheck size={24}/></span>
@@ -158,6 +171,7 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
         </div>}
     <h1>{heading}</h1>
     <p className="signin-intro">{intro}</p>
+    {faceFirst && <>{error && alert}{faceButton}<p className="signin-or"><span>or use your password</span></p></>}
     <form className="signin-form" onSubmit={event => void submit(event)} noValidate={false}>
       {mode === "register" && <div className="signin-field">
         <label htmlFor={`${id}-name`}>Your name</label>
@@ -182,13 +196,14 @@ export function AuthScreen({ configured, notice, signIn, signUp, sendReset, rese
         <input type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)}/>
         <span>I have read the <button type="button" onClick={() => setLegal("privacy")}>Privacy</button> and agree to the <button type="button" onClick={() => setLegal("terms")}>Terms &amp; Conditions</button>.</span>
       </label>}
-      {alert}
+      {!(faceFirst && error) && alert}
       {!configured && <p className="signin-error">Accounts are not set up on this copy of the app yet.</p>}
       {/* The click also marks the password when the browser stops the form at an earlier empty field. */}
-      <button className="signin-primary" disabled={busy || !configured} onClick={() => setTried(true)}>
-        <BusyLabel busy={busy} text={mode === "register" ? "Creating your account…" : mode === "reset" ? "Sending link…" : "Signing in…"}>{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</BusyLabel>
+      <button className={faceFirst ? "signin-secondary" : "signin-primary"} disabled={busy || !configured} onClick={() => setTried(true)}>
+        <BusyLabel busy={busy && !checkingFace} text={mode === "register" ? "Creating your account…" : mode === "reset" ? "Sending link…" : "Signing in…"}>{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</BusyLabel>
       </button>
     </form>
+    {passkeysReady && mode === "sign-in" && !faceFirst && <><p className="signin-or"><span>or</span></p>{faceButton}</>}
     {mode !== "reset" && <p className="signin-switch">{mode === "sign-in"
       ? <>New to EvenFold? <button type="button" className="signin-link" onClick={() => go("register")}>Create an account</button></>
       : <>Already have an account? <button type="button" className="signin-link" onClick={() => go("sign-in")}>Sign in</button></>}</p>}
