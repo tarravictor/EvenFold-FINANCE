@@ -50,6 +50,10 @@ export function passkeysAvailable(call: AuthCall) {
 export const passkeyHere = () => preference("passkey");
 export function rememberPasskey(value: string) { try { setPreference("passkey", value); } catch { /* storage blocked: only the button order changes */ } }
 
+// Set when someone asks for it on the sign-in screen, so the offer appears even if they once chose "Not now".
+export const passkeySetupRequested = () => preference("passkey-setup") === "yes";
+export function requestPasskeySetup(on = true) { try { setPreference("passkey-setup", on ? "yes" : ""); } catch { /* storage blocked: the normal offer still applies */ } }
+
 const cancelled = (error: unknown) => error instanceof DOMException && ["NotAllowedError", "AbortError"].includes(error.name);
 
 export async function signInWithPasskey<T>(call: AuthCall): Promise<T> {
@@ -60,7 +64,7 @@ export async function signInWithPasskey<T>(call: AuthCall): Promise<T> {
     credential = await navigator.credentials.get({ publicKey: { ...request, challenge: bytes(request.challenge), allowCredentials: descriptors(request.allowCredentials) } }) as PublicKeyCredential | null;
   } catch (error) {
     // Browsers give the same answer for "cancelled" and "nothing saved here", on purpose.
-    if (cancelled(error)) throw new AuthError(passkeyHere() ? `${Biometric} did not finish. Try again, or use your password.` : `${Biometric} sign-in did not finish. If you have not turned it on yet, sign in with your password first, then turn it on in Account.`, "passkey_cancelled");
+    if (cancelled(error)) throw new AuthError(passkeyHere() ? `${Biometric} did not finish. Try again, or use your password.` : `${Biometric} sign-in did not finish. If it is not set up on this device, sign in with your password first, then turn it on.`, "passkey_cancelled");
     throw error;
   }
   if (!credential) throw new AuthError("Could not sign in that way. Use your password.");

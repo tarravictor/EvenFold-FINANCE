@@ -143,3 +143,6 @@
 :root[data-theme] .passkey-offer [data-slot=dialog-description]{margin:0 0 22px;font-size:15px;line-height:1.5;color:var(--v2-muted)!important}
 :root[data-theme] .passkey-offer .primary-button{width:100%;min-height:50px;font-size:16px}
 :root[data-theme] .passkey-later{width:100%;min-height:46px;margin-top:4px;border:0;background:none;color:var(--v2-muted);font-size:15px;font-weight:600}
+.signin-setup{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 14px;border-radius:12px;background:var(--v2-accent-soft);color:var(--v2-ink);font-size:14px;line-height:1.45}
+.signin-setup svg{flex:none;color:var(--v2-accent-text)}
+.signin-setup p{margin:0}

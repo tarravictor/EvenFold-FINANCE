@@ -6,7 +6,7 @@ import { notify, notifyError } from "../app/toast";
 import type { ConfirmTarget } from "../app/confirm-dialog";
 import { preference, setPreference } from "../app/device-settings";
 import { authErrorText } from "./auth-errors";
-import { addPasskey, Biometric, biometric, listPasskeys, passkeyHere, passkeysAvailable, rememberPasskey, removePasskey, usesFace, type AuthCall, type Passkey } from "./passkeys";
+import { addPasskey, Biometric, biometric, listPasskeys, passkeyHere, passkeysAvailable, passkeySetupRequested, rememberPasskey, requestPasskeySetup, removePasskey, usesFace, type AuthCall, type Passkey } from "./passkeys";
 
 export const BiometricIcon = usesFace ? FaceScan : Fingerprint;
 
@@ -71,7 +71,7 @@ export function PasskeyOffer({ call, token, owner, onClose }: { call: AuthCall; 
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
-    if (passkeyHere() || preference(answered)) { onClose(); return; }
+    if (passkeyHere() || (preference(answered) && !passkeySetupRequested())) { onClose(); return; }
     void passkeysAvailable(call).then(ready => {
       if (!active) return;
       // Never cover something else that is already open, such as a group invite.
@@ -79,7 +79,7 @@ export function PasskeyOffer({ call, token, owner, onClose }: { call: AuthCall; 
     });
     return () => { active = false; };
   }, []);
-  function finish() { try { setPreference(answered, "yes"); } catch { /* storage blocked: it may ask again */ } setOpen(false); onClose(); }
+  function finish() { requestPasskeySetup(false); try { setPreference(answered, "yes"); } catch { /* storage blocked: it may ask again */ } setOpen(false); onClose(); }
   return <Dialog open={open} onOpenChange={next => { if (!next && !busy) finish(); }}><DialogContent className="passkey-offer" showCloseButton={false}>
     <span className="passkey-badge"><BiometricIcon size={38}/></span>
     <DialogTitle>Skip the password next time?</DialogTitle>

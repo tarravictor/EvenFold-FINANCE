@@ -6,7 +6,7 @@ import { passwordOk } from "./password-strength";
 import { authErrorText, hasCode } from "./auth-errors";
 import { BusyLabel } from "../app/progress";
 import { BiometricIcon, usePasskeysAvailable } from "./passkey-panel";
-import { biometric, passkeyHere, type AuthCall } from "./passkeys";
+import { biometric, passkeyHere, requestPasskeySetup, type AuthCall } from "./passkeys";
 import { preference, setPreference } from "../app/device-settings";
 
 export type AuthMode = "sign-in" | "register" | "reset";
@@ -82,7 +82,7 @@ export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendR
     return () => clearTimeout(timer);
   }, [wait]);
 
-  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setResent(false); setShowPassword(false); setTried(false); }
+  function go(next: AuthMode) { setMode(next); setError(""); setSent(null); setResent(false); setShowPassword(false); setTried(false); setSettingUp(false); }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -110,6 +110,10 @@ export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendR
     try { await action(); } catch (e) { setError(authErrorText(e)); } finally { setBusy(false); }
   }
   const useFace = async () => { setCheckingFace(true); await run(passkeys.signIn); setCheckingFace(false); };
+  // Without a passkey here, iOS and others open a confusing "scan a QR code" sheet. So the first tap explains the setup instead.
+  const [settingUp, setSettingUp] = useState(false);
+  const emailInput = useRef<HTMLInputElement>(null);
+  function setUpFace() { setError(""); setSettingUp(true); requestPasskeySetup(); emailInput.current?.focus(); }
   const resend = () => run(async () => { setResent(false); await resendConfirmation(email.trim()); setResent(true); setWait(resendWait); });
   function leave(next: AuthMode) { go(next); leaveEmailLink(); }
 
@@ -120,8 +124,8 @@ export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendR
   const resentNote = <p role="status" className={resent ? "signin-ok" : "sr-only"}>{resent ? "Sent. If this address is waiting to be confirmed, a new email arrives in a minute or two. Use the newest one; older links stop working." : ""}</p>;
   const resendLabel = busy ? <BusyLabel busy text="Sending…">{null}</BusyLabel> : wait ? `Send again in ${wait}s` : resent || sent === "confirm" ? "Send it again" : "Send a new confirmation email";
 
-  const faceButton = <button type="button" className={faceFirst ? "signin-primary signin-face" : "signin-secondary signin-face"} disabled={busy} onClick={() => void useFace()}>
-    <BusyLabel busy={checkingFace} text="Waiting for your device…"><span className="passkey-label"><BiometricIcon size={24}/> Sign in with {biometric}</span></BusyLabel>
+  const faceButton = <button type="button" className={faceFirst ? "signin-primary signin-face" : "signin-secondary signin-face"} disabled={busy} onClick={() => { if (faceFirst) void useFace(); else setUpFace(); }}>
+    <BusyLabel busy={checkingFace} text="Waiting for your device…"><span className="passkey-label"><BiometricIcon size={24}/> {faceFirst ? "Sign in with" : "Set up"} {biometric}</span></BusyLabel>
   </button>;
 
   const form = emailLink?.state === "confirm" ? <div className="signin-sent">
@@ -171,6 +175,10 @@ export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendR
         </div>}
     <h1>{heading}</h1>
     <p className="signin-intro">{intro}</p>
+    {passkeysReady && settingUp && mode === "sign-in" && !faceFirst && <div className="signin-setup" role="status">
+      <BiometricIcon size={24}/>
+      <p><b>Sign in with your password this one time.</b> Then tap Turn on {biometric}, and you won’t need to type it here again.</p>
+    </div>}
     {faceFirst && <>{error && alert}{faceButton}<p className="signin-or"><span>or use your password</span></p></>}
     <form className="signin-form" onSubmit={event => void submit(event)} noValidate={false}>
       {mode === "register" && <div className="signin-field">
@@ -179,7 +187,7 @@ export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendR
       </div>}
       <div className="signin-field">
         <label htmlFor={`${id}-email`}>Email address</label>
-        <input id={`${id}-email`} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/>
+        <input ref={emailInput} id={`${id}-email`} autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/>
       </div>
       {mode === "register" && <NewPasswordField id={`${id}-password`} value={password} onChange={setPassword} showErrors={tried} personal={[name, email]} inputRef={passwordInput}/>}
       {mode === "sign-in" && <div className="signin-field">
@@ -203,7 +211,9 @@ export function AuthScreen({ configured, notice, signIn, passkeys, signUp, sendR
         <BusyLabel busy={busy && !checkingFace} text={mode === "register" ? "Creating your account…" : mode === "reset" ? "Sending link…" : "Signing in…"}>{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</BusyLabel>
       </button>
     </form>
-    {passkeysReady && mode === "sign-in" && !faceFirst && <><p className="signin-or"><span>or</span></p>{faceButton}</>}
+    {passkeysReady && mode === "sign-in" && !faceFirst && (settingUp
+      ? <p className="signin-switch">Already turned it on? <button type="button" className="signin-link" disabled={busy} onClick={() => void useFace()}>{checkingFace ? "Waiting for your device…" : `Use ${biometric} now`}</button></p>
+      : <><p className="signin-or"><span>or</span></p>{faceButton}</>)}
     {mode !== "reset" && <p className="signin-switch">{mode === "sign-in"
       ? <>New to EvenFold? <button type="button" className="signin-link" onClick={() => go("register")}>Create an account</button></>
       : <>Already have an account? <button type="button" className="signin-link" onClick={() => go("sign-in")}>Sign in</button></>}</p>}
