@@ -29,7 +29,7 @@ function entryAmount(s: Stored, p: Record<string, unknown>) {
   if (!p.currency || p.currency === "PHP") return { amountCents: source, source: undefined };
   if (typeof p.currency !== "string" || !["USD", "EUR", "JPY", "SGD", "AUD"].includes(p.currency)) throw new Error("Unsupported currency.");
   const rate = s.exchangeRates[p.currency as keyof Planner["exchangeRates"]];
-  if (!rate) throw new Error(`Set the PHP exchange rate for ${p.currency} in Settings first.`);
+  if (!rate) throw new Error(`There is no saved exchange rate for ${p.currency}. Enter the amount in PHP instead.`);
   const converted = Math.round(source * rate);
   if (converted < 1 || converted > 1000000000) throw new Error("Converted amount exceeds the supported range.");
   return { amountCents: converted, source: { currency: p.currency as "USD" | "EUR" | "JPY" | "SGD" | "AUD", amountCents: source, rate } };
@@ -41,27 +41,12 @@ function entryCategory(s: Stored, p: Record<string, unknown>) {
   const name = label(p.newCategory, "category");
   const known = [...baseNames, ...s.customCategories].find(x => x.toLocaleLowerCase() === name.toLocaleLowerCase());
   if (known) return known;
-  if (s.customCategories.length >= 50) throw new Error("You already have 50 custom categories. Remove one in Settings first.");
+  if (s.customCategories.length >= 50) throw new Error("You already have 50 custom categories. Choose one of those instead.");
   s.customCategories.push(name);
   return name;
 }
 function mutate(s: Stored, p: Record<string, unknown>) {
   switch (p.action) {
-    case "category_add": {
-      const name = label(p.name, "category");
-      if (s.customCategories.length >= 50 || [...s.customCategories, ...baseNames].some(x => x.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error("Choose a unique category (maximum 50 custom categories).");
-      s.customCategories.push(name); break;
-    }
-    case "category_delete": {
-      const name = label(p.name, "category");
-      if (s.entries.some(x => x.category === name) || s.recurring.some(x => x.category === name) || Object.values(s.categoryBudgets).some(row => row[name] !== undefined)) throw new Error("This category is in use. Move or remove its records first.");
-      s.customCategories = s.customCategories.filter(x => x !== name); break;
-    }
-    case "rate_save": {
-      const code = String(p.currency);
-      if (!["USD", "EUR", "JPY", "SGD", "AUD"].includes(code) || !Number.isFinite(Number(p.rate)) || Number(p.rate) <= 0 || Number(p.rate) > 100000) throw new Error("Enter a valid PHP exchange rate.");
-      s.exchangeRates[code as keyof Planner["exchangeRates"]] = Number(p.rate); break;
-    }
     case "import_entries": {
       if (!Array.isArray(p.entries) || p.entries.length > 5000) throw new Error("Import up to 5,000 rows.");
       const checked = backupSchema.parse({ ...empty(), entries: p.entries }).entries;
