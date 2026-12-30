@@ -44,7 +44,7 @@ const highlights: { icon: AppIcon; title: string; text: string }[] = [
 ];
 
 const collected: Item[] = [
-  { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase." },
+  { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase. If you turn on Face ID or fingerprint sign-in, Supabase stores a public key for it. Your face or fingerprint stays on your device and is never sent to us." },
   { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
   { icon: Users, title: "Groups, if you use them", text: "Your display name and groups, plus the shared expenses, payments and goals added to a group. If you used the earlier Friends feature, your friend code and connections are still stored." },
   { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
@@ -172,7 +172,7 @@ export function LegalDialog({ topic, onClose }: { topic: LegalTopic; onClose: ()
     <DialogContent className="legal-dialog">
       <DialogHeader className="legal-head">
         <span className="legal-badge">{privacy ? <ShieldCheck size={24}/> : <FileText size={24}/>}</span>
-        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 29, 2026</DialogDescription></div>
+        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 30, 2026</DialogDescription></div>
       </DialogHeader>
       <div key={title} className="legal-copy" role="region" aria-label={title} tabIndex={0}>{privacy ? <Privacy/> : <Terms onPrivacy={() => setFromTerms(true)}/>}</div>
     </DialogContent>

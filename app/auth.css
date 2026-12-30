@@ -117,3 +117,29 @@
   .signin-side-foot{margin:0;font-size:13px;color:var(--v2-muted)}
 }
 @media(prefers-reduced-motion:no-preference){:root[data-theme] .signin-tabs button{transition:background .15s,color .15s}}
+
+/* ---------- Face ID and fingerprint sign-in ---------- */
+.passkey-label{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;gap:10px}
+.passkey-label svg{flex:none;stroke-width:1.5!important}
+:root[data-theme] .signin-secondary{width:100%;min-height:50px;border:1px solid var(--v2-line);border-radius:12px;background:var(--v2-surface);color:var(--v2-ink);font-size:16px;font-weight:600}
+:root[data-theme] .signin-secondary:hover:not(:disabled){background:var(--v2-surface-2)}
+:root[data-theme] .signin-secondary:disabled{opacity:.45;cursor:not-allowed}
+:root[data-theme] .signin-primary.signin-face{min-height:56px;margin-top:0}
+.signin-panel>.signin-error{margin-bottom:12px}
+.signin-or{display:flex;align-items:center;gap:12px;margin:18px 0;font-size:13px;color:var(--v2-muted)}
+.signin-or::before,.signin-or::after{content:"";flex:1;height:1px;background:var(--v2-line)}
+.passkeys p{margin:0;font-size:14px;line-height:1.5;color:var(--v2-muted)}
+.passkeys ul{list-style:none;margin:0;padding:0}
+.passkeys li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--v2-line)}
+.passkeys li:first-child{border-top:0}
+.passkeys li>svg{flex:none;color:var(--v2-accent-text)}
+.passkeys li>div{flex:1;min-width:0;display:grid;gap:2px;font-size:14px;color:var(--v2-ink)}
+.passkeys li strong{overflow-wrap:anywhere}
+.passkeys li small{font-size:13px;color:var(--v2-muted)}
+.passkeys li button{flex:none}
+:root[data-theme] .passkey-offer{width:min(92vw,380px);display:flex;flex-direction:column;align-items:center;gap:0;padding:28px 24px 16px;border-radius:24px;text-align:center}
+.passkey-badge{display:grid;place-items:center;width:76px;height:76px;border-radius:22px;background:var(--v2-accent-soft);color:var(--v2-accent-text)}
+.passkey-offer [data-slot=dialog-title]{margin:18px 0 8px;font-family:var(--font-head);font-size:22px;line-height:1.2}
+:root[data-theme] .passkey-offer [data-slot=dialog-description]{margin:0 0 22px;font-size:15px;line-height:1.5;color:var(--v2-muted)!important}
+:root[data-theme] .passkey-offer .primary-button{width:100%;min-height:50px;font-size:16px}
+:root[data-theme] .passkey-later{width:100%;min-height:46px;margin-top:4px;border:0;background:none;color:var(--v2-muted);font-size:15px;font-weight:600}

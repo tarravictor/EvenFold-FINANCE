@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Home from "../app/page";
 import { AuthScreen, type EmailLink } from "./auth-screen";
@@ -29,6 +29,8 @@ import { offlineStore } from "../app/offline-store";
 import { preference } from "../app/device-settings";
 import { Loader } from "../app/loader";
 import { BusyLabel } from "../app/progress";
+import { passkeyHere, rememberPasskey, signInWithPasskey } from "./passkeys";
+import { PasskeyOffer, PasskeySection } from "./passkey-panel";
 import { rememberInvite } from "../app/pending-invite";
 
 document.documentElement.dataset.theme = preference("theme", "light") === "dark" ? "dark" : "light";
@@ -68,20 +70,21 @@ function displayName(user?: SessionUser) {
 
 const retryDelay = 15000;
 
-async function auth(path: string, body: unknown, token?: string): Promise<Session> {
+async function authRequest<T>(path: string, { method = "GET", body, token }: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
   if (!url || !key) throw new Error("Supabase connection is not configured yet.");
   const response = await fetch(`${url.replace(/\/$/, "")}/auth/v1/${path}`, {
-    method: "POST",
+    method,
     headers: { apikey: key, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const result = await response.json().catch(() => ({})) as Session & { msg?: string; error_code?: string; error_description?: string; message?: string };
+  const result = await response.json().catch(() => ({})) as T & { msg?: string; error_code?: string; error_description?: string; message?: string };
   if (!response.ok) {
     const text = result.msg || result.error_description || result.message || "Authentication failed.";
     throw new ([400, 401, 403, 404].includes(response.status) ? AuthRejected : AuthError)(text, result.error_code);
   }
   return result;
 }
+const auth = (path: string, body: unknown, token?: string) => authRequest<Session>(path, { method: "POST", body, token });
 
 async function updateAccount(token: string, body: Record<string, unknown>) {
   if (!url || !key) throw new Error("Supabase connection is not configured yet.");
@@ -113,6 +116,9 @@ function App() {
   const [checking, setChecking] = useState(true);
   // True right after signing in, so the loader greets the person while their records arrive.
   const [justSignedIn, setJustSignedIn] = useState(false);
+  // Offer Face ID or fingerprint after a password sign-in, once the app is on screen.
+  const [offerPasskey, setOfferPasskey] = useState(false);
+  const [homeReady, setHomeReady] = useState(false);
   const [message, setMessage] = useState("");
   const [emailLink, setEmailLink] = useState<EmailLink | null>(null);
   const [refreshTry, setRefreshTry] = useState(0);
@@ -125,6 +131,8 @@ function App() {
   const [accountBusy, setAccountBusy] = useState<"profile" | "password" | "delete" | null>(null);
   const [accountConfirm, setAccountConfirm] = useState<ConfirmTarget | null>(null);
   const name = useMemo(() => displayName(session?.user), [session]);
+
+  const onHomeReady = useCallback(() => setHomeReady(true), []);
 
   function save(value: Session | null) {
     const previousOwner = window.EVENFOLD_USER;
@@ -224,8 +232,23 @@ function App() {
     setMessage("");
     const result = await auth("token?grant_type=password", { email, password });
     setJustSignedIn(true);
+    setOfferPasskey(true);
     save({ ...result, expires_at: expiry(result) });
     notify("Signed in");
+  }
+
+  async function signInWithFace() {
+    setMessage("");
+    try {
+      const result = await signInWithPasskey<Session>(authRequest);
+      if (!passkeyHere()) rememberPasskey("yes");
+      setJustSignedIn(true);
+      save({ ...result, expires_at: expiry(result) });
+      notify("Signed in");
+    } catch (error) {
+      if (hasCode(error, "webauthn_credential_not_found")) rememberPasskey("");
+      throw error;
+    }
   }
 
   async function signUp(fullName: string, email: string, password: string) {
@@ -258,6 +281,7 @@ function App() {
       clearEmailLink();
       setJustSignedIn(true);
       save({ ...result, expires_at: expiry(result) });
+      setOfferPasskey(true);
       notify("Email confirmed", { detail: "Welcome to EvenFold." });
     } catch (error) {
       if (!hasCode(error, "otp_expired")) throw error;
@@ -280,6 +304,7 @@ function App() {
   async function signOut() {
     const token = session?.access_token;
     save(null);
+    setOfferPasskey(false); setHomeReady(false);
     notify("Signed out");
     if (token) await auth("logout", {}, token).catch(() => {});
   }
@@ -359,8 +384,8 @@ function App() {
   function screen() {
   if (checking) return <Loader/>;
   if (session) return <>
-    <Home key={session.user?.id || "session"} welcome={justSignedIn} accountName={name} accountEmail={session.user?.email} onAccount={() => setAccountOpen(true)} onSignOut={() => void signOut()}/>
-    <Dialog open={accountOpen} onOpenChange={setAccountOpen}><DialogContent className="account-dialog"><DialogHeader><DialogTitle>Account settings</DialogTitle><DialogDescription>Edit your profile, update your password, or delete your account.</DialogDescription></DialogHeader>
+    <Home key={session.user?.id || "session"} welcome={justSignedIn} accountName={name} accountEmail={session.user?.email} onReady={onHomeReady} onAccount={() => setAccountOpen(true)} onSignOut={() => void signOut()}/>
+    <Dialog open={accountOpen} onOpenChange={setAccountOpen}><DialogContent className="account-dialog"><DialogHeader><DialogTitle>Account settings</DialogTitle><DialogDescription>Edit your profile, update how you sign in, or delete your account.</DialogDescription></DialogHeader>
       <form className="form-grid account-section" onSubmit={saveProfile}>
         <h3>Edit information</h3>
         <label>Display name<input required maxLength={80} value={profileName} onChange={event => setProfileName(event.target.value)} placeholder="Your name"/></label>
@@ -372,6 +397,7 @@ function App() {
         <label>New password<input type="password" minLength={12} value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 12 characters"/></label>
         <button className="outline-button submit-button" disabled={!!accountBusy || !newPassword}><BusyLabel busy={accountBusy === "password"} text="Updating…">Update password</BusyLabel></button>
       </form>
+      <PasskeySection call={authRequest} token={session.access_token} confirm={setAccountConfirm}/>
       <div className="account-section danger-zone">
         <h3>Delete account</h3>
         <p>This permanently deletes your EvenFold account and the finance data linked to it. This cannot be undone.</p>
@@ -380,10 +406,11 @@ function App() {
       </div>
       {accountMessage && <p className="auth-message" role="status">{accountMessage}</p>}
     </DialogContent></Dialog>
+    {offerPasskey && homeReady && <PasskeyOffer call={authRequest} token={session.access_token} owner={session.user?.id || "me"} onClose={() => setOfferPasskey(false)}/>}
     <ConfirmDialog target={accountConfirm} busy={!!accountBusy} onClose={() => setAccountConfirm(null)}/>
   </>;
 
-  return <AuthScreen configured={Boolean(url && key)} notice={message} signIn={signIn} signUp={signUp} sendReset={sendReset} resendConfirmation={resendConfirmation} emailLink={emailLink} confirmEmail={confirmEmail} leaveEmailLink={leaveEmailLink}/>;
+  return <AuthScreen configured={Boolean(url && key)} notice={message} signIn={signIn} passkeys={{ call: authRequest, signIn: signInWithFace }} signUp={signUp} sendReset={sendReset} resendConfirmation={resendConfirmation} emailLink={emailLink} confirmEmail={confirmEmail} leaveEmailLink={leaveEmailLink}/>;
   }
 }
 
