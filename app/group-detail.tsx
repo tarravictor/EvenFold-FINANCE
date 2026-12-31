@@ -7,7 +7,7 @@ import { usePhotos } from "./profile-photos";
 import { Avatar, Confetti, ExpenseIcon, GroupTable, memberPeople, type Person } from "./group-fun";
 import { notifyError, startWork } from "./toast";
 import { BusyLabel, SkeletonRows } from "./progress";
-import { ArrowLeft, Briefcase, Check, QrCode, Copy, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
+import { ArrowLeft, Briefcase, Check, ChevronDown, QrCode, Copy, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { dayLabel, money, todayInManila } from "./finance-utils";
@@ -23,9 +23,9 @@ const iconLabel: Record<GroupIcon, string> = { users: "Friends", home: "Home", p
 const roleLabel: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member" };
 const toCents = (value: string) => Math.round(Number(value) * 100);
 
-function GroupGlyph({ icon, size }: { icon: GroupIcon; size: number }) { const Glyph = iconFor[icon] ?? Users; return <Glyph size={size}/>; }
 export function GroupIcon({ icon, size = 20 }: { icon: GroupIcon; size?: number }) {
-  return <span className="fg-ring" aria-hidden="true"><GroupGlyph icon={icon} size={size}/></span>;
+  const Glyph = iconFor[icon] ?? Users;
+  return <span className="fg-ring" aria-hidden="true"><Glyph size={size}/></span>;
 }
 
 export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNotice }: { circle: Circle; userId?: string; onBack: () => void; onChanged: () => Promise<void>; onConfirm: Confirm; onNotice: (message: string) => void }) {
@@ -37,8 +37,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
   const [proof, setProof] = useState<GroupSettlement | null>(null);
   const [qr, setQr] = useState("");
   const [goalMove, setGoalMove] = useState<{ id: string; name: string; sign: 1 | -1 } | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [payer, setPayer] = useState("");
+  const [openExpense, setOpenExpense] = useState("");
   const [party, setParty] = useState(0);
   const members = circle.circle_members;
   const photos = usePhotos();
@@ -97,7 +96,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
       <GroupIcon icon={circle.icon}/>
       <div className="fg-detail-title"><h2>{circle.name}</h2><p>{members.length} {members.length === 1 ? "person" : "people"} · You are {roleLabel[myRole].toLowerCase()}</p></div>
       <div className="fg-head-actions">
-        <button type="button" className="primary-button" onClick={() => { setPayer(""); setDialog("expense"); }} disabled={!userId}><Plus size={17}/> Add expense</button>
+        <button type="button" className="primary-button" onClick={() => setDialog("expense")} disabled={!userId}><Plus size={17}/> Add expense</button>
         <button type="button" className="outline-button" onClick={() => openSettle()}><HandCoins size={17}/> Settle up</button>
         <button type="button" className="outline-button" onClick={() => void share()}><Share2 size={17}/> Invite</button>
         {canManage && <button type="button" className="outline-button" onClick={() => setDialog("manage")}><Settings2 size={17}/> Manage</button>}
@@ -106,20 +105,19 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
     {error && <div className="error-banner" role="alert">{error}</div>}
 
     <section className="dash-card fg-money" aria-label="Balances in this group">
-      <GroupTable icon={<GroupGlyph icon={circle.icon} size={26}/>} expenses={detail ? detail.expenses : null} members={members} people={people} transfers={detail ? transfers : null} userId={userId} name={name} picked={picked} onPick={setPicked} onInvite={() => void share()} onAddFor={id => { setPayer(id); setDialog("expense"); }}/>
       <div className="fg-money-side">
-        <div className="fg-balance">
-          <span className="mini-label">YOUR BALANCE</span>
-          {!detail ? <SkeletonRows rows={1} label="Loading your balance"/> : mine === 0 ? <p className="fg-big">All settled</p> : mine > 0 ? <p className="fg-big fg-pos">You are owed {money(mine)}</p> : <p className="fg-big fg-neg">You owe {money(-mine)}</p>}
-        </div>
-        <h3 id="fg-owes">Who owes whom</h3>
-        {!detail ? <SkeletonRows rows={2}/> : transfers.length === 0 ? <p className="circle-quiet">Everyone is even.</p> : <ul className="fg-list" aria-labelledby="fg-owes">{transfers.map(t => <li key={`${t.from}-${t.to}`} className="fg-row fg-owe" data-dim={(!!picked && t.from !== picked && t.to !== picked) || undefined}>
+        <h3>You and the group</h3>
+        {transfers.some(t => (t.from === userId && people[t.to]) || (t.to === userId && people[t.from])) && <p className="fg-note">Tap a person to record a payment.</p>}
+        <GroupTable members={members} people={people} transfers={detail ? transfers : null} balance={mine} userId={userId} name={name} onSettle={t => openSettle(t.from, t.to, t.amount)} onInvite={() => void share()}/>
+      </div>
+      <div className="fg-money-side">
+        <h3 id="fg-owes">How to settle up</h3>
+        {!detail ? <SkeletonRows rows={2} label="Loading balances"/> : transfers.length === 0 ? <p className="circle-quiet">Everyone is even.</p> : <><p className="fg-note">These payments make everyone even.</p><ul className="fg-list" aria-labelledby="fg-owes">{[...transfers].sort((a, b) => Number(b.from === userId || b.to === userId) - Number(a.from === userId || a.to === userId)).map(t => <li key={`${t.from}-${t.to}`} className="fg-row fg-owe">
           <Avatar person={people[t.from]} size={36}/>
           <span className="fg-grow"><span><strong>{name(t.from)}</strong> {t.from === userId ? "pay" : "pays"} <strong>{t.to === userId ? "you" : name(t.to)}</strong></span></span>
           <span className="fg-amount">{money(t.amount)}</span>
           {userId && (t.from === userId || t.to === userId) && <button type="button" className="outline-button fg-small" onClick={() => openSettle(t.from, t.to, t.amount)}>Record payment</button>}
-        </li>)}</ul>}
-        {transfers.length > 0 && <p className="fg-note">Suggested payments that settle everyone.</p>}
+        </li>)}</ul></>}
       </div>
     </section>
 
@@ -147,11 +145,17 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
         const idx = userId ? e.split_among.indexOf(userId) : -1;
         const share = idx >= 0 ? evenSplit(e.amount_cents, e.split_among.length)[idx] : 0;
         const canDelete = canManage || e.created_by === userId;
-        return <li key={e.id} className="fg-row fg-expense">
-          <span className="dash-cat-icon" aria-hidden="true"><ExpenseIcon title={e.title}/></span>
-          <span className="fg-grow"><strong>{e.title}</strong><small>{dayLabel(e.spent_on, { month: "short", day: "numeric" })} · {name(e.paid_by)} paid · split {e.split_among.length} {e.split_among.length === 1 ? "way" : "ways"}{share ? ` · your share ${money(share)}` : ""}</small></span>
-          <span className="fg-amount">{money(e.amount_cents)}</span>
-          {canDelete && <button type="button" className="icon-control" aria-label={`Remove ${e.title}`} onClick={() => onConfirm({ title: `Remove ${e.title}?`, detail: "Balances update for everyone in the group.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => deleteGroupExpense(e.id), "Expense removed", "Removing expense…") })}><Trash2 size={16}/></button>}
+        const open = openExpense === e.id;
+        return <li key={e.id} className="fg-bill">
+          <button type="button" className="fg-more" aria-expanded={open} onClick={() => setOpenExpense(open ? "" : e.id)}>
+            <span className="dash-cat-icon" aria-hidden="true"><ExpenseIcon title={e.title}/></span>
+            <span className="fg-more-text"><strong>{e.title}</strong> <small>{name(e.paid_by)} paid · {dayLabel(e.spent_on, { month: "short", day: "numeric" })}</small></span>
+            <span className="fg-more-cost"><strong>{money(e.amount_cents)}</strong> <small>{share ? `your share ${money(share)}` : "not shared with you"}</small></span>
+            <ChevronDown size={18}/>
+          </button>
+          {open && <div className="fg-shares"><p>{e.split_among.length === 1 ? "Only for" : `Split equally between ${e.split_among.length} people`}</p><ul>{evenSplit(e.amount_cents, e.split_among.length).map((cents, i) => <li key={e.split_among[i]}><Avatar person={people[e.split_among[i]]} size={28}/><span>{name(e.split_among[i])}</span><strong>{money(cents)}</strong></li>)}</ul>
+            {canDelete && <button type="button" className="outline-button fg-small" onClick={() => onConfirm({ title: `Remove ${e.title}?`, detail: "Balances update for everyone in the group.", confirmLabel: "Remove", tone: "danger", onConfirm: () => run(() => deleteGroupExpense(e.id), "Expense removed", "Removing expense…") })}><Trash2 size={16}/> Remove {e.title}</button>}
+          </div>}
         </li>;
       })}</ul>}
     </section>
@@ -189,7 +193,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
 
     {party > 0 && <Confetti key={party} onDone={endParty}/>}
     {qr && <Dialog open onOpenChange={open => { if (!open) setQr(""); }}><DialogContent className="fg-qr-dialog"><DialogHeader><DialogTitle>Scan to join {circle.name}</DialogTitle><DialogDescription>Or enter the code {circle.code}.</DialogDescription></DialogHeader><img className="fg-qr" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} alt={`QR code to join ${circle.name}`} width={220} height={220}/></DialogContent></Dialog>}
-    {dialog === "expense" && userId && <ExpenseDialog circle={circle} people={people} payer={payer || userId} userId={userId} busy={busy} onClose={() => setDialog(null)} onSave={(title, cents, paidBy, split, date) => run(() => addGroupExpense(circle.id, title, cents, paidBy, split, date), "Expense added").then(ok => { if (ok) setDialog(null); })}/>}
+    {dialog === "expense" && userId && <ExpenseDialog circle={circle} people={people} userId={userId} busy={busy} onClose={() => setDialog(null)} onSave={(title, cents, paidBy, split, date) => run(() => addGroupExpense(circle.id, title, cents, paidBy, split, date), "Expense added").then(ok => { if (ok) setDialog(null); })}/>}
     {dialog === "settle" && <PaymentDialog start={settle} members={members} userId={userId} busy={busy} name={name} onClose={() => setDialog(null)} onSave={(pay, method, proof) => void run(() => recordPayment(circle.id, pay.from, pay.to, toCents(pay.amount), method, proof), "Payment recorded").then(ok => { if (ok) setDialog(null); })}/>}
     {proof && <ProofDialog payment={proof} title={`${paidLine(proof)} · ${money(proof.amount_cents)} · ${dateTime(proof.created_at)}`} onClose={() => setProof(null)}/>}
     {dialog === "goal" && <GoalDialog busy={busy} onClose={() => setDialog(null)} onSave={(goalName, cents, due) => run(() => addGroupGoal(circle.id, goalName, cents, due), "Goal added").then(ok => { if (ok) setDialog(null); })}/>}
@@ -211,10 +215,10 @@ function MemberLine({ member, person, you, balance }: { member: Member; person?:
   </li>;
 }
 
-function ExpenseDialog({ circle, people, payer, userId, busy, onClose, onSave }: { circle: Circle; people: Record<string, Person>; payer: string; userId: string; busy: boolean; onClose: () => void; onSave: (title: string, cents: number, paidBy: string, split: string[], date: string) => void }) {
+function ExpenseDialog({ circle, people, userId, busy, onClose, onSave }: { circle: Circle; people: Record<string, Person>; userId: string; busy: boolean; onClose: () => void; onSave: (title: string, cents: number, paidBy: string, split: string[], date: string) => void }) {
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [paidBy, setPaidBy] = useState(payer);
+  const [paidBy, setPaidBy] = useState(userId);
   const [date, setDate] = useState(todayInManila());
   const [split, setSplit] = useState<string[]>(circle.circle_members.map(m => m.user_id));
   const cents = toCents(amount) || 0;
