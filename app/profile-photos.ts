@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 // The picture each person sets in Account settings. Loaded for you and the people in your groups, and kept in memory
 // only, so nothing about other people stays on the device. Needs supabase/migrations/20261231000000_profile_photos.sql;
-// until that is applied `ready` stays false, the Account section stays hidden and everyone keeps their character.
+// until that is applied `ready` stays false, the Account section stays hidden and everyone shows as an initial.
 
 export type Photos = Record<string, string>;
 type Row = { user_id: string; updated_at: string };
@@ -46,7 +46,7 @@ export async function refreshPhotos(owner?: string) {
       for (const row of images) versions[row.user_id] = row.updated_at;
       set({ ready: true, photos: { ...state.photos, ...Object.fromEntries(images.map(row => [row.user_id, `data:image/jpeg;base64,${row.image}`])) } });
     }
-  } catch { /* Not set up yet, or offline: people keep their characters. */ }
+  } catch { /* Not set up yet, or offline: people keep their initials. */ }
 }
 
 /** Saves your photo (a JPEG data URL), or removes it with null. */

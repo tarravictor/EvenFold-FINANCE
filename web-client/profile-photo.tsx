@@ -61,7 +61,7 @@ export function PhotoSection({ owner, name, confirm }: { owner: string; name: st
           <div className="photo-buttons"><button type="button" className="primary-button" disabled={busy} onClick={() => void save()}><BusyLabel busy={busy} text="Saving…">Save photo</BusyLabel></button><button type="button" className="outline-button" disabled={busy} onClick={() => setPicture(null)}>Cancel</button></div>
         </> : <>
           <p>People in your groups see this next to your name.</p>
-          <div className="photo-buttons"><button type="button" className="outline-button" disabled={busy} onClick={() => input.current?.click()}><FileImage size={18}/> {current ? "Change photo" : "Choose photo"}</button>{current && <button type="button" className="outline-button" disabled={busy} onClick={() => confirm({ title: "Remove your photo?", detail: "Your groups will see your character instead.", confirmLabel: "Remove photo", tone: "danger", onConfirm: remove })}><Trash2 size={18}/> Remove</button>}</div>
+          <div className="photo-buttons"><button type="button" className="outline-button" disabled={busy} onClick={() => input.current?.click()}><FileImage size={18}/> {current ? "Change photo" : "Choose photo"}</button>{current && <button type="button" className="outline-button" disabled={busy} onClick={() => confirm({ title: "Remove your photo?", detail: "Your groups will see your initial instead.", confirmLabel: "Remove photo", tone: "danger", onConfirm: remove })}><Trash2 size={18}/> Remove</button>}</div>
         </>}
       </div>
     </div>
