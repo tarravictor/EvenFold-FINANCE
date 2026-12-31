@@ -2,7 +2,7 @@ export type Entry = { id: string; date: string; kind: "expense" | "loan"; descri
 export type GroupShare = { id: string; splitId: string; name: string; amountCents: number; paid: number };
 export type GroupSplit = { id: string; date: string; title: string; totalCents: number; payer: string; shares: GroupShare[] };
 export type Bill = { id: string; name: string; amountCents: number; dueDate: string; paid: number };
-export type Goal = { id: string; name: string; targetCents: number; savedCents: number; dueDate?: string };
+export type Goal = { id: string; name: string; targetCents: number; savedCents: number; dueDate?: string; icon?: string };
 export const money = (cents: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(cents / 100);
 export function addDays(date: string, count: number) {
   const value = new Date(`${date}T12:00:00Z`);

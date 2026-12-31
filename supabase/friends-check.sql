@@ -16,6 +16,10 @@ select item, case when ok then 'yes' else 'MISSING' end as ready from (values
   ('payment method (payment_proof)',       exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'group_settlements' and column_name = 'method')),
   ('record_payment function (payment_proof)', to_regprocedure('public.record_payment(uuid, uuid, uuid, integer, text, text)') is not null),
   ('private payment proofs (payment_proof)', exists (select 1 from pg_class where oid = to_regclass('public.group_payment_proofs') and relrowsecurity)),
+  ('private profile photos (profile_photos)', exists (select 1 from pg_class where oid = to_regclass('public.profile_photos') and relrowsecurity)),
+  ('set_profile_photo function (profile_photos)', to_regprocedure('public.set_profile_photo(text)') is not null),
+  ('goal and payment icons (icons_and_gcash)', to_regclass('public.group_settle_icons') is not null and to_regprocedure('public.set_group_goal_icon(uuid, text)') is not null),
+  ('private GCash numbers (icons_and_gcash)', exists (select 1 from pg_class where oid = to_regclass('public.payment_details') and relrowsecurity)),
   ('row level security on every table',    (select count(*) = 9 from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
         and c.relname in ('circles', 'circle_members', 'group_expenses', 'group_settlements', 'group_goals', 'group_activity', 'friend_codes', 'connections', 'shared_status')))

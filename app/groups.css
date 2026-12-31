@@ -1,0 +1,165 @@
+/* Groups: people around a table. Same surfaces, lines and icons as the rest of the app; mint marks what is selected or moving. */
+.who{flex:none;display:grid;place-items:center;width:var(--who);height:var(--who);overflow:hidden;border:1px solid var(--v2-line);border-radius:50%;background:var(--v2-surface-2);color:var(--v2-ink);font-size:calc(var(--who)*.38);line-height:1;font-weight:700}
+.who img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ---------- Profile photo ---------- */
+:root[data-theme] :is(.avatar,.side-avatar){overflow:hidden}
+:is(.avatar,.side-avatar) img{display:block;width:100%;height:100%;object-fit:cover}
+:root[data-theme] .avatar:has(img){padding:0}
+.photo-row{display:flex;align-items:center;gap:20px}
+.photo-preview{flex:none;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;object-fit:cover;background:var(--v2-surface-2);border:1px solid var(--v2-line);font-size:40px;font-weight:700}
+canvas.photo-preview{width:160px;height:160px;cursor:grab;touch-action:none}
+canvas.photo-preview:active{cursor:grabbing}
+canvas.photo-preview:focus-visible{outline:3px solid var(--v2-ink);outline-offset:3px}
+.photo-side{display:grid;gap:12px;min-width:0;flex:1}
+:root[data-theme] .photo-side p{margin:0}
+:root[data-theme] .photo-side input[type=range]{width:100%;min-height:28px;padding:0;border:0;background:none;accent-color:var(--v2-accent-text)}
+.photo-buttons{display:flex;flex-wrap:wrap;gap:8px}
+:root[data-theme] .photo-buttons button{width:auto;margin:0;flex:none}
+@media(max-width:480px){.photo-row:has(canvas){flex-direction:column;align-items:stretch}.photo-row canvas{align-self:center}}
+
+/* ---------- Group cards ---------- */
+:root[data-theme] .fg-groups{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--gap)}
+:root[data-theme] button.fg-group{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px 14px;width:100%;height:100%;transition:border-color .2s ease}
+:root[data-theme] .fg-group strong{font-size:17px;line-height:24px}
+:root[data-theme] .fg-group .fg-stack{display:flex;grid-column:1/-1;grid-row:2;align-items:center}
+.fg-group .fg-stack .who{margin-right:-8px;box-shadow:0 0 0 2px var(--v2-surface)}
+.fg-group .fg-stack b{margin-left:16px;font-size:13px;font-weight:600;color:var(--v2-muted)}
+.fg-group>svg{color:var(--v2-muted)}
+
+/* ---------- The table: your total in the middle, each person around it ---------- */
+:root[data-theme] .fg .fg-money{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap) 48px;align-items:start}
+.fg-money-side{min-width:0}
+:root[data-theme] .fg-money-side h3{margin:0}
+.fg-money-side>.fg-note{margin:4px 0 8px}
+.group-table{display:grid;justify-items:center;gap:12px;min-width:0;padding-top:12px}
+.table-stage{position:relative;width:100%;max-width:380px}
+.table-top{position:absolute;translate:-50% -50%;display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--v2-line);border-radius:50%;background:var(--v2-surface-2);text-align:center}
+:root[data-theme] .fg .table-top p{display:grid;gap:2px;margin:0;letter-spacing:0}
+.table-top>:not(p){width:70%}
+.table-top span{font-size:14px;line-height:20px;color:var(--v2-muted)}
+:root[data-theme] .table-top strong{color:inherit;font-size:21px;line-height:28px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+:root[data-theme] .table-top strong[data-long]{font-size:16px}
+:root[data-theme] .table-top .fg-big{font-size:18px;line-height:24px;font-weight:700}
+.fg-neg{color:var(--v2-danger)}
+:root[data-theme] .fg .seat{position:absolute;display:grid;justify-items:center;width:100px;min-height:0;padding:0;border:0;border-radius:16px;background:none;color:var(--v2-ink);font:inherit;text-align:center;transform:translateX(-50%);-webkit-tap-highlight-color:transparent}
+:root[data-theme] .fg button.seat{cursor:pointer}
+.seat>.who{transition:box-shadow .2s ease;box-shadow:0 0 0 3px var(--v2-surface)}
+@media(hover:hover){button.seat:hover>.who{box-shadow:0 0 0 2px var(--v2-surface),0 0 0 4px var(--v2-accent)}}
+:root[data-theme] .seat:focus-visible{outline:3px solid var(--v2-ink);outline-offset:3px}
+:root[data-theme] .seat strong{max-width:100%;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:19px;font-weight:650}
+:root[data-theme] .seat small{font-size:12px;line-height:16px;white-space:nowrap}
+:root[data-theme] .seat b.fg-pos{color:var(--v2-accent-text)}
+:root[data-theme] .seat b.fg-neg{color:var(--v2-danger)}
+:root[data-theme] .seat b{font-size:14px;line-height:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.seat-empty i{display:grid;place-items:center;width:56px;height:56px;border:1px dashed var(--v2-subtle);border-radius:50%;background:var(--v2-surface);color:var(--v2-muted)}
+.seat-empty:hover i{border-color:var(--v2-accent-text);color:var(--v2-accent-text)}
+:root[data-theme] .fg .dash-card .fg-owe .fg-grow :is(span,strong){display:inline}
+
+/* ---------- Tap an expense to see who shared it ---------- */
+:root[data-theme] .fg .fg-more{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;min-height:0;padding:12px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+:root[data-theme] .fg .fg-more:focus-visible{outline:2px solid var(--v2-ink);outline-offset:2px}
+:root[data-theme] .fg .fg-more .dash-cat-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px}
+:root[data-theme] .fg .dash-card li.fg-bill{padding:0}
+.fg-more-text,.fg-more-cost{display:grid;gap:2px;min-width:0}
+.fg-more-text strong{overflow-wrap:anywhere}
+.fg-more-cost{justify-items:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fg-more small{font-size:13px}
+.fg-more>svg{color:var(--v2-muted);transition:rotate .2s ease}
+.fg-more[aria-expanded=true]>svg{rotate:180deg}
+.fg-shares{margin-bottom:12px;padding:14px;border-radius:12px;background:var(--v2-surface-2)}
+.fg-shares strong{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+:root[data-theme] .fg .fg-shares>button{margin-top:12px;background:var(--v2-surface)!important;white-space:normal}
+.fg-shares p{margin:0 0 8px;font-size:13px;color:var(--v2-muted)}
+.fg-shares ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:root[data-theme] .fg .dash-card .fg-shares li{display:flex;align-items:center;gap:10px;padding:0;border:0;font-size:14px}
+.fg-shares .who{background:var(--v2-surface)}
+
+:root[data-theme] .code-field+*,:root[data-theme] .circle-forms .fg-note{margin:0}
+
+/* ---------- Goals ---------- */
+:root[data-theme] .fg .dash-card ul.fg-tubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 40px}
+:root[data-theme] .fg .dash-card li.fg-goal{border:0;padding:0;display:grid;gap:10px;align-content:start}
+.fg-goal-head{display:flex;align-items:center;gap:12px}
+.fg-goal-head strong{min-width:0;overflow-wrap:anywhere}
+.fg-goal-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--v2-accent-soft);color:var(--v2-accent-text)}
+.fg-goal-icon[data-full]{background:var(--v2-accent);color:var(--v2-accent-ink)}
+.fg-goal>.fg-note{margin:0}
+
+/* ---------- Small pieces ---------- */
+.fg-chips{display:flex;flex-wrap:wrap;gap:8px}
+:root[data-theme] .fg-chips button{min-height:40px;padding:0 14px;border:1px solid var(--v2-line);border-radius:999px;background:var(--v2-surface);color:var(--v2-ink);font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s ease,background-color .15s ease}
+:root[data-theme] .fg-chips button:hover{background:var(--v2-surface-2)}
+:root[data-theme] .fg-chips button:active{transform:scale(.94)}
+:root[data-theme] .fg-chips button[aria-pressed=true]{background:var(--v2-ink);border-color:var(--v2-ink);color:var(--v2-surface)}
+.code-field{position:relative;display:block}
+:root[data-theme] .form-grid .code-field input{position:absolute;inset:0;z-index:1;width:100%;height:100%;opacity:0;cursor:text;font-size:16px}
+.code-field>span{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.code-field i{display:grid;place-items:center;height:48px;border:1px solid var(--v2-line);border-radius:12px;background:var(--v2-surface-2);font-style:normal;font-size:18px;font-weight:700;color:var(--v2-ink);transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.code-field i:nth-child(4){margin-right:4px}
+.code-field i[data-on]{background:var(--v2-surface);border-color:var(--v2-subtle);transform:translateY(-2px)}
+.code-field input:focus+span i[data-at]{outline:2px solid var(--v2-accent-text);outline-offset:1px}
+.confetti{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:confetti 2.1s cubic-bezier(.3,.1,.6,1) both}
+.confetti i[data-round]{width:11px;height:11px;border-radius:50%}
+@keyframes confetti{to{transform:translate(var(--drift),105vh) rotate(var(--turn))}}
+/* Both forms end level, with their buttons on one line. */
+:root[data-theme] .circle-forms form{display:flex;flex-direction:column}
+:root[data-theme] .circle-forms form>.primary-button{margin-top:auto}
+
+@media(max-width:870px){:root[data-theme] .fg .fg-money{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){:root[data-theme] .fg .fg-expense.fg-payment{grid-template-columns:36px minmax(0,1fr) auto}:root[data-theme] .fg .fg-expense.fg-payment .outline-button{grid-column:2/-1}}
+@media(max-width:640px){:root[data-theme] .fg .dash-card .fg-more-cost small{display:none}}
+@media(max-width:480px){
+  .fg .fg-expense>.who{--who:36px!important}
+  :root[data-theme] .fg .fg-owe .outline-button{margin-left:52px}
+  .code-field>span{gap:4px}.code-field i{height:46px;border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .seat>.who,.fg-more>svg,:root[data-theme] button.fg-group,.code-field i{transition:none}
+  .confetti{display:none}
+}
+/* Was too faint in dark mode. */
+:root[data-theme] .account-section.danger-zone label{color:var(--v2-ink)!important}
+
+/* ---------- Choosing an icon ---------- */
+.icon-field{display:grid;gap:12px;min-width:0}
+.icon-now{display:flex;align-items:center;gap:12px}
+.icon-now-text{display:grid;flex:1;min-width:0;font-size:14px;line-height:20px}
+.icon-now-text b{font-weight:600}
+.icon-now-text small{font-size:13px;color:var(--v2-muted)}
+:root[data-theme] .icon-now .outline-button{flex:none;width:auto;min-height:40px;margin:0;padding:0 14px}
+:root[data-theme] .form-grid .icon-grid{gap:6px;min-width:0}
+:root[data-theme] .form-grid .icon-grid legend{font-size:14px}
+:root[data-theme] .form-grid .icon-grid label{position:relative;min-height:60px;align-content:center;gap:4px;font-size:12px;font-weight:500;line-height:16px}
+:root[data-theme] .form-grid .icon-grid input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;pointer-events:auto;cursor:pointer}
+.icon-grid label.active{box-shadow:inset 0 0 0 1px var(--v2-accent-text);background:var(--v2-accent-soft)}
+@media(min-width:520px){.fg-icons.icon-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.pay-for{display:inline-flex;align-items:center;gap:6px;color:var(--v2-muted);font-size:13px;line-height:18px}
+:root[data-theme] .fg button.pay-for{width:fit-content;min-height:32px;margin-top:4px;padding:0 10px;border:1px solid var(--v2-line);border-radius:999px;background:var(--v2-surface);color:var(--v2-ink);font-size:13px;font-weight:600;cursor:pointer}
+:root[data-theme] .fg button.pay-for:hover{background:var(--v2-surface-2)}
+
+/* ---------- GCash ---------- */
+.gcash-privacy{display:flex;gap:10px;margin:0;font-size:13px;line-height:19px;color:var(--v2-muted)}
+.gcash-privacy svg{flex:none}
+:root[data-theme] .form-grid .gcash-agree{display:flex;flex-direction:row;align-items:flex-start;gap:12px;font-size:14px;line-height:20px;font-weight:400}
+:root[data-theme] .form-grid .gcash-agree input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:var(--v2-accent-text)}
+:root[data-theme] .gcash-section p{margin:0}
+:root[data-theme] .gcash-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.gcash-ask span{display:grid;gap:2px}
+.gcash-ask small{font-size:14px;color:var(--v2-muted)}
+:root[data-theme] .gcash-ask button{width:auto;margin:0}
+.gcash-pay{display:grid;gap:12px;padding:16px;border:1px solid var(--v2-line);border-radius:14px;background:var(--v2-surface-2)}
+:root[data-theme] .gcash-pay :is(h3,p){margin:0}
+.gcash-pay h3{font-size:15px;line-height:22px}
+.gcash-pay .gcash-lines{display:grid;gap:10px}
+.gcash-pay .gcash-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.gcash-pay small{font-size:13px;line-height:18px;color:var(--v2-muted)}
+.gcash-pay strong{grid-row:2;font-size:18px;line-height:24px;font-weight:650;font-variant-numeric:tabular-nums}
+:root[data-theme] .gcash-pay .gcash-lines .outline-button{grid-row:1/3;grid-column:2;width:auto;min-height:40px;margin:0;padding:0 14px}
+:root[data-theme] .gcash-pay .outline-button{background:var(--v2-surface)!important}
+.gcash-missing{margin:0;padding:14px 16px;border-radius:14px;background:var(--v2-surface-2);font-size:14px;line-height:20px}
+:root[data-theme] .fg .dash-card .fg-owe .fg-grow .pay-for{display:inline-flex}
+:root[data-theme] .fg .dash-card .fg-owe .fg-grow>span.pay-for{display:flex;margin-top:2px}
+.gcash-pay strong{white-space:nowrap}
+@media(max-width:360px){.gcash-pay strong{font-size:16px}:root[data-theme] .gcash-pay .gcash-lines .outline-button{padding:0 10px}}

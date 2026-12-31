@@ -6,16 +6,18 @@ import { CreditCard, FileImage, HandCoins } from "@/components/icons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { loadProof, type GroupSettlement, type Member, type PaymentMethod } from "./circles-client";
 import { prepareProof } from "./payment-proof";
+import { PayWithGcash, useGcash } from "./gcash";
 
 export type Payment = { from: string; to: string; amount: string };
 
-export function PaymentDialog({ start, members, userId, busy, name, onClose, onSave }: { start: Payment; members: Member[]; userId?: string; busy: boolean; name: (id: string) => string; onClose: () => void; onSave: (payment: Payment, method: PaymentMethod, proof: string | null) => void }) {
+export function PaymentDialog({ circle, start, members, userId, busy, name, onClose, onSave }: { circle: string; start: Payment; members: Member[]; userId?: string; busy: boolean; name: (id: string) => string; onClose: () => void; onSave: (payment: Payment, method: PaymentMethod, proof: string | null) => void }) {
   const [pay, setPay] = useState(start);
   const [method, setMethod] = useState<PaymentMethod | "">("");
   const [proof, setProof] = useState("");
   const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState("");
   const latest = useRef(0);
+  const gcash = useGcash().ready;
   const allowed = !!userId && [pay.from, pay.to].includes(userId);
   const needsProof = method === "online" && !proof;
 
@@ -37,6 +39,7 @@ export function PaymentDialog({ start, members, userId, busy, name, onClose, onS
         <label className={method === "cash" ? "active" : ""}><input type="radio" name="pay-method" required value="cash" checked={method === "cash"} onChange={() => setMethod("cash")}/><HandCoins size={20}/><span>Cash</span></label>
         <label className={method === "online" ? "active" : ""}><input type="radio" name="pay-method" value="online" checked={method === "online"} onChange={() => setMethod("online")}/><CreditCard size={20}/><span>Online</span></label>
       </fieldset>
+      {method === "online" && gcash && pay.from === userId && pay.to && <PayWithGcash circle={circle} to={pay.to} name={name(pay.to)} amount={pay.amount}/>}
       {method === "online" && <div className="pay-proof">
         <label className={proof ? "pay-drop has-image" : "pay-drop"}>
           <input type="file" accept="image/*" aria-label="Proof of payment screenshot" aria-describedby="pay-proof-note" onChange={e => { void choose(e.target.files?.[0]); e.target.value = ""; }}/>

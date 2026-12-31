@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyError, startWork } from "./toast";
 import { BusyLabel, SkeletonRows } from "./progress";
 import { ChevronRight, Lock, Plus, Users } from "@/components/icons";
+import { Avatar, CodeField, memberPeople } from "./group-fun";
+import { refreshPhotos, usePhotos } from "./profile-photos";
+import { GcashDialog, refreshGcash, useGcash } from "./gcash";
 import { GroupDetail, GroupIcon } from "./group-detail";
 import { FriendsList } from "./friends-list";
 import { codePattern, friendsEnabled, healthFromBudget, createCircle, joinCircle, listCircles, pushStatus, readSharing, writeSharing, type Circle, type Sharing, type Status } from "./circles-client";
@@ -29,6 +32,8 @@ export function CirclesComingSoon() {
 }
 
 export function Circles({ userId, displayName, inviteCode, friendInvite = "", mine, active, onConfirm, onNotice }: Props) {
+  const photos = usePhotos(), gcash = useGcash();
+  const [asking, setAsking] = useState<null | "create" | "join" | "add">(null);
   const [tab, setTab] = useState<"groups" | "friends">(friendsEnabled && friendInvite ? "friends" : "groups");
   const [circles, setCircles] = useState<Circle[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -45,6 +50,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   useEffect(() => { if (!nickname && displayName) setNickname(displayName); }, [displayName]);
 
   const refresh = useCallback(async () => {
+    void refreshPhotos();
     try { setCircles(await listCircles()); setError(""); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load your groups."); }
     finally { setLoading(false); }
@@ -52,11 +58,12 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   useEffect(() => {
     if (!active) return;
     void refresh();
+    if (userId) void refreshGcash(userId);
     const timer = setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 30000);
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
     return () => { clearInterval(timer); window.removeEventListener("focus", onFocus); };
-  }, [active, refresh]);
+  }, [active, refresh, userId]);
 
   const status = useMemo<Status>(() => {
     if (sharing.paused) return {};
@@ -82,15 +89,19 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
     catch (cause) { const message = cause instanceof Error ? cause.message : "Something went wrong."; setError(message); notifyError("That did not work", message); return false; }
     finally { finish(); setBusy(""); }
   }
-  async function create(event: React.FormEvent) {
-    event.preventDefault();
+  // Everyone in a group needs a GCash number, so members can pay each other. Asked once, before the first group.
+  const needsNumber = gcash.ready && !gcash.number;
+  async function create() {
     let id = "";
     if (await run("create", async () => { id = await createCircle(name, nickname); }, "Group created")) { setName(""); setOpenId(id); }
   }
-  async function join(event: React.FormEvent) {
+  const clean = code.trim().toUpperCase();
+  function start(event: React.FormEvent, kind: "create" | "join") {
     event.preventDefault();
-    const clean = code.trim().toUpperCase();
-    if (!codePattern.test(clean)) { setError("Group invite codes are 8 letters and numbers."); return; }
+    if (kind === "join" && !codePattern.test(clean)) { setError("Group invite codes are 8 letters and numbers."); return; }
+    if (needsNumber) setAsking(kind); else void (kind === "create" ? create() : join());
+  }
+  async function join() {
     let id = "";
     if (await run("join", async () => { id = await joinCircle(clean, nickname); }, "You joined the group")) { setCode(""); setOpenId(id); history.replaceState(null, "", window.location.pathname + window.location.search); }
   }
@@ -105,6 +116,8 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
     </div>}
     {!(open && tab === "groups") && <label className="circle-nick">Your name in groups<input maxLength={40} value={nickname} onChange={event => setNickname(event.target.value)} autoComplete="nickname"/></label>}
 
+    {asking && <GcashDialog action={asking === "create" ? "Save and create group" : asking === "join" ? "Save and join group" : "Save number"} note={asking === "add" ? "So people in your groups know where to pay you." : "Required for groups, so members can pay each other."} onClose={() => setAsking(null)} onSaved={async () => { const kind = asking; setAsking(null); if (kind === "create") await create(); else if (kind === "join") await join(); else onNotice("GCash number saved"); }}/>}
+    {needsNumber && circles.length > 0 && <div className="dash-card gcash-ask"><span><strong>Add your GCash number</strong><small>People in your groups need it to pay you.</small></span><button type="button" className="primary-button" onClick={() => setAsking("add")}>Add number</button></div>}
     {friendsEnabled && tab === "friends" ? <FriendsList userId={userId} displayName={nickname} friendInvite={friendInvite} mine={mine} active={active && tab === "friends"} onConfirm={onConfirm} onNotice={onNotice} onRequests={onRequests}/>
     : open ? <GroupDetail key={open.id} circle={open} userId={userId} onBack={() => setOpenId(null)} onChanged={refresh} onConfirm={onConfirm} onNotice={onNotice}/>
     : <>
@@ -114,20 +127,22 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
         <button type="button" className="dash-card fg-group" onClick={() => setOpenId(circle.id)}>
           <GroupIcon icon={circle.icon ?? "users"}/>
           <span className="fg-grow"><strong>{circle.name}</strong><small>{circle.circle_members.length} {circle.circle_members.length === 1 ? "person" : "people"}{circle.circle_members.find(m => m.user_id === userId)?.role === "owner" ? " · Owner" : ""}</small></span>
-          <span className="fg-stack" aria-hidden="true">{circle.circle_members.slice(0, 4).map(m => <i key={m.user_id}>{m.display_name.slice(0, 1).toUpperCase()}</i>)}</span>
+          <span className="fg-stack" aria-hidden="true">{circle.circle_members.slice(0, 5).map(m => <Avatar key={m.user_id} person={memberPeople([m], photos)[m.user_id]} size={36}/>)}{circle.circle_members.length > 5 && <b>+{circle.circle_members.length - 5}</b>}</span>
           <ChevronRight size={18}/>
         </button>
       </li>)}</ul>}
 
       <div className="circle-forms">
-        <form className="dash-card form-grid" onSubmit={create}>
+        <form className="dash-card form-grid" onSubmit={event => start(event, "create")}>
           <h2>Create a group</h2>
           <label>Group name<input required maxLength={40} placeholder="e.g. Barkada" value={name} onChange={event => setName(event.target.value)}/></label>
+          <div className="fg-chips" role="group" aria-label="Name ideas">{["Barkada", "Housemates", "Road trip", "Family"].map(idea => <button type="button" key={idea} aria-pressed={name === idea} onClick={() => setName(idea)}>{idea}</button>)}</div>
           <button className="primary-button" disabled={!!busy || !nickname.trim()}><BusyLabel busy={busy === "create"} text="Creating…"><Plus size={17}/> Create group</BusyLabel></button>
         </form>
-        <form className="dash-card form-grid" onSubmit={join}>
+        <form className="dash-card form-grid" onSubmit={event => start(event, "join")}>
           <h2>Join with a code</h2>
-          <label>Group invite code<input required maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="8 letters and numbers" value={code} onChange={event => setCode(event.target.value.toUpperCase())}/></label>
+          <label>Group invite code<CodeField value={code} onChange={setCode}/></label>
+          <p className="fg-note">8 letters and numbers, from whoever made the group.</p>
           <button className="primary-button" disabled={!!busy || !nickname.trim()}><BusyLabel busy={busy === "join"} text="Joining…"><Users size={17}/> Join group</BusyLabel></button>
         </form>
       </div>
