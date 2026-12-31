@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import {
   CircleUser, BarChart3, Clock3, Copy, Download, ExternalLink, EyeOff, FileText, History, Inbox, KeyRound, LayoutDashboard, Lock, MessageSquare,
   OctagonXIcon, Pencil, QrCode, Receipt, SearchIcon, Settings2, Share2, Shield, ShieldCheck, Split, Trash2, TriangleAlert, UserRound, Users, Wallet, type AppIcon, FileImage,
+  Phone,
 } from "@/components/icons";
 
 export type LegalTopic = "privacy" | "terms" | null;
@@ -46,6 +47,7 @@ const highlights: { icon: AppIcon; title: string; text: string }[] = [
 const collected: Item[] = [
   { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase. If you turn on Face ID or fingerprint sign-in, Supabase stores a public key for it. Your face or fingerprint stays on your device and is never sent to us." },
   { icon: CircleUser, title: "Profile photo, if you add one", text: "A small square copy is made on your device, without location details, then stored with your account. You can change or remove it in Account settings." },
+  { icon: Phone, title: "GCash number, if you use Groups", text: "Asked for when you create or join a group, with your consent, and used only so group members can pay each other. You can change or remove it in Account settings." },
   { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
   { icon: Users, title: "Groups, if you use them", text: "Your display name and groups, plus the shared expenses, payments and goals added to a group. If you used the earlier Friends feature, your friend code and connections are still stored." },
   { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
@@ -92,11 +94,12 @@ function Privacy() {
     <Section icon={Share2} title="What groups see">
       <p>People in your groups see your display name and your profile photo, if you added one. They see your budget status, days logged or goal progress only after you turn sharing on, and you can turn it off again.</p>
       <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts and whether a payment was cash or online. Your personal records stay out of it.</p>
+      <p>Someone in a group with you sees your GCash number when they record an online payment to you. It is not shown to anyone outside your groups.</p>
       <p>A proof of payment screenshot can be opened only by the person who paid and the person paid. Cover any account details you do not want them to see before you add it.</p>
     </Section>
 
     <Section icon={Clock3} title="How long we keep it">
-      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy. Your profile photo and the payment screenshots you added are deleted with your account.</p>
+      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy. Your profile photo, GCash number and the payment screenshots you added are deleted with your account.</p>
       <p className="legal-note is-warning"><TriangleAlert size={18}/><span><b>What stays after you delete your account:</b> files you downloaded, offline copies on other devices, and shared entries in a group, which other members may still need for their balances.</span></p>
     </Section>
 

@@ -7,13 +7,14 @@ import { usePhotos } from "./profile-photos";
 import { Avatar, Confetti, ExpenseIcon, GroupTable, memberPeople, type Person } from "./group-fun";
 import { notifyError, startWork } from "./toast";
 import { BusyLabel, SkeletonRows } from "./progress";
-import { ArrowLeft, Briefcase, Check, ChevronDown, QrCode, Copy, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
+import { GoalIconField, goalIcon, goalIcons, IconDialog, iconName, isIcon, payIcons, PickedIcon, type IconKey } from "./pick-icon";
+import { ArrowLeft, Briefcase, ChevronDown, QrCode, Copy, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, Pencil, PiggyBank, Plane, Plus, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { dayLabel, money, todayInManila } from "./finance-utils";
 import {
   addGroupExpense, addGroupGoal, dateTime, contributeGroupGoal, deleteGroupExpense, deleteGroupGoal, evenSplit, groupIcons, healthFromBudget, healthLabel, inviteLink, leaveCircle,
-  loadGroup, netBalances, recordPayment, removeMember, rotateCode, setMemberRole, simplifyDebts, updateGroup,
+  loadGroup, netBalances, recordPayment, removeMember, rotateCode, setGoalIcon, setMemberRole, setSettleIcon, simplifyDebts, updateGroup,
   type Circle, type GroupDetail as Detail, type GroupIcon, type GroupSettlement, type Member, type Role,
 } from "./circles-client";
 
@@ -37,6 +38,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
   const [proof, setProof] = useState<GroupSettlement | null>(null);
   const [qr, setQr] = useState("");
   const [goalMove, setGoalMove] = useState<{ id: string; name: string; sign: 1 | -1 } | null>(null);
+  const [picking, setPicking] = useState<null | { title: string; note: string; options: IconKey[]; value: IconKey | null; save: (icon: IconKey) => Promise<unknown> }>(null);
   const [openExpense, setOpenExpense] = useState("");
   const [party, setParty] = useState(0);
   const members = circle.circle_members;
@@ -90,6 +92,15 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
     setDialog("settle");
   }
 
+  /** What a settle-up line is for. The two people involved can choose it; everyone in the group sees it. */
+  function payReason(from: string, to: string) {
+    if (!detail?.settleIcons) return null;
+    const saved = detail.settleIcons.find(x => x.from_user === from && x.to_user === to)?.icon, icon = isIcon(saved) ? saved : null;
+    if (from !== userId && to !== userId) return icon && <span className="pay-for"><PickedIcon icon={icon} size={16}/> {iconName(icon)}</span>;
+    const other = name(from === userId ? to : from);
+    return <button type="button" className="pay-for" aria-label={icon ? `Paying for: ${iconName(icon)}. Change icon for ${other}` : `Choose icon for ${other}`} onClick={() => setPicking({ title: "What is this payment for?", note: `Everyone in ${circle.name} sees the icon.`, options: payIcons, value: icon, save: next => setSettleIcon(circle.id, from, to, next) })}>{icon ? <><PickedIcon icon={icon} size={16}/> {iconName(icon)}</> : <><Plus size={16}/> Choose icon</>}</button>;
+  }
+
   return <div className="fg-detail">
     <button type="button" className="fg-back" onClick={onBack}><ArrowLeft size={18}/> All groups</button>
     <header className="fg-detail-head">
@@ -114,7 +125,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
         <h3 id="fg-owes">How to settle up</h3>
         {!detail ? <SkeletonRows rows={2} label="Loading balances"/> : transfers.length === 0 ? <p className="circle-quiet">Everyone is even.</p> : <><p className="fg-note">These payments make everyone even.</p><ul className="fg-list" aria-labelledby="fg-owes">{[...transfers].sort((a, b) => Number(b.from === userId || b.to === userId) - Number(a.from === userId || a.to === userId)).map(t => <li key={`${t.from}-${t.to}`} className="fg-row fg-owe">
           <Avatar person={people[t.from]} size={36}/>
-          <span className="fg-grow"><span><strong>{name(t.from)}</strong> {t.from === userId ? "pay" : "pays"} <strong>{t.to === userId ? "you" : name(t.to)}</strong></span></span>
+          <span className="fg-grow"><span><strong>{name(t.from)}</strong> {t.from === userId ? "pay" : "pays"} <strong>{t.to === userId ? "you" : name(t.to)}</strong></span>{payReason(t.from, t.to)}</span>
           <span className="fg-amount">{money(t.amount)}</span>
           {userId && (t.from === userId || t.to === userId) && <button type="button" className="outline-button fg-small" onClick={() => openSettle(t.from, t.to, t.amount)}>Record payment</button>}
         </li>)}</ul></>}
@@ -127,12 +138,13 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
           const pct = Math.min(100, Math.round(g.saved_cents / g.target_cents * 100));
           const canDelete = canManage || g.created_by === userId;
           return <li key={g.id} className="fg-goal">
-            <div className="fg-goal-head"><span className="fg-goal-icon" aria-hidden="true" data-full={pct >= 100 || undefined}>{pct >= 100 ? <Check size={18}/> : <Target size={18}/>}</span><strong>{g.name}</strong><span className="fg-amount">{pct}%</span></div>
+            <div className="fg-goal-head"><span className="fg-goal-icon" aria-hidden="true" data-full={pct >= 100 || undefined}><PickedIcon icon={goalIcon(g)} size={20}/></span><strong>{g.name}</strong><span className="fg-amount">{pct}%</span></div>
             <span className="dash-meter" role="progressbar" aria-label={`${g.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }}/></span>
             <p className="fg-note">{money(g.saved_cents)} of {money(g.target_cents)}{g.due ? ` · by ${dayLabel(g.due, { month: "short", day: "numeric", year: "numeric" })}` : ""}</p>
             <div className="fg-inline">
               <button type="button" className="outline-button fg-small" onClick={() => setGoalMove({ id: g.id, name: g.name, sign: 1 })}>Add</button>
               <button type="button" className="outline-button fg-small" disabled={!g.saved_cents} onClick={() => setGoalMove({ id: g.id, name: g.name, sign: -1 })}>Withdraw</button>
+              {canDelete && detail.settleIcons && <button type="button" className="icon-control" aria-label={`Change icon for ${g.name}`} onClick={() => setPicking({ title: `Icon for ${g.name}`, note: "Everyone in the group sees it.", options: goalIcons, value: goalIcon(g), save: next => setGoalIcon(g.id, next) })}><Pencil size={16}/></button>}
               {canDelete && <button type="button" className="icon-control" aria-label={`Delete goal ${g.name}`} onClick={() => onConfirm({ title: `Delete ${g.name}?`, detail: "The goal and its saved total are removed for everyone in the group.", confirmLabel: "Delete goal", tone: "danger", onConfirm: () => run(() => deleteGroupGoal(g.id), "Goal deleted", "Deleting goal…") })}><Trash2 size={16}/></button>}
             </div>
           </li>;
@@ -164,7 +176,7 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
       <h3 id="fg-payments">Payments</h3>
       {!detail ? <SkeletonRows rows={2}/> : detail.settlements.length === 0 ? <p className="circle-quiet">No payments recorded yet.</p> : <ul className="fg-list">{detail.settlements.map(p => <li key={p.id} className="fg-row fg-expense fg-payment">
         <Avatar person={people[p.from_user]} size={40}/>
-        <span className="fg-grow"><strong>{paidLine(p)}</strong><small>{p.method ? `${p.method === "cash" ? "Cash" : "Online"} · ` : ""}{dateTime(p.created_at)}</small></span>
+        <span className="fg-grow"><strong>{paidLine(p)}</strong><small>{isIcon(p.icon) && <span className="pay-for"><PickedIcon icon={p.icon} size={16}/> {iconName(p.icon)} · </span>}{p.method ? `${p.method === "cash" ? "Cash" : "Online"} · ` : ""}{dateTime(p.created_at)}</small></span>
         <span className="fg-amount">{money(p.amount_cents)}</span>
         {detail.proofs.includes(p.id) && <button type="button" className="outline-button fg-small" aria-label={`View proof: ${paidLine(p)} ${money(p.amount_cents)}`} onClick={() => setProof(p)}><FileImage size={16}/> View proof</button>}
       </li>)}</ul>}
@@ -194,9 +206,10 @@ export function GroupDetail({ circle, userId, onBack, onChanged, onConfirm, onNo
     {party > 0 && <Confetti key={party} onDone={endParty}/>}
     {qr && <Dialog open onOpenChange={open => { if (!open) setQr(""); }}><DialogContent className="fg-qr-dialog"><DialogHeader><DialogTitle>Scan to join {circle.name}</DialogTitle><DialogDescription>Or enter the code {circle.code}.</DialogDescription></DialogHeader><img className="fg-qr" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} alt={`QR code to join ${circle.name}`} width={220} height={220}/></DialogContent></Dialog>}
     {dialog === "expense" && userId && <ExpenseDialog circle={circle} people={people} userId={userId} busy={busy} onClose={() => setDialog(null)} onSave={(title, cents, paidBy, split, date) => run(() => addGroupExpense(circle.id, title, cents, paidBy, split, date), "Expense added").then(ok => { if (ok) setDialog(null); })}/>}
-    {dialog === "settle" && <PaymentDialog start={settle} members={members} userId={userId} busy={busy} name={name} onClose={() => setDialog(null)} onSave={(pay, method, proof) => void run(() => recordPayment(circle.id, pay.from, pay.to, toCents(pay.amount), method, proof), "Payment recorded").then(ok => { if (ok) setDialog(null); })}/>}
+    {dialog === "settle" && <PaymentDialog circle={circle.id} start={settle} members={members} userId={userId} busy={busy} name={name} onClose={() => setDialog(null)} onSave={(pay, method, proof) => void run(() => recordPayment(circle.id, pay.from, pay.to, toCents(pay.amount), method, proof), "Payment recorded").then(ok => { if (ok) setDialog(null); })}/>}
     {proof && <ProofDialog payment={proof} title={`${paidLine(proof)} · ${money(proof.amount_cents)} · ${dateTime(proof.created_at)}`} onClose={() => setProof(null)}/>}
-    {dialog === "goal" && <GoalDialog busy={busy} onClose={() => setDialog(null)} onSave={(goalName, cents, due) => run(() => addGroupGoal(circle.id, goalName, cents, due), "Goal added").then(ok => { if (ok) setDialog(null); })}/>}
+    {dialog === "goal" && <GoalDialog icons={!!detail?.settleIcons} busy={busy} onClose={() => setDialog(null)} onSave={(goalName, cents, due, icon) => run(async () => { const id = await addGroupGoal(circle.id, goalName, cents, due); if (icon) await setGoalIcon(id, icon).catch(() => notifyError("Icon not saved", "The goal was added. Choose its icon again from the goal.")); }, "Goal added").then(ok => { if (ok) setDialog(null); })}/>}
+    {picking && <IconDialog {...picking} busy={busy} onClose={() => setPicking(null)} onSave={icon => void run(() => picking.save(icon), "Icon saved").then(ok => { if (ok) setPicking(null); })}/>}
     {goalMove && <AmountDialog title={`${goalMove.sign > 0 ? "Add to" : "Withdraw from"} ${goalMove.name}`} busy={busy} onClose={() => setGoalMove(null)} onSave={cents => run(() => contributeGroupGoal(goalMove.id, cents * goalMove.sign), goalMove.sign > 0 ? "Added to goal" : "Withdrawn").then(ok => { if (ok) setGoalMove(null); })}/>}
     {dialog === "manage" && <ManageDialog circle={circle} userId={userId} myRole={myRole} busy={busy} onClose={() => setDialog(null)} run={run} onConfirm={onConfirm} balance={id => net[id] ?? 0}/>}
   </div>;
@@ -238,11 +251,13 @@ function ExpenseDialog({ circle, people, userId, busy, onClose, onSave }: { circ
     </form></DialogContent></Dialog>;
 }
 
-function GoalDialog({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (name: string, cents: number, due: string | null) => void }) {
+function GoalDialog({ icons, busy, onClose, onSave }: { icons: boolean; busy: boolean; onClose: () => void; onSave: (name: string, cents: number, due: string | null, icon: IconKey | null) => void }) {
+  const [icon, setIcon] = useState<IconKey | null>(null);
   const [name, setName] = useState(""); const [target, setTarget] = useState(""); const [due, setDue] = useState("");
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>New group goal</DialogTitle><DialogDescription>Everyone in the group can add to it.</DialogDescription></DialogHeader>
-    <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(name, toCents(target), due || null); }}>
+    <form className="form-grid" onSubmit={event => { event.preventDefault(); onSave(name, toCents(target), due || null, icon); }}>
       <label>Goal name<input required maxLength={60} placeholder="e.g. Boracay trip" value={name} onChange={e => setName(e.target.value)}/></label>
+      {icons && <GoalIconField name={name} value={icon} onChange={setIcon}/>}
       <label>Target (₱)<input required type="number" min="1" max="10000000" step="0.01" value={target} onChange={e => setTarget(e.target.value)}/></label>
       <label>Target date (optional)<DateField label="Target date" optional min={todayInManila()} value={due} onChange={setDue}/></label>
       <button className="primary-button" disabled={busy}><BusyLabel busy={busy} text="Creating…">Create goal</BusyLabel></button>

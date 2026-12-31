@@ -1,3 +1,4 @@
+import { isIcon } from "./pick-icon";
 import { addDays, Bill, Entry, Goal, GroupSplit, isWeekStart, reportMonthStart } from "./finance-utils";
 import { backupSchema, type BackupData } from "./backup";
 import { emptyPlanner, type Planner, recurringSchema, debtSchema, nextOccurrence } from "./planner-model";
@@ -92,8 +93,8 @@ function mutate(s: Stored, p: Record<string, unknown>) {
     case "add_bill": s.bills.push({ id: crypto.randomUUID(), name: label(p.name, "bill name"), dueDate: asDate(p.dueDate), amountCents: amount(p.amount), paid: 0 }); break;
     case "toggle_bill": { const b = s.bills.find(x => x.id === id(p.id)); if (!b) throw new Error("Invalid bill."); b.paid = b.paid ? 0 : 1; break; }
     case "delete_bill": s.bills = s.bills.filter(x => x.id !== id(p.id)); break;
-    case "add_goal": s.goals.push({ id: crypto.randomUUID(), name: label(p.name, "goal name"), targetCents: amount(p.target), savedCents: 0, ...(p.dueDate ? { dueDate: asDate(p.dueDate) } : {}) }); break;
-    case "edit_goal": { const g = s.goals.find(x => x.id === id(p.id)); if (!g) throw new Error("Invalid goal."); g.name = label(p.name, "goal name"); g.targetCents = amount(p.target); if (p.dueDate) g.dueDate = asDate(p.dueDate); else delete g.dueDate; break; }
+    case "add_goal": s.goals.push({ id: crypto.randomUUID(), name: label(p.name, "goal name"), targetCents: amount(p.target), savedCents: 0, ...(p.dueDate ? { dueDate: asDate(p.dueDate) } : {}), ...(isIcon(p.icon) ? { icon: p.icon } : {}) }); break;
+    case "edit_goal": { const g = s.goals.find(x => x.id === id(p.id)); if (!g) throw new Error("Invalid goal."); g.name = label(p.name, "goal name"); g.targetCents = amount(p.target); if (p.dueDate) g.dueDate = asDate(p.dueDate); else delete g.dueDate; if (isIcon(p.icon)) g.icon = p.icon; break; }
     case "adjust_goal": { const g = s.goals.find(x => x.id === id(p.id)); if (!g || (p.mode !== "add" && p.mode !== "withdraw")) throw new Error("Choose a valid goal adjustment."); const next = g.savedCents + amount(p.amount) * (p.mode === "add" ? 1 : -1); if (next < 0 || next > 1000000000) throw new Error("That adjustment cannot be saved."); g.savedCents = next; break; }
     case "delete_goal": s.goals = s.goals.filter(x => x.id !== id(p.id)); break;
     default: throw new Error("Unknown action.");

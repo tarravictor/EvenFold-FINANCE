@@ -9,10 +9,12 @@ export type Sharing = { budget: boolean; goal: boolean; days: boolean; paused: b
 export type GroupExpense = { id: string; title: string; amount_cents: number; paid_by: string; split_among: string[]; spent_on: string; created_by: string | null; created_at: string };
 export type PaymentMethod = "cash" | "online";
 // method is missing on payments recorded before December 2026.
-export type GroupSettlement = { id: string; from_user: string; to_user: string; amount_cents: number; created_at: string; method?: PaymentMethod | null };
-export type GroupGoal = { id: string; name: string; target_cents: number; saved_cents: number; due: string | null; created_by: string | null };
+export type GroupSettlement = { id: string; from_user: string; to_user: string; amount_cents: number; created_at: string; method?: PaymentMethod | null; icon?: string | null };
+export type GroupGoal = { id: string; name: string; target_cents: number; saved_cents: number; due: string | null; created_by: string | null; icon?: string | null };
 export type GroupActivity = { id: number; actor: string | null; kind: string; text: string; amount_cents: number | null; created_at: string };
-export type GroupDetail = { expenses: GroupExpense[]; settlements: GroupSettlement[]; proofs: string[]; goals: GroupGoal[]; activity: GroupActivity[] };
+export type GroupDetail = { expenses: GroupExpense[]; settlements: GroupSettlement[]; proofs: string[]; goals: GroupGoal[]; activity: GroupActivity[]; settleIcons: SettleIcon[] | null };
+/** What a "How to settle up" line is for. The whole list is null until 20261231010000_icons_and_gcash.sql is applied. */
+export type SettleIcon = { from_user: string; to_user: string; icon: string };
 export type ShareLevel = "none" | "status" | "status_goals";
 /** One-to-one friends are switched off: the app is groups only. Saved friend data stays on the server. Set to true to bring the tab back. */
 export const friendsEnabled: boolean = false;
@@ -63,7 +65,14 @@ export const deleteGroupExpense = (expense: string) => rpc("delete_group_expense
 /** proof is a JPEG data URL; the server requires one for online payments. */
 export const recordPayment = (id: string, from: string, to: string, cents: number, method: PaymentMethod, proof: string | null) => rpc("record_payment", { p_circle: id, p_from: from, p_to: to, p_amount_cents: cents, p_method: method, p_proof: proof ? proof.slice(proof.indexOf(",") + 1) : null });
 export const loadProof = (payment: string) => rpc("payment_proof", { p_settlement: payment }) as Promise<string | null>;
-export const addGroupGoal = (id: string, name: string, targetCents: number, due: string | null) => rpc("add_group_goal", { p_circle: id, p_name: name, p_target_cents: targetCents, p_due: due });
+export const addGroupGoal = (id: string, name: string, targetCents: number, due: string | null) => rpc("add_group_goal", { p_circle: id, p_name: name, p_target_cents: targetCents, p_due: due }) as Promise<string>;
+export const setGoalIcon = (goal: string, icon: string) => rpc("set_group_goal_icon", { p_goal: goal, p_icon: icon });
+export const setSettleIcon = (id: string, from: string, to: string, icon: string) => rpc("set_settle_icon", { p_circle: id, p_from: from, p_to: to, p_icon: icon });
+
+// GCash number: your own, and one group member at a time when you are about to pay them.
+export const myGcashNumber = async (user: string) => ((await call(`payment_details?select=gcash_number&user_id=eq.${user}`, "GET")) as { gcash_number: string }[])[0]?.gcash_number ?? "";
+export const setGcashNumber = (number: string | null) => rpc("set_gcash_number", { p_number: number });
+export const gcashNumberOf = (id: string, user: string) => rpc("gcash_number_of", { p_circle: id, p_user: user }) as Promise<string | null>;
 export const contributeGroupGoal = (goal: string, cents: number) => rpc("contribute_group_goal", { p_goal: goal, p_amount_cents: cents });
 export const deleteGroupGoal = (goal: string) => rpc("delete_group_goal", { p_goal: goal });
 // Balances need every expense and payment, so read all pages, not just the latest ones.
@@ -78,15 +87,16 @@ async function callAll(path: string) {
 }
 export async function loadGroup(id: string): Promise<GroupDetail> {
   const q = `circle_id=eq.${id}`;
-  const [expenses, settlements, goals, activity, proofs] = await Promise.all([
+  const [expenses, settlements, goals, activity, proofs, settleIcons] = await Promise.all([
     callAll(`group_expenses?${q}&order=spent_on.desc,created_at.desc,id.asc`),
     callAll(`group_settlements?${q}&order=created_at.desc,id.asc`),
     call(`group_goals?${q}&order=created_at.asc`, "GET"),
     call(`group_activity?${q}&order=created_at.desc&limit=50`, "GET"),
     // Only proofs you may open come back. Balances matter more, so a problem here never blocks the group.
     callAll(`group_payment_proofs?${q}&select=settlement_id&order=settlement_id.asc`).catch(() => []),
+    call(`group_settle_icons?${q}&select=from_user,to_user,icon`, "GET").catch(() => null),
   ]);
-  return { expenses, settlements, goals, activity, proofs: proofs.map((p: { settlement_id: string }) => p.settlement_id) };
+  return { expenses, settlements, goals, activity, proofs: proofs.map((p: { settlement_id: string }) => p.settlement_id), settleIcons };
 }
 export async function pushStatus(circles: Circle[], userId: string, status: Status) {
   await Promise.all(circles.map(circle => call(`circle_members?circle_id=eq.${circle.id}&user_id=eq.${userId}`, "PATCH", { status, updated_at: new Date().toISOString() })));

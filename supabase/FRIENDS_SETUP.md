@@ -24,3 +24,9 @@ version that asks for the payment method. It is one transaction and safe to run 
 Run `supabase/migrations/20261231000000_profile_photos.sql` once. It is one transaction and safe to run twice. Until it
 is applied the app hides "Profile photo" in Account settings and shows initials in Groups, so the app can be
 deployed before or after it. Then run `friends-check.sql` again.
+
+## Goal and payment icons, GCash number (December 2026)
+
+Run `supabase/migrations/20261231010000_icons_and_gcash.sql` once. It is one transaction and safe to run twice. Until it
+is applied the app hides the icon choices in Groups and does not ask for a GCash number, so the app can be deployed
+before or after it. Then run `friends-check.sql` again.

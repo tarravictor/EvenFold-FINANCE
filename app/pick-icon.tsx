@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { Beach, Bike, Briefcase, Bus, Camera, Car, Coffee, Gamepad, Gift, GraduationCap, HandCoins, Health, Heart, Home, Laptop, Music, Paw, Phone, PiggyBank, Plane, Receipt, Ring, Shield, ShoppingBasket, Sparkles, Tag, Target, Utensils, type AppIcon } from "@/components/icons";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BusyLabel } from "./progress";
+
+// Icons people choose for goals and for payments in a group. Until someone chooses, a goal follows its name.
+const icons = {
+  target: [Target, "Goal"], savings: [PiggyBank, "Savings"], emergency: [Shield, "Emergency"], travel: [Plane, "Travel"], beach: [Beach, "Beach"],
+  home: [Home, "Home"], car: [Car, "Car"], bike: [Bike, "Bike"], phone: [Phone, "Phone"], laptop: [Laptop, "Laptop"], camera: [Camera, "Camera"], game: [Gamepad, "Gaming"],
+  music: [Music, "Music"], school: [GraduationCap, "School"], health: [Health, "Health"], wedding: [Ring, "Wedding"], family: [Heart, "Family"], gift: [Gift, "Gift"],
+  party: [Sparkles, "Party"], pet: [Paw, "Pet"], food: [Utensils, "Food"], coffee: [Coffee, "Drinks"], shopping: [ShoppingBasket, "Shopping"], business: [Briefcase, "Business"],
+  ride: [Bus, "Ride"], rent: [Home, "Rent"], bills: [Receipt, "Bills"], ticket: [Tag, "Tickets"], other: [HandCoins, "Other"],
+} satisfies Record<string, [AppIcon, string]>;
+export type IconKey = keyof typeof icons;
+export const goalIcons: IconKey[] = ["target", "savings", "emergency", "travel", "beach", "home", "car", "bike", "phone", "laptop", "camera", "game", "music", "school", "health", "wedding", "family", "gift", "party", "pet", "food", "coffee", "shopping", "business"];
+export const payIcons: IconKey[] = ["food", "coffee", "shopping", "ride", "travel", "beach", "rent", "bills", "ticket", "gift", "party", "other"];
+export const isIcon = (key: unknown): key is IconKey => typeof key === "string" && Object.hasOwn(icons, key);
+export const iconName = (key: IconKey) => icons[key][1];
+
+// First match wins, so the specific things come before the general ones.
+const guesses: [RegExp, IconKey][] = [
+  [/emergency|rainy day|\bsos\b|insurance/i, "emergency"],
+  [/wedding|kasal|engagement|\bring\b|honeymoon/i, "wedding"],
+  [/beach|boracay|siargao|palawan|el nido|coron\b|la union|elyu|bohol|panglao|zambales|batangas|puerto galera|resort|island|dagat/i, "beach"],
+  [/macbook|laptop|computer|\bpc\b|desktop|monitor/i, "laptop"],
+  [/i-?phone|cell ?phone|\bphone\b|smartphone|samsung|android|i-?pad|tablet|cellphone|selpon/i, "phone"],
+  [/camera|gopro|dslr|\blens\b|drone/i, "camera"],
+  [/playstation|\bps ?[45]\b|xbox|nintendo|switch\b|steam deck|gaming|console|\bgames?\b/i, "game"],
+  [/concert|guitar|piano|ukulele|speaker|headphone|earphone|airpods|earbuds|music|gig\b/i, "music"],
+  [/motor(cycle|bike)?\b|\bbike|bicycle|scooter|\bnmax\b|\bclick 1/i, "bike"],
+  [/\bcars?\b|kotse|sasakyan|vehicle|toyota|honda|vios|wigo/i, "car"],
+  [/tuition|school|college|enrol|matrikula|graduation|masters|review center|\bcourse|books?\b/i, "school"],
+  [/hospital|medical|medicine|dental|dentist|braces|health|surgery|check-?up|gamot|glasses|\bgym\b/i, "health"],
+  [/\bdogs?\b|\bcats?\b|\bpets?\b|puppy|kitten|\bvet\b|\baso\b|\bpusa\b/i, "pet"],
+  [/house|\bhome\b|condo|apartment|\brent\b|bahay|furniture|renovation|appliance|\blot\b|\bsofa\b|\bbed\b/i, "home"],
+  [/birthday|party|debut|fiesta|anniversary|reunion|new year/i, "party"],
+  [/gift|regalo|christmas|pasko|present\b/i, "gift"],
+  [/trip|travel|flight|vacation|bakasyon|japan|korea|singapore|hong ?kong|thailand|baguio|sagada|cebu|europe|\btour\b|plane|airfare/i, "travel"],
+  [/\bbaby\b|family|pamilya|\bkids?\b|parents|\bmama\b|\bpapa\b/i, "family"],
+  [/coffee|kape|\bcafe\b|milk ?tea|drinks/i, "coffee"],
+  [/food|dinner|lunch|buffet|samgyup|restaurant|\beat|noche buena/i, "food"],
+  [/shoes|sneaker|clothes|\bbag\b|shopping|damit|grocer|watch\b/i, "shopping"],
+  [/business|negosyo|capital|puhunan|\bshop\b|\bstore\b/i, "business"],
+  [/saving|ipon|\bfund\b|invest|retire|\bmp2\b/i, "savings"],
+];
+export const guessIcon = (name: string): IconKey => guesses.find(([words]) => words.test(name))?.[1] ?? "target";
+/** What to draw for a goal: the chosen icon, or the one its name suggests. */
+export const goalIcon = (goal: { name: string; icon?: string | null }): IconKey => isIcon(goal.icon) ? goal.icon : guessIcon(goal.name);
+
+export function PickedIcon({ icon, size = 18 }: { icon: IconKey; size?: number }) { const Glyph = icons[icon][0]; return <Glyph size={size}/>; }
+
+export function IconGrid({ options, value, onChange, legend, name }: { options: IconKey[]; value: IconKey | null; onChange: (icon: IconKey) => void; legend: string; name: string }) {
+  return <fieldset className="fg-icons icon-grid"><legend>{legend}</legend>{options.map(key => <label key={key} className={value === key ? "active" : ""}><input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)}/><PickedIcon icon={key} size={22}/><span>{iconName(key)}</span></label>)}</fieldset>;
+}
+
+/** The icon row in a goal form. It follows the name until you choose one yourself. */
+export function GoalIconField({ name, value, onChange }: { name: string; value: IconKey | null; onChange: (icon: IconKey) => void }) {
+  const [open, setOpen] = useState(false);
+  const shown = value ?? guessIcon(name);
+  return <div className="icon-field">
+    <div className="icon-now"><span className="fg-goal-icon" aria-hidden="true"><PickedIcon icon={shown} size={20}/></span><span className="icon-now-text"><b>Icon: {iconName(shown)}</b>{!value && <small>Suggested from the name</small>}</span>
+      <button type="button" className="outline-button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Done" : "Change icon"}</button></div>
+    {open && <IconGrid options={goalIcons} value={shown} onChange={onChange} legend="Choose an icon" name="goal-icon"/>}
+  </div>;
+}
+
+export function IconDialog({ title, note, options, value, busy, onClose, onSave }: { title: string; note: string; options: IconKey[]; value: IconKey | null; busy: boolean; onClose: () => void; onSave: (icon: IconKey) => void }) {
+  const [icon, setIcon] = useState(value);
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{note}</DialogDescription></DialogHeader>
+    <form className="form-grid" onSubmit={event => { event.preventDefault(); if (icon) onSave(icon); }}>
+      <IconGrid options={options} value={icon} onChange={setIcon} legend="Choose an icon" name="pick-icon"/>
+      <button className="primary-button" disabled={busy || !icon}><BusyLabel busy={busy} text="Saving…">Save icon</BusyLabel></button>
+    </form></DialogContent></Dialog>;
+}

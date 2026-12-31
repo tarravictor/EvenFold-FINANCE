@@ -130,3 +130,15 @@ export const SettingsGear = make("settings", "SettingsGear");
 // Drawn for EvenFold in the Hairline style; not part of the Hairline set.
 export const FaceScan = make("face-id", "FaceScan");
 export const Fingerprint = make("fingerprint", "Fingerprint");
+// Goal icons. Drawn for EvenFold in the Hairline style; not part of the Hairline set.
+export const Beach = make("beach", "Beach");
+export const Car = make("car", "Car");
+export const Bike = make("bike", "Bike");
+export const Phone = make("phone", "Phone");
+export const Laptop = make("laptop", "Laptop");
+export const Camera = make("camera", "Camera");
+export const Gamepad = make("game", "Gamepad");
+export const Health = make("health", "Health");
+export const Ring = make("ring", "Ring");
+export const Paw = make("paw", "Paw");
+export const Music = make("music", "Music");
