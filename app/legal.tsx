@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  BarChart3, Clock3, Copy, Download, ExternalLink, EyeOff, FileText, History, Inbox, KeyRound, LayoutDashboard, Lock, MessageSquare,
+  CircleUser, BarChart3, Clock3, Copy, Download, ExternalLink, EyeOff, FileText, History, Inbox, KeyRound, LayoutDashboard, Lock, MessageSquare,
   OctagonXIcon, Pencil, QrCode, Receipt, SearchIcon, Settings2, Share2, Shield, ShieldCheck, Split, Trash2, TriangleAlert, UserRound, Users, Wallet, type AppIcon, FileImage,
 } from "@/components/icons";
 
@@ -39,12 +39,13 @@ function Items({ items }: { items: Item[] }) {
 const highlights: { icon: AppIcon; title: string; text: string }[] = [
   { icon: OctagonXIcon, title: "No ads, no selling", text: "Your records are never sold or used for advertising." },
   { icon: Wallet, title: "No bank link", text: "EvenFold only has what you add yourself." },
-  { icon: Receipt, title: "Photos stay with you", text: "Receipt and QR images are not uploaded. Payment proofs are the exception." },
+  { icon: Receipt, title: "Receipts stay with you", text: "Receipt and QR images are not uploaded. Your profile photo and payment proofs are, if you add them." },
   { icon: EyeOff, title: "Sharing starts off", text: "Groups see your status only if you allow it." },
 ];
 
 const collected: Item[] = [
   { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase. If you turn on Face ID or fingerprint sign-in, Supabase stores a public key for it. Your face or fingerprint stays on your device and is never sent to us." },
+  { icon: CircleUser, title: "Profile photo, if you add one", text: "A small square copy is made on your device, without location details, then stored with your account. You can change or remove it in Account settings." },
   { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
   { icon: Users, title: "Groups, if you use them", text: "Your display name and groups, plus the shared expenses, payments and goals added to a group. If you used the earlier Friends feature, your friend code and connections are still stored." },
   { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
@@ -89,13 +90,13 @@ function Privacy() {
     </Section>
 
     <Section icon={Share2} title="What groups see">
-      <p>People in your groups see your display name. They see your budget status, days logged or goal progress only after you turn sharing on, and you can turn it off again.</p>
+      <p>People in your groups see your display name and your profile photo, if you added one. They see your budget status, days logged or goal progress only after you turn sharing on, and you can turn it off again.</p>
       <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts and whether a payment was cash or online. Your personal records stay out of it.</p>
       <p>A proof of payment screenshot can be opened only by the person who paid and the person paid. Cover any account details you do not want them to see before you add it.</p>
     </Section>
 
     <Section icon={Clock3} title="How long we keep it">
-      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy. Payment screenshots you added are deleted with your account.</p>
+      <p>Your records stay until you delete them or delete your account. To delete your account, open <b>Settings</b>, choose <b>Account</b>, then type DELETE. Download a report or backup first if you want a copy. Your profile photo and the payment screenshots you added are deleted with your account.</p>
       <p className="legal-note is-warning"><TriangleAlert size={18}/><span><b>What stays after you delete your account:</b> files you downloaded, offline copies on other devices, and shared entries in a group, which other members may still need for their balances.</span></p>
     </Section>
 
@@ -172,7 +173,7 @@ export function LegalDialog({ topic, onClose }: { topic: LegalTopic; onClose: ()
     <DialogContent className="legal-dialog">
       <DialogHeader className="legal-head">
         <span className="legal-badge">{privacy ? <ShieldCheck size={24}/> : <FileText size={24}/>}</span>
-        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 30, 2026</DialogDescription></div>
+        <div><DialogTitle>{title}</DialogTitle><DialogDescription>Updated December 31, 2026</DialogDescription></div>
       </DialogHeader>
       <div key={title} className="legal-copy" role="region" aria-label={title} tabIndex={0}>{privacy ? <Privacy/> : <Terms onPrivacy={() => setFromTerms(true)}/>}</div>
     </DialogContent>

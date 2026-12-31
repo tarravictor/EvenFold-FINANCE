@@ -5,6 +5,7 @@ import { notifyError, startWork } from "./toast";
 import { BusyLabel, SkeletonRows } from "./progress";
 import { ChevronRight, Lock, Plus, Users } from "@/components/icons";
 import { Buddy, CodeField, groupTones, memberLooks, toneStyle } from "./group-fun";
+import { refreshPhotos, usePhotos } from "./profile-photos";
 import { CoverArt, GroupDetail } from "./group-detail";
 import { FriendsList } from "./friends-list";
 import { codePattern, friendsEnabled, healthFromBudget, createCircle, joinCircle, listCircles, pushStatus, readSharing, writeSharing, type Circle, type Sharing, type Status } from "./circles-client";
@@ -30,6 +31,7 @@ export function CirclesComingSoon() {
 }
 
 export function Circles({ userId, displayName, inviteCode, friendInvite = "", mine, active, onConfirm, onNotice }: Props) {
+  const photos = usePhotos();
   const [tab, setTab] = useState<"groups" | "friends">(friendsEnabled && friendInvite ? "friends" : "groups");
   const [circles, setCircles] = useState<Circle[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   useEffect(() => { if (!nickname && displayName) setNickname(displayName); }, [displayName]);
 
   const refresh = useCallback(async () => {
+    void refreshPhotos();
     try { setCircles(await listCircles()); setError(""); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load your groups."); }
     finally { setLoading(false); }
@@ -111,12 +114,12 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
     : open ? <GroupDetail key={open.id} circle={open} tone={coverTones[open.id]} userId={userId} onBack={() => setOpenId(null)} onChanged={refresh} onConfirm={onConfirm} onNotice={onNotice}/>
     : <>
       {error && <div className="error-banner" role="alert">{error}</div>}
-      {loading ? <div className="dash-card"><SkeletonRows rows={3} label="Loading your groups"/></div> : circles.length === 0 ? <div className="empty-state"><span className="fg-crew">{[0, 1, 2].map(i => <Buddy key={i} look={{ tone: ["#ffb057", "#7cc4ff", "#ff9ecb"][i], shape: [1, 3, 5][i] }} size={64} happy={i === 1}/>)}</span><strong>No groups yet</strong><p>Create one for your housemates, a trip or your barkada, or join with a code someone sent you.</p></div>
+      {loading ? <div className="dash-card"><SkeletonRows rows={3} label="Loading your groups"/></div> : circles.length === 0 ? <div className="empty-state"><span className="fg-crew">{[0, 1, 2].map(i => <Buddy key={i} look={{ tone: ["#ffb057", "#7cc4ff", "#ff9ecb"][i], shape: [1, 3, 5][i], wears: [0, 2, 3][i] }} size={64} happy={i === 1}/>)}</span><strong>No groups yet</strong><p>Create one for your housemates, a trip or your barkada, or join with a code someone sent you.</p></div>
       : <ul className="fg-groups">{circles.map(circle => <li key={circle.id}>
         <button type="button" className="fg-group fg-cover" style={toneStyle(coverTones[circle.id])} onClick={() => setOpenId(circle.id)}>
           <CoverArt icon={circle.icon ?? "users"}/>
           <span className="fg-grow"><strong>{circle.name}</strong><small>{circle.circle_members.length} {circle.circle_members.length === 1 ? "person" : "people"}{circle.circle_members.find(m => m.user_id === userId)?.role === "owner" ? " · Owner" : ""}</small></span>
-          <span className="fg-stack" aria-hidden="true">{circle.circle_members.slice(0, 5).map(m => <Buddy key={m.user_id} look={memberLooks(circle.circle_members)[m.user_id]} size={40}/>)}{circle.circle_members.length > 5 && <b>+{circle.circle_members.length - 5}</b>}</span>
+          <span className="fg-stack" aria-hidden="true">{circle.circle_members.slice(0, 5).map(m => <Buddy key={m.user_id} look={memberLooks(circle.circle_members, photos)[m.user_id]} size={40}/>)}{circle.circle_members.length > 5 && <b>+{circle.circle_members.length - 5}</b>}</span>
           <ChevronRight size={18}/>
         </button>
       </li>)}</ul>}

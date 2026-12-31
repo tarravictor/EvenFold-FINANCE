@@ -3,7 +3,9 @@
 import { DateField } from "./date-field";
 import { PaymentDialog, ProofDialog, type Payment } from "./payment-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Buddy, Confetti, GoalTub, GroupTable, memberLooks, strangerLook, toneStyle, type Look } from "./group-fun";
+import { usePhotos } from "./profile-photos";
+import { Buddy, Confetti, GoalJar, GroupTable, memberLooks, strangerLook, toneStyle, type Look } from "./group-fun";
+import { Picture, type PictureName } from "./group-pictures";
 import { notifyError, startWork } from "./toast";
 import { BusyLabel, SkeletonRows } from "./progress";
 import { ArrowLeft, Briefcase, QrCode, Copy, Crown, FileImage, Gift, HandCoins, Heart, Home, LogOut, PiggyBank, Plane, Plus, RefreshCw, Settings2, Share2, Shield, Target, Trash2, Users, Utensils } from "@/components/icons";
@@ -27,10 +29,10 @@ export function GroupIcon({ icon, size = 20 }: { icon: GroupIcon; size?: number 
   return <span className="fg-ring" aria-hidden="true"><Glyph size={size}/></span>;
 }
 
-/** The group's icon, oversized, on its coloured cover. */
+const coverPicture: Record<GroupIcon, PictureName> = { users: "balloons", home: "house", plane: "plane", utensils: "meal", heart: "heart", briefcase: "briefcase", gift: "gift", "piggy-bank": "piggy" };
+/** The group's icon as a large picture on its coloured cover. */
 export function CoverArt({ icon }: { icon: GroupIcon }) {
-  const Glyph = iconFor[icon] ?? Users;
-  return <span className="fg-cover-art" aria-hidden="true"><Glyph size={150}/></span>;
+  return <span className="fg-cover-art"><Picture name={coverPicture[icon] ?? "balloons"} size={132}/></span>;
 }
 
 export function GroupDetail({ circle, tone, userId, onBack, onChanged, onConfirm, onNotice }: { circle: Circle; tone: string; userId?: string; onBack: () => void; onChanged: () => Promise<void>; onConfirm: Confirm; onNotice: (message: string) => void }) {
@@ -46,7 +48,8 @@ export function GroupDetail({ circle, tone, userId, onBack, onChanged, onConfirm
   const [payer, setPayer] = useState("");
   const [party, setParty] = useState(0);
   const members = circle.circle_members;
-  const looks = useMemo(() => memberLooks(members), [members]);
+  const photos = usePhotos();
+  const looks = useMemo(() => memberLooks(members, photos), [members, photos]);
   const me = members.find(m => m.user_id === userId);
   const myRole: Role = me?.role ?? "member";
   const canManage = myRole === "owner" || myRole === "admin";
@@ -133,7 +136,7 @@ export function GroupDetail({ circle, tone, userId, onBack, onChanged, onConfirm
           const pct = Math.min(100, Math.round(g.saved_cents / g.target_cents * 100));
           const canDelete = canManage || g.created_by === userId;
           return <li key={g.id} className="fg-goal">
-            <span role="progressbar" aria-label={`${g.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><GoalTub pct={pct}/></span>
+            <span role="progressbar" aria-label={`${g.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><GoalJar pct={pct}/></span>
             <strong>{g.name}</strong>
             <p className="fg-note">{money(g.saved_cents)} of {money(g.target_cents)}{g.due ? ` · by ${dayLabel(g.due, { month: "short", day: "numeric", year: "numeric" })}` : ""}</p>
             <div className="fg-inline">

@@ -32,6 +32,8 @@ import { Loader } from "../app/loader";
 import { BusyLabel } from "../app/progress";
 import { passkeyHere, rememberPasskey, signInWithPasskey } from "./passkeys";
 import { PasskeyOffer, PasskeySection } from "./passkey-panel";
+import { PhotoSection } from "./profile-photo";
+import { forgetPhotos, refreshPhotos } from "../app/profile-photos";
 import { rememberInvite } from "../app/pending-invite";
 
 document.documentElement.dataset.theme = preference("theme", "light") === "dark" ? "dark" : "light";
@@ -138,12 +140,17 @@ function App() {
   function save(value: Session | null) {
     const previousOwner = window.EVENFOLD_USER;
     if (!value && previousOwner) void offlineStore(previousOwner, undefined, true).catch(() => {});
+    if (previousOwner && previousOwner !== value?.user?.id) forgetPhotos();
     setSession(value);
     window.EVENFOLD_TOKEN = value?.access_token;
     window.EVENFOLD_USER = value?.user?.id;
     if (value) localStorage.setItem(storageKey, JSON.stringify(value));
     else localStorage.removeItem(storageKey);
   }
+
+  const owner = session?.user?.id;
+  // Your own photo, for the header and Account settings. Groups loads everyone else's when you open it.
+  useEffect(() => { if (owner && (homeReady || accountOpen)) void refreshPhotos(owner); }, [owner, homeReady, accountOpen]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -387,6 +394,7 @@ function App() {
   if (session) return <>
     <Home key={session.user?.id || "session"} welcome={justSignedIn} accountName={name} accountEmail={session.user?.email} onReady={onHomeReady} onAccount={() => setAccountOpen(true)} onSignOut={() => void signOut()}/>
     <Dialog open={accountOpen} onOpenChange={setAccountOpen}><DialogContent className="account-dialog"><DialogHeader><DialogTitle>Account settings</DialogTitle><DialogDescription>Edit your profile, update how you sign in, or delete your account.</DialogDescription></DialogHeader>
+      {owner && <PhotoSection owner={owner} name={name} confirm={setAccountConfirm}/>}
       <form className="form-grid account-section" onSubmit={saveProfile}>
         <h3>Edit information</h3>
         <label>Display name<input required maxLength={80} value={profileName} onChange={event => setProfileName(event.target.value)} placeholder="Your name"/></label>

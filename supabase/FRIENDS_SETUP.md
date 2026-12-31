@@ -18,3 +18,9 @@ older versions of the group functions. Use `friends-setup.sql`, which always run
 
 Run `supabase/migrations/20261229000000_payment_proof.sql` once, after the setup above and before deploying the app
 version that asks for the payment method. It is one transaction and safe to run twice. Then run `friends-check.sql` again.
+
+## Profile photos (December 2026)
+
+Run `supabase/migrations/20261231000000_profile_photos.sql` once. It is one transaction and safe to run twice. Until it
+is applied the app hides "Profile photo" in Account settings and shows everyone's character in Groups, so the app can be
+deployed before or after it. Then run `friends-check.sql` again.
