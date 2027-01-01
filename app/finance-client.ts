@@ -1,7 +1,7 @@
 import { isIcon } from "./pick-icon";
 import { addDays, Bill, Entry, Goal, GroupSplit, isWeekStart, reportMonthStart } from "./finance-utils";
 import { backupSchema, type BackupData } from "./backup";
-import { emptyPlanner, type Planner, recurringSchema, debtSchema, nextOccurrence } from "./planner-model";
+import { categories as baseNames, emptyPlanner, type Planner, recurringSchema, debtSchema, nextOccurrence } from "./planner-model";
 import { offlineStore } from "./offline-store";
 import { offlinePreference } from "./device-settings";
 
@@ -35,7 +35,6 @@ function entryAmount(s: Stored, p: Record<string, unknown>) {
   if (converted < 1 || converted > 1000000000) throw new Error("Converted amount exceeds the supported range.");
   return { amountCents: converted, source: { currency: p.currency as "USD" | "EUR" | "JPY" | "SGD" | "AUD", amountCents: source, rate } };
 }
-const baseNames = ["Food", "Groceries", "Transport", "School", "Bills", "Other"];
 /** The category for an expense. Typing a new name next to "Other" saves it as a custom category, or reuses one with the same name. */
 function entryCategory(s: Stored, p: Record<string, unknown>) {
   if (typeof p.newCategory !== "string" || !p.newCategory.trim()) return label(p.category, "category");
@@ -164,16 +163,24 @@ function current(): Stored | null {
   for (const change of changes) { try { data = applied(data, change); } catch { /* Its own turn reports the problem. */ } }
   return shown = data;
 }
+/** Someone may have typed a category, such as "shopping", before it became a built-in one. Theirs joins the built-in one, so it is not listed twice. */
+function tidyCategories(s: Stored): Stored {
+  const builtIn = (name: string) => baseNames.find(x => x.toLocaleLowerCase() === name.toLocaleLowerCase());
+  const twins = s.customCategories.filter(builtIn);
+  if (!twins.length) return s;
+  const rename = (name: string) => twins.includes(name) ? builtIn(name)! : name;
+  return { ...s, customCategories: s.customCategories.filter(name => !twins.includes(name)), entries: s.entries.map(e => e.kind === "expense" ? { ...e, category: rename(e.category) } : e) };
+}
 async function download(): Promise<Snapshot> {
   if (!navigator.onLine) {
     if (offlinePreference() && window.EVENFOLD_USER) {
       const saved = await offlineStore<Snapshot>(window.EVENFOLD_USER);
-      if (saved) return { ...saved, data: backupSchema.parse(saved.data) };
+      if (saved) return { ...saved, data: tidyCategories(backupSchema.parse(saved.data)) };
     }
     throw new Error("No offline snapshot available. Reconnect to load your records.");
   }
   const rows = await request("finance_state?select=data,version&limit=1") as Snapshot[];
-  return rows[0] ? { version: rows[0].version, data: backupSchema.parse(rows[0].data) } : { data: empty(), version: -1 };
+  return rows[0] ? { version: rows[0].version, data: tidyCategories(backupSchema.parse(rows[0].data)) } : { data: empty(), version: -1 };
 }
 /** Makes sure the copy in memory is there and recent. Asks only for the version number first, and downloads when it moved. */
 async function refresh(force: boolean) {

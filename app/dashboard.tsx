@@ -1,8 +1,8 @@
 import { SkeletonRows } from "./progress";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, type LucideIcon } from "@/components/icons";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBag, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, type LucideIcon } from "@/components/icons";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
 
-const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt };
+const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt, Shopping: ShoppingBag };
 export const CategoryIcon = ({ name, size = 18 }: { name: string; size?: number }) => { const Icon = categoryIcons[name] || Tag; return <Icon size={size} aria-hidden="true"/>; };
 
 /* Category colours come from the validated categorical palette (dataviz skill), assigned to the
@@ -10,7 +10,7 @@ export const CategoryIcon = ({ name, size = 18 }: { name: string; size?: number 
    the remaining hues in the order they were created; anything beyond that folds into grey "Other". */
 const palette = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
 // Coffee is no longer offered, but entries saved under it keep their icon and colour.
-const baseOrder = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills"];
+const baseOrder = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills", "Shopping"];
 const OTHER = "#7d8d87";
 const slotOf = (name: string, custom: string[]) => {
   const base = baseOrder.indexOf(name);
