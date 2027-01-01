@@ -64,9 +64,9 @@ export function GoalIconField({ name, value, onChange }: { name: string; value: 
   </div>;
 }
 
-export function IconDialog({ title, note, options, value, busy, onClose, onSave }: { title: string; note: string; options: IconKey[]; value: IconKey | null; busy: boolean; onClose: () => void; onSave: (icon: IconKey) => void }) {
+export function IconDialog({ open, title, note, options, value, busy, onClose, onSave }: { open: boolean; title: string; note: string; options: IconKey[]; value: IconKey | null; busy: boolean; onClose: () => void; onSave: (icon: IconKey) => void }) {
   const [icon, setIcon] = useState(value);
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{note}</DialogDescription></DialogHeader>
+  return <Dialog open={open} onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{note}</DialogDescription></DialogHeader>
     <form className="form-grid" onSubmit={event => { event.preventDefault(); if (icon) onSave(icon); }}>
       <IconGrid options={options} value={icon} onChange={setIcon} legend="Choose an icon" name="pick-icon"/>
       <button className="primary-button" disabled={busy || !icon}><BusyLabel busy={busy} text="Saving…">Save icon</BusyLabel></button>

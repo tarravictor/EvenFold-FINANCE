@@ -8,7 +8,8 @@ export type Photos = Record<string, string>;
 type Row = { user_id: string; updated_at: string };
 type State = { ready: boolean; photos: Photos };
 const empty: State = { ready: false, photos: {} };
-let state = empty, versions: Record<string, string> = {}, epoch = 0;
+const never = { people: "", at: -Infinity };
+let state = empty, versions: Record<string, string> = {}, epoch = 0, checked = never;
 const listeners = new Set<() => void>();
 const set = (next: State) => { state = next; listeners.forEach(listener => listener()); };
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
@@ -31,22 +32,29 @@ async function request(path: string, body?: unknown) {
 }
 
 /** Checks which photos changed and downloads only those. With `owner`, looks at that account alone. Never throws: a photo is a nicety. */
-export async function refreshPhotos(owner?: string) {
+export async function refreshPhotos(owner?: string): Promise<boolean> {
   const started = epoch;
   try {
     const rows = await request(`profile_photos?select=user_id,updated_at${owner ? `&user_id=eq.${owner}` : ""}`) as Row[];
-    if (started !== epoch) return;
+    if (started !== epoch) return false;
     const changed = rows.filter(row => versions[row.user_id] !== row.updated_at).map(row => row.user_id);
     const there = new Set(rows.map(row => row.user_id));
     const kept = Object.fromEntries(Object.entries(state.photos).filter(([id]) => there.has(id) || (owner && id !== owner)));
     if (!state.ready || Object.keys(kept).length !== Object.keys(state.photos).length) set({ ready: true, photos: kept });
     for (let i = 0; i < changed.length; i += 25) {
       const images = await request("rpc/profile_photo_images", { p_users: changed.slice(i, i + 25) }) as (Row & { image: string })[];
-      if (started !== epoch) return;
+      if (started !== epoch) return false;
       for (const row of images) versions[row.user_id] = row.updated_at;
       set({ ready: true, photos: { ...state.photos, ...Object.fromEntries(images.map(row => [row.user_id, `data:image/jpeg;base64,${row.image}`])) } });
     }
-  } catch { /* Not set up yet, or offline: people keep their initials. */ }
+    return true;
+  } catch { return false; /* Not set up yet, or offline: people keep their initials. */ }
+}
+/** Photos rarely change, so look again only when the people in your groups changed, or after five minutes. */
+export async function refreshGroupPhotos(people: string) {
+  if (checked.people === people && performance.now() - checked.at < 300_000) return;
+  checked = { people, at: performance.now() };
+  if (!await refreshPhotos()) checked = never;
 }
 
 /** Saves your photo (a JPEG data URL), or removes it with null. */
@@ -58,7 +66,7 @@ export async function savePhoto(owner: string, dataUrl: string | null) {
 }
 
 /** On sign-out, so the next account on this device starts clean. */
-export function forgetPhotos() { epoch++; versions = {}; set(empty); }
+export function forgetPhotos() { epoch++; versions = {}; checked = never; set(empty); }
 
 export type Crop = { zoom: number; x: number; y: number };
 /** How the picture sits in the square: `x` and `y` run from 0 to 1 across whatever does not fit. */

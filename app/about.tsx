@@ -4,7 +4,7 @@ export function About() {
   return (
     <section className="about-card" aria-labelledby="about-title">
       <div className="about-head">
-        <img src={`${import.meta.env.BASE_URL}app-icon.svg`} alt="EvenFold Finance logo" width={40} height={40}/>
+        <img src={`${import.meta.env.BASE_URL}app-icon.svg`} alt="EvenFold Finance logo" width={40} height={40} loading="lazy" decoding="async"/>
         <span><b>About EvenFold FINANCE</b><small>Created by Victor Tarra · Built with Claude Code &amp; Codex</small></span>
       </div>
       <blockquote className="about-quote">
