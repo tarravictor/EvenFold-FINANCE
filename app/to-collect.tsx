@@ -5,7 +5,7 @@ import { CalendarDays, Check, ChevronDown, CircleCheck, Pencil, Plus, Share2, Us
 import { DateField } from "./date-field";
 import { nextOccurrence } from "./planner-model";
 import { SkeletonRows } from "./progress";
-import { notify, notifyError } from "./toast";
+import { RemindDialog, type RemindAbout } from "./remind-dialog";
 import { addDays, daysUntil, Entry, GroupShare, GroupSplit, money, shortDate, timeLeft } from "./finance-utils";
 
 type Share = { split: GroupSplit; share: GroupShare };
@@ -13,6 +13,8 @@ type Item = { id: string; title: string; date: string; amountCents: number; dueD
 type Person = { name: string; total: number; items: Item[]; nextDue?: string };
 type Props = {
   loading: boolean; saving: boolean; today: string;
+  /** Signs the reminders. */
+  myName: string; myEmail?: string;
   loans: Entry[];
   /** Unpaid shares of bills you paid for. */
   shares: Share[];
@@ -41,26 +43,14 @@ function groupByPerson(loans: Entry[], shares: Share[]): Person[] {
   }).sort((a, b) => byDue(a.nextDue, b.nextDue) || b.total - a.total);
 }
 
-/** Opens the phone's share sheet with a ready message, or copies it where there is none. Nothing is sent from here. */
-async function remind(name: string, item: Item, today: string) {
-  const due = !item.dueDate ? "" : item.dueDate < today ? `, which was due ${shortDate(item.dueDate, today)}` : item.dueDate === today ? ", due today" : `, due ${shortDate(item.dueDate, today)}`;
-  const text = `Hi ${name}! Friendly reminder about the ${money(item.amountCents)} for ${item.title}${due}. Thank you!`;
-  try {
-    if (navigator.share) await navigator.share({ text });
-    else { await navigator.clipboard.writeText(text); notify("Reminder copied", { detail: `Paste it in a chat with ${name}.` }); }
-  } catch (cause) {
-    // Closing the share sheet is not a failure.
-    if (!(cause instanceof DOMException && cause.name === "AbortError")) notifyError("Could not share the reminder", "Try again.");
-  }
-}
-
 function DueTag({ date, today }: { date: string; today: string }) {
   const days = daysUntil(date, today);
   return <span className="tc-due" data-tone={days < 0 ? "late" : days <= 3 ? "soon" : undefined}><CalendarDays size={16}/>Due {shortDate(date, today)} · {timeLeft(date, today)}</span>;
 }
 
-export function ToCollect({ loading, saving, today, loans, shares, onAdd, onEdit, onSplits, onSettle }: Props) {
+export function ToCollect({ loading, saving, today, myName, myEmail, loans, shares, onAdd, onEdit, onSplits, onSettle }: Props) {
   const [showRepaid, setShowRepaid] = useState(false);
+  const [reminding, setReminding] = useState<RemindAbout | null>(null);
   const open = loans.filter(loan => !loan.settled), repaid = loans.filter(loan => loan.settled).sort((a, b) => b.date.localeCompare(a.date));
   const people = groupByPerson(open, shares);
   const late = open.filter(loan => loan.dueDate && loan.dueDate < today);
@@ -97,7 +87,7 @@ export function ToCollect({ loading, saving, today, loans, shares, onAdd, onEdit
           <div className="tc-actions">
             {item.loan ? <button type="button" className="outline-button" disabled={saving} aria-label={`Mark repaid: ${item.title}`} onClick={() => settle(item.loan!)}><Check size={17}/>Mark repaid</button>
               : <button type="button" className="outline-button" disabled={saving} aria-label={`Mark received: ${item.title}`} onClick={() => receive(item, person.name)}><Check size={17}/>Mark received</button>}
-            <button type="button" className="outline-button" aria-label={`Remind ${person.name}: ${item.title}`} onClick={() => void remind(person.name, item, today)}><Share2 size={17}/>Remind</button>
+            <button type="button" className="outline-button" aria-label={`Remind ${person.name}: ${item.title}`} aria-haspopup="dialog" onClick={() => setReminding({ name: person.name, title: item.title, date: item.date, amountCents: item.amountCents, dueDate: item.dueDate })}><Share2 size={17}/>Remind</button>
             {item.loan ? <button type="button" className="outline-button tc-icon" disabled={saving} aria-label={`Edit ${item.title}`} onClick={() => onEdit(item.loan!)}><Pencil size={17}/></button>
               : <button type="button" className="outline-button tc-icon" aria-label={`See split: ${item.title}`} onClick={onSplits}><Users size={17}/></button>}
           </div>
@@ -115,6 +105,7 @@ export function ToCollect({ loading, saving, today, loans, shares, onAdd, onEdit
         </div></div>
       </li>)}</ul>
     </section>}
+    {reminding && <RemindDialog about={reminding} from={myName} email={myEmail} today={today} onClose={() => setReminding(null)}/>}
   </>;
 }
 

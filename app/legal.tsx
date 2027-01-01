@@ -47,7 +47,7 @@ const highlights: { icon: AppIcon; title: string; text: string }[] = [
 const collected: Item[] = [
   { icon: UserRound, title: "Your account", text: "Your name, email address and password. Sign-in is handled by Supabase. If you turn on Face ID or fingerprint sign-in, Supabase stores a public key for it. Your face or fingerprint stays on your device and is never sent to us." },
   { icon: CircleUser, title: "Profile photo, if you add one", text: "A small square copy is made on your device, without location details, then stored with your account. You can change or remove it in Account settings." },
-  { icon: Phone, title: "GCash number, if you use Groups", text: "Asked for when you create or join a group, with your consent, and used only so group members can pay each other. You can change or remove it in Account settings." },
+  { icon: Phone, title: "GCash number, if you use Groups", text: "Asked for when you create or join a group, with your consent, and used so group members can pay each other. It is also filled in on payment reminders, which only you can send. You can change or remove it in Account settings." },
   { icon: Wallet, title: "Your finance records", text: "Expenses, budgets, goals, bills, loans, split bills, payment statuses, journal notes, and the names of borrowers or people you split with." },
   { icon: Users, title: "Groups, if you use them", text: "Your display name and groups, plus the shared expenses, payments and goals added to a group. If you used the earlier Friends feature, your friend code and connections are still stored." },
   { icon: Receipt, title: "Receipt photos", text: "Read on your device to fill in the form. The photo is not uploaded. Only the details you save are kept." },
@@ -94,7 +94,7 @@ function Privacy() {
     <Section icon={Share2} title="What groups see">
       <p>People in your groups see your display name and your profile photo, if you added one. They see your budget status, days logged or goal progress only after you turn sharing on, and you can turn it off again.</p>
       <p>Everyone in a group can see the expenses, payments, goals and activity added to that group, including amounts and whether a payment was cash or online. Your personal records stay out of it.</p>
-      <p>Someone in a group with you sees your GCash number when they record an online payment to you. It is not shown to anyone outside your groups.</p>
+      <p>Someone in a group with you sees your GCash number when they record an online payment to you. It is not shown to anyone outside your groups, unless you include it in a payment reminder and send that yourself.</p>
       <p>A proof of payment screenshot can be opened only by the person who paid and the person paid. Cover any account details you do not want them to see before you add it.</p>
     </Section>
 

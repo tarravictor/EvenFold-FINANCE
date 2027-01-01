@@ -1,15 +1,15 @@
 import { dayLabel, GroupSplit, money } from "./finance-utils";
 
-const FONT = `"Inter", "Plus Jakarta Sans", Arial, Helvetica, sans-serif`;
+export const FONT = `"Inter", "Plus Jakarta Sans", Arial, Helvetica, sans-serif`;
 const MAX_PIXELS = 14_000_000; // stays inside mobile canvas limits (iOS Safari allows ~16.7M)
 
-function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, weight = 400, color = "#172f34") {
+export function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, weight = 400, color = "#172f34") {
   ctx.fillStyle = color;
   ctx.font = `${weight} ${size}px ${FONT}`;
   ctx.fillText(value, x, y);
 }
 
-function short(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
+export function short(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
   if (ctx.measureText(value).width <= maxWidth) return value;
   let result = value;
   while (result && ctx.measureText(`${result}…`).width > maxWidth) result = result.slice(0, -1);
@@ -17,14 +17,14 @@ function short(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
 }
 
 // ctx.roundRect is missing on older iOS/Safari; fall back to arcs.
-function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+export function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   const k = size / 192, at = (px: number, py: number): [number, number] => [x + px * k, y + py * k];
   ctx.fillStyle = "#0f766e"; round(ctx, x, y, size, size, 36 * k); ctx.fill();
   ctx.fillStyle = "#e7f2ec";
   for (const [bx, by, bw, bh] of [[48, 40, 96, 28], [48, 40, 32, 122], [48, 88, 84, 26], [48, 134, 96, 28]]) ctx.fillRect(x + bx * k, y + by * k, bw * k, bh * k);
   ctx.fillStyle = "#eab954"; ctx.beginPath(); ctx.moveTo(...at(116, 40)); ctx.lineTo(...at(144, 68)); ctx.lineTo(...at(144, 40)); ctx.closePath(); ctx.fill();
 }
-function round(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function round(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") { ctx.roundRect(x, y, w, h, r); return; }
   ctx.moveTo(x + r, y);
@@ -47,7 +47,7 @@ async function loadImage(file: File) {
 }
 
 // Make sure the app fonts are ready, otherwise the canvas silently falls back to Arial.
-async function ready() {
+export async function fontsReady() {
   try {
     await Promise.all([400, 700, 800].map(weight => document.fonts.load(`${weight} 24px "Inter"`)));
   } catch { /* fall back to system fonts */ }
@@ -69,12 +69,7 @@ function crispQr(image: HTMLImageElement, targetPx: number): CanvasImageSource {
   return scaled;
 }
 
-export async function makeSplitImage(split: GroupSplit, qr?: File): Promise<Blob> {
-  await ready();
-  const width = 1200;
-  const rowHeight = 88;
-  const qrHeight = qr ? 420 : 0;
-  const height = 600 + split.shares.length * rowHeight + qrHeight;
+export function crispCanvas(width: number, height: number) {
   // Render at 2x (3x on very sharp screens) so text and edges stay crisp when zoomed or printed.
   let scale = (window.devicePixelRatio || 1) >= 3 ? 3 : 2;
   while (scale > 1 && width * scale * height * scale > MAX_PIXELS) scale--;
@@ -85,6 +80,16 @@ export async function makeSplitImage(split: GroupSplit, qr?: File): Promise<Blob
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.textBaseline = "alphabetic";
+  return { canvas, ctx, scale };
+}
+
+export async function makeSplitImage(split: GroupSplit, qr?: File): Promise<Blob> {
+  await fontsReady();
+  const width = 1200;
+  const rowHeight = 88;
+  const qrHeight = qr ? 420 : 0;
+  const height = 600 + split.shares.length * rowHeight + qrHeight;
+  const { canvas, ctx, scale } = crispCanvas(width, height);
   ctx.fillStyle = "#f5f8f5"; ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#173f39"; ctx.fillRect(0, 0, width, 26);
   ctx.fillStyle = "#fff"; round(ctx, 56, 62, 1088, height - 125, 30); ctx.fill();
