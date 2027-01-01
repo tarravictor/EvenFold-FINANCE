@@ -1,4 +1,4 @@
-import { addDays, Bill, dayLabel, Entry, Goal, goalDue, GroupSplit, money, monthLabel, weekLabel } from "./finance-utils";
+import { addDays, Bill, dayLabel, Entry, Goal, goalDue, GroupSplit, money, monthLabel, weekLabel, shortDate } from "./finance-utils";
 
 type Report = { period: "week" | "month" | "year"; weekStart: string; monthStart: string; entries: Entry[]; allLoans: Entry[]; groupSplits: GroupSplit[]; budgetCents: number | null; bills: Bill[]; goals: Goal[] };
 
@@ -54,7 +54,7 @@ function goalRow(goal: Goal): Block {
   return { h: 92, ops: [text(name, 0, 30, { size: 21, weight: 600, color: C.ink, max: 520 }), text(`${money(saved)} of ${money(target)}`, WIDTH, 30, { size: 20, weight: 700, color: C.ink, align: "right" }), rect(0, 46, WIDTH, 14, C.track, 7), ...(pct ? [rect(0, 46, Math.max(14, WIDTH * pct / 100), 14, C.primary, 7)] : []), text(`${pct}% saved${due ? ` · ${due.date}${due.left ? ` (${due.left})` : ""}` : ""}`, 0, 82, { size: 16, color: C.muted }), text(`${money(Math.max(0, target - saved))} to go`, WIDTH, 82, { size: 16, color: C.muted, align: "right" }), line(90)] };
 }
 function txRow(e: Entry, index: number): Block {
-  const kind = e.kind === "loan" ? `Lent to ${e.borrower || "someone"}${e.settled ? " · Repaid" : " · Not repaid yet"}` : e.category;
+  const kind = e.kind === "loan" ? `Lent to ${e.borrower || "someone"}${e.settled ? " · Repaid" : e.dueDate ? ` · Due ${shortDate(e.dueDate)}` : " · Not repaid yet"}` : e.category;
   return { h: 66, ops: [...(index % 2 ? [rect(0, 0, WIDTH, 66, C.zebra)] : []), text(shortDay(e.date), 14, 40, { size: 19, color: C.muted, weight: 500 }), text(e.description, 150, 30, { size: 21, weight: 600, color: C.ink, max: 620 }), text(kind, 150, 54, { size: 16, color: C.muted, max: 620 }), text(money(e.amountCents), WIDTH - 14, 40, { size: 21, weight: 700, color: C.ink, align: "right" })] };
 }
 const txHead: Block = { h: 44, ops: [text("DATE", 14, 30, { size: 15, weight: 700, color: C.muted }), text("DETAILS", 150, 30, { size: 15, weight: 700, color: C.muted }), text("AMOUNT", WIDTH - 14, 30, { size: 15, weight: 700, color: C.muted, align: "right" }), line(42)] };

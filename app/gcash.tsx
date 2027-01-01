@@ -48,7 +48,7 @@ export function GcashForm({ action, busyText = "Saving…", onSaved }: { action:
   return <form className="form-grid" onSubmit={event => void submit(event)}>
     <label>GCash number<input required type="tel" inputMode="tel" autoComplete="tel-national" maxLength={20} placeholder="0917 123 4567" value={value} aria-invalid={!!problem || undefined} aria-describedby={problem ? "gcash-problem" : undefined} onChange={event => { setValue(event.target.value); setProblem(""); }}/></label>
     {problem && <p id="gcash-problem" className="form-error" role="alert">{problem}</p>}
-    <p className="gcash-privacy"><Shield size={18}/><span>Used only for paying each other in Groups. People in a group with you see it when they record an online payment to you. You can change or remove it in Account settings.</span></p>
+    <p className="gcash-privacy"><Shield size={18}/><span>Used for paying each other in Groups, and filled in on payment reminders you choose to send. People in a group with you see it when they record an online payment to you. You can change or remove it in Account settings.</span></p>
     <label className="gcash-agree"><input type="checkbox" required checked={agree} onChange={event => setAgree(event.target.checked)}/><span>I agree to EvenFold storing my GCash number for this purpose, under the Data Privacy Act of 2012 (RA 10173).</span></label>
     <button className="primary-button" disabled={busy}><BusyLabel busy={busy} text={busyText}>{action}</BusyLabel></button>
   </form>;

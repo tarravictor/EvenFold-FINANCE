@@ -24,7 +24,7 @@ button:disabled:has(>.spinner){cursor:progress}
 :root[data-theme=dark] .dash-skeleton i{background-image:linear-gradient(90deg,rgba(255,255,255,.07) 25%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.07) 75%)}
 /* The placeholder figure is a shape, not an amount. */
 :root[data-theme] .dash-hero-figure.is-loading{color:transparent!important}
-:root[data-theme] .collect-banner strong.is-loading{width:7ch;color:transparent!important;border-radius:10px;background:linear-gradient(90deg,var(--v2-surface-2) 25%,var(--v2-line) 50%,var(--v2-surface-2) 75%);background-size:200% 100%;animation:ef-shimmer 1.4s linear infinite;user-select:none}
+:root[data-theme] .tc-total strong.is-loading{width:7ch;color:transparent!important;border-radius:10px;background:linear-gradient(90deg,var(--v2-surface-2) 25%,var(--v2-line) 50%,var(--v2-surface-2) 75%);background-size:200% 100%;animation:ef-shimmer 1.4s linear infinite;user-select:none}
 
 /* The working pill sits where the result toast will appear, then becomes it. It waits a moment so quick work does not flicker. */
 .app-toast.is-working{padding-right:22px;animation:toast-in .36s var(--glass-ease,cubic-bezier(.22,1,.36,1)) .12s both}
@@ -39,7 +39,7 @@ body:has([role=dialog][data-state=open]) .app-toast.is-working{display:none}
 @keyframes tick-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 
 @media(prefers-reduced-motion:reduce){
-  .spinner i,.app-toast.is-working,.app-toast.from-work,.app-toast.tone-success .app-toast-icon svg,:root[data-theme] .collect-banner strong.is-loading{animation:none!important}
+  .spinner i,.app-toast.is-working,.app-toast.from-work,.app-toast.tone-success .app-toast-icon svg,:root[data-theme] .tc-total strong.is-loading{animation:none!important}
   .spinner i:nth-child(1){opacity:1}.spinner i:nth-child(2){opacity:.85}.spinner i:nth-child(3){opacity:.7}.spinner i:nth-child(4){opacity:.58}
   .spinner i:nth-child(5){opacity:.46}.spinner i:nth-child(6){opacity:.36}.spinner i:nth-child(7){opacity:.28}
 }

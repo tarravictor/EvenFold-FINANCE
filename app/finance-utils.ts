@@ -1,4 +1,4 @@
-export type Entry = { id: string; date: string; kind: "expense" | "loan"; description: string; category: string; borrower: string | null; amountCents: number; settled: number; source?: { currency: "USD" | "EUR" | "JPY" | "SGD" | "AUD"; amountCents: number; rate: number }; icon?: string };
+export type Entry = { id: string; date: string; kind: "expense" | "loan"; description: string; category: string; borrower: string | null; amountCents: number; settled: number; /** Loans only: when it should be repaid. */ dueDate?: string; source?: { currency: "USD" | "EUR" | "JPY" | "SGD" | "AUD"; amountCents: number; rate: number }; icon?: string };
 export type GroupShare = { id: string; splitId: string; name: string; amountCents: number; paid: number };
 export type GroupSplit = { id: string; date: string; title: string; totalCents: number; payer: string; shares: GroupShare[] };
 export type Bill = { id: string; name: string; amountCents: number; dueDate: string; paid: number };
@@ -45,12 +45,21 @@ export function weekLabel(start: string) {
     : dayLabel(end, { month: "short", day: "numeric", year: "numeric" });
   return `${first} – ${last}`;
 }
+/** "Jan 5", or "Jan 5, 2027" when it is not this year. */
+export function shortDate(date: string, today = todayInManila()) {
+  return dayLabel(date, { month: "short", day: "numeric", ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }) });
+}
+/** Whole days from today: 0 is today, negative is past. */
+export const daysUntil = (date: string, today = todayInManila()) => Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+/** "4 days left", "due today" or "3 days overdue". */
+export function timeLeft(date: string, today = todayInManila()) {
+  const days = daysUntil(date, today), count = Math.abs(days), unit = count === 1 ? "day" : "days";
+  return days === 0 ? "due today" : days > 0 ? `${count} ${unit} left` : `${count} ${unit} overdue`;
+}
 /** A goal's due date and the time left, such as "Due Feb 14, 2027 · 47 days left". No countdown once the goal is reached. */
 export function goalDue(goal: Goal, today = todayInManila()) {
   if (!goal.dueDate) return null;
   const date = `Due ${dayLabel(goal.dueDate, { month: "short", day: "numeric", year: "numeric" })}`;
   if (goal.savedCents >= goal.targetCents) return { date, left: "", late: false };
-  const days = Math.round((Date.parse(goal.dueDate) - Date.parse(today)) / 86400000), count = Math.abs(days);
-  const unit = count === 1 ? "day" : "days";
-  return { date, left: days === 0 ? "due today" : days > 0 ? `${count} ${unit} left` : `${count} ${unit} overdue`, late: days < 0 };
+  return { date, left: timeLeft(goal.dueDate, today), late: goal.dueDate < today };
 }

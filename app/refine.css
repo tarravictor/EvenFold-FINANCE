@@ -84,20 +84,6 @@
   :root[data-theme] .transaction>.delete-button:nth-of-type(2){margin-right:-8px}
 }
 
-/* ---------- To collect ---------- */
-:root[data-theme] .borrower-grid{align-items:stretch}
-@media(min-width:871px){:root[data-theme] .borrower-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-:root[data-theme] .collect-banner{border:1px solid var(--v2-line)!important}
-:root[data-theme] .group-collect{margin:0!important}
-:root[data-theme] .borrower-head div{display:grid;gap:0}
-:root[data-theme] .borrower-head :is(h2,small){margin:0!important;line-height:20px}
-:root[data-theme] .borrower-card[data-settled] .borrower-head>strong{color:var(--v2-accent-text);font-size:15px}
-:root[data-theme] .group-collect .surface-heading{align-items:center}
-:root[data-theme] .group-collect h2{font-size:17px;line-height:24px;font-weight:650;margin:0}
-:root[data-theme] .group-collect .link-button{min-height:32px;padding:0}
-:root[data-theme] .preview-row:last-child{padding-bottom:0}
-:root[data-theme] .borrower-line button{text-decoration:none!important;font-size:14px!important}
-:root[data-theme] .borrower-line button:hover{text-decoration:underline!important}
 
 /* ---------- Split bills ---------- */
 :root[data-theme] .split-layout{gap:var(--gap)!important}
@@ -267,7 +253,3 @@
   :root[data-theme] .fg .fg-expense.fg-payment .outline-button{grid-column:1/-1;justify-self:start}
 }
 @media(max-width:380px){:root[data-theme] .fg-footer-card .circle-code{flex-wrap:wrap;min-width:0;gap:6px}}
-
-/* To collect: each loan shows its icon */
-:root[data-theme] .borrower-line>.dash-cat-icon{flex:none;width:36px;height:36px;border-radius:10px}
-:root[data-theme] .borrower-line>.dash-cat-icon+div{display:grid;gap:2px;flex:1 1 110px;min-width:0}
