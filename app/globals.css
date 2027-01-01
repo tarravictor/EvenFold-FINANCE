@@ -79,7 +79,6 @@ button:active:not(:disabled){transform:scale(.98)}
   .activity-actions>div{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .activity-actions button{min-width:0;white-space:normal;line-height:1.25}
   .report-info{padding:25px}
-  .collect-banner strong{overflow-wrap:anywhere}
 }
 @media(max-width:420px){
   .content{padding:23px 15px calc(114px + env(safe-area-inset-bottom))}
@@ -168,7 +167,6 @@ button:active:not(:disabled){transform:scale(.98)}
 .split-record-share button{min-height:44px;padding:8px 11px;font-size:12px}
 .split-delete{background:none;border:0;color:#a6433b;font-size:14px;font-weight:700;min-height:44px;padding:8px 0;margin-top:7px}
 .split-delete:hover{text-decoration:underline}
-.group-collect{margin-top:18px}
 @media(max-width:1100px){.split-layout{grid-template-columns:1fr}.split-history{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.split-history-heading{grid-column:1/-1}.split-record{margin:0}}
 @media(max-width:700px){.split-form-card{padding:21px}.split-history{display:block}.split-record{margin-bottom:12px}.split-two-fields{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.split-two-fields{grid-template-columns:1fr}.split-record-head{flex-wrap:wrap}.split-record-share{grid-template-columns:minmax(0,1fr) auto}.split-record-share button{grid-column:1/-1;justify-self:start}.split-preview-top strong{font-size:20px}}

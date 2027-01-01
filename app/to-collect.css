@@ -1,0 +1,72 @@
+/* To collect: what is owed, one card per person, and repaid loans tucked away at the bottom. */
+:root[data-theme] .tc-summary{display:grid;gap:16px}
+.tc-total{display:grid;gap:2px}
+.tc-total span{font-size:14px;line-height:20px;color:var(--v2-muted)}
+.tc-total strong{justify-self:start;font-size:34px;line-height:42px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+.tc-total small{font-size:14px;line-height:20px;color:var(--v2-muted)}
+.tc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:10px;margin:0}
+.tc-stats div{display:grid;gap:2px;min-width:0;padding:10px 14px;border-radius:12px;background:var(--v2-surface-2)}
+.tc-stats dt{font-size:13px;line-height:18px;color:var(--v2-muted)}
+.tc-stats dd{margin:0;font-size:17px;line-height:24px;font-weight:650;font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+.tc-stats [data-tone=late]{background:color-mix(in srgb,var(--v2-danger) 10%,transparent)}
+.tc-stats [data-tone=late] :is(dt,dd){color:var(--tc-late)}
+/* Small text on its own tint needs a little more contrast than the plain status colours give. */
+:root{--tc-late:var(--v2-danger);--tc-soon:#805600}
+:root[data-theme=dark]{--tc-late:#ff7a7a;--tc-soon:var(--v2-warn)}
+
+.tc-people{display:grid;gap:var(--gap);align-items:stretch}
+.tc-person header{display:flex;align-items:center;gap:12px}
+.tc-person header>div{flex:1 1 0;min-width:0}
+.tc-person h2{margin:0;font-size:17px;line-height:24px;font-weight:650;overflow-wrap:anywhere}
+.tc-person header small{display:block;font-size:13px;line-height:18px;color:var(--v2-muted)}
+.tc-person header>strong{font-size:19px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums lining-nums}
+.tc-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--v2-accent-soft);color:var(--v2-accent-text);font-size:17px;font-weight:700}
+.tc-person ul,.tc-repaid ul{list-style:none;margin:0;padding:0}
+.tc-person li{margin-top:14px;padding-top:14px;border-top:1px solid var(--v2-line)}
+.tc-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;line-height:22px}
+.tc-line b{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.tc-line span{flex:none;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+:is(.tc-person,.tc-repaid) li p{margin:0;font-size:14px;line-height:20px;color:var(--v2-muted);overflow-wrap:anywhere}
+.tc-due,.tc-add-due{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:32px;margin-top:10px;padding:4px 10px;border-radius:10px;font-size:13px;line-height:18px;font-weight:600}
+:is(.tc-due,.tc-add-due) svg{flex:none}
+.tc-due{background:var(--v2-surface-2);color:var(--v2-ink)}
+.tc-due[data-tone=soon]{background:color-mix(in srgb,var(--v2-warn) 12%,transparent);color:var(--tc-soon)}
+.tc-due[data-tone=late]{background:color-mix(in srgb,var(--v2-danger) 10%,transparent);color:var(--tc-late)}
+.tc-add-due{min-height:36px;border:1px dashed var(--v2-subtle);background:transparent;color:var(--v2-muted)}
+.tc-add-due:hover{color:var(--v2-ink);border-color:var(--v2-ink)}
+.tc-actions{display:flex;gap:8px;margin-top:14px}
+:root[data-theme] .tc-actions .outline-button{flex:1 1 0;justify-content:center;gap:6px;width:auto;min-width:0;min-height:44px;padding:0 8px;font-size:14px;white-space:nowrap}
+:root[data-theme] .tc-actions .outline-button:first-child{flex-grow:1.35}
+:root[data-theme] .tc-actions .outline-button.tc-icon{flex:0 0 44px;padding:0}
+@media(max-width:350px){:root[data-theme] .tc-actions .outline-button:not(.tc-icon) svg{display:none}}
+
+:root[data-theme] .tc-repaid{padding-block:0!important}
+.tc-repaid h2{margin:0;font-size:inherit}
+.tc-repaid h2 button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0;border:0;background:transparent;color:var(--v2-ink);text-align:left}
+.tc-repaid h2 span{flex:1;font-size:16px;font-weight:650}
+.tc-repaid h2 small{font-size:14px;font-weight:400;color:var(--v2-muted);font-variant-numeric:tabular-nums lining-nums}
+.tc-repaid h2 svg{flex:none;color:var(--v2-muted);transition:transform .2s ease}
+.tc-repaid [aria-expanded=true] svg{transform:rotate(180deg)}
+.tc-repaid li{padding:12px 0 6px;border-top:1px solid var(--v2-line)}
+.tc-repaid .tc-line{color:var(--v2-ink)}
+.tc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.tc-foot>div{display:flex;gap:16px;margin-left:auto}
+.tc-foot button{min-height:44px;padding:0;border:0;background:transparent;color:var(--v2-accent-text);font-size:14px;font-weight:600}
+.tc-foot button:hover{text-decoration:underline}
+:is(.tc-add-due,.tc-repaid button,.tc-repay [aria-pressed]):focus-visible{outline:2px solid var(--v2-accent-text);outline-offset:2px}
+
+@media(min-width:871px){
+  :root[data-theme] .tc-summary{grid-template-columns:1fr auto auto;align-items:center;gap:24px}
+  .tc-summary>.primary-button{grid-column:-2}
+  .tc-stats div{min-width:150px}
+  .tc-people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tc-people>:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* Repay by, in the entry form. */
+.tc-repay{display:grid;gap:8px}
+.tc-repay>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tc-repay [aria-pressed]{min-height:40px;padding:0 6px;border:1px solid var(--v2-line);border-radius:10px;background:var(--v2-surface);color:var(--v2-ink);font-size:14px;font-weight:500}
+.tc-repay [aria-pressed]:hover{border-color:var(--v2-subtle)}
+.tc-repay [aria-pressed=true]{border-color:var(--v2-accent-text);background:var(--v2-accent-soft);color:var(--v2-accent-text);font-weight:600}
+@media(prefers-reduced-motion:reduce){.tc-repaid h2 svg{transition:none}}

@@ -46,6 +46,13 @@ function entryCategory(s: Stored, p: Record<string, unknown>) {
   s.customCategories.push(name);
   return name;
 }
+/** When a loan should be repaid. Optional, and never before the money was lent. */
+function repayBy(p: Record<string, unknown>, lent: string) {
+  if (p.kind !== "loan" || !p.dueDate) return undefined;
+  const due = asDate(p.dueDate);
+  if (due < lent) throw new Error("The repay by date cannot be before the date you lent the money.");
+  return due;
+}
 /** A toggle says which way it goes (`to`), so replaying it on fresher records cannot flip it back. */
 const flip = (to: unknown, now: number) => to === 0 || to === 1 ? to : now ? 0 : 1;
 /** Makes one change. `newId` hands out the same ids each time a change is replayed, so later changes can still find what it added. */
@@ -86,8 +93,8 @@ function mutate(s: Stored, p: Record<string, unknown>, newId: () => string) {
     }
     case "journal_delete": s.journal = s.journal.filter(x => x.id !== id(p.id)); break;
     case "budget": { const week = asDate(p.weekStart); if (!isWeekStart(week)) throw new Error("Choose a valid week."); s.budgets[week] = amount(p.amount, true); break; }
-    case "add": { const week = asDate(p.weekStart), date = asDate(p.date); if (!isWeekStart(week) || date < week || date >= addDays(week, 7)) throw new Error("Choose a date in this week."); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); s.entries.unshift({ id: newId(), date, kind: p.kind, description: label(p.description, "description"), category: p.kind === "loan" ? "Lent money" : entryCategory(s, p), borrower: p.kind === "loan" ? label(p.borrower, "borrower") : null, ...entryAmount(s,p), settled: 0 }); break; }
-    case "edit": { const entry = s.entries.find(e => e.id === id(p.id)); if (!entry) throw new Error("Invalid entry."); const date = asDate(p.date); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); entry.date = date; entry.kind = p.kind; entry.description = label(p.description, "description"); Object.assign(entry, entryAmount(s,p)); entry.category = p.kind === "loan" ? "Lent money" : entryCategory(s, p); entry.borrower = p.kind === "loan" ? label(p.borrower, "borrower") : null; break; }
+    case "add": { const week = asDate(p.weekStart), date = asDate(p.date); if (!isWeekStart(week) || date < week || date >= addDays(week, 7)) throw new Error("Choose a date in this week."); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); s.entries.unshift({ id: newId(), date, kind: p.kind, description: label(p.description, "description"), category: p.kind === "loan" ? "Lent money" : entryCategory(s, p), borrower: p.kind === "loan" ? label(p.borrower, "borrower") : null, ...entryAmount(s,p), settled: 0, dueDate: repayBy(p, date) }); break; }
+    case "edit": { const entry = s.entries.find(e => e.id === id(p.id)); if (!entry) throw new Error("Invalid entry."); const date = asDate(p.date); if (p.kind !== "expense" && p.kind !== "loan") throw new Error("Choose an entry type."); entry.date = date; entry.kind = p.kind; entry.description = label(p.description, "description"); Object.assign(entry, entryAmount(s,p)); entry.category = p.kind === "loan" ? "Lent money" : entryCategory(s, p); entry.borrower = p.kind === "loan" ? label(p.borrower, "borrower") : null; entry.dueDate = repayBy(p, date); break; }
     case "delete": s.entries = s.entries.filter(e => e.id !== id(p.id)); break;
     case "settle": { const e = s.entries.find(e => e.id === id(p.id) && e.kind === "loan"); if (!e) throw new Error("Invalid loan."); e.settled = flip(p.to, e.settled); break; }
     case "add_split": { const date = asDate(p.date), title = label(p.title, "bill name"), totalCents = amount(p.total); if (!Array.isArray(p.people) || p.people.length < 1 || p.people.length > 19) throw new Error("Choose 2 to 20 people."); const names = ["You", ...p.people.map(x => label(x, "person's name"))]; if (new Set(names.map(x => x.toLocaleLowerCase())).size !== names.length || typeof p.payer !== "string" || !names.includes(p.payer)) throw new Error("Choose unique names and a payer."); const splitId = newId(), base = Math.floor(totalCents / names.length), rest = totalCents % names.length; s.groupSplits.unshift({ id: splitId, title, date, totalCents, payer: p.payer, shares: names.map((name, i) => ({ id: newId(), splitId, name, amountCents: base + (i < rest ? 1 : 0), paid: name === p.payer ? 1 : 0 })) }); break; }

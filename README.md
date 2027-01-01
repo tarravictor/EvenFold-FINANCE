@@ -83,6 +83,7 @@ Lent money to a friend or classmate? You can record:
 - How much they borrowed
 - What the money was for
 - When you lent it
+- When it should be repaid, with overdue loans at the top
 - Whether it has been paid
 
 **🍽️ Split group expenses**
