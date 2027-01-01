@@ -72,7 +72,7 @@
 @media(prefers-reduced-motion:reduce){.tc-repaid h2 svg{transition:none}}
 
 /* Remind: a text to copy or an image to save. */
-.remind-dialog{max-height:min(92dvh,760px)!important;overflow-y:auto;grid-template-columns:minmax(0,1fr)}
+.remind-dialog{max-height:min(92dvh,820px)!important;overflow-y:auto;grid-template-columns:minmax(0,1fr)}
 .remind-pay{display:grid;border:1px solid var(--v2-line);border-radius:14px;padding:0 14px}
 .remind-pay>div{display:grid;gap:4px;padding:2px 0}
 .remind-pay>div+div{border-top:1px solid var(--v2-line)}
@@ -82,8 +82,8 @@
 .remind-pay small{margin-bottom:8px;font-size:13px;line-height:18px;color:var(--tc-late)}
 .remind-text{margin:0;padding:14px 16px;border-radius:14px;background:var(--v2-surface-2);font-size:15px;line-height:22px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .remind-text:focus-visible{outline:2px solid var(--v2-accent-text);outline-offset:2px}
-.remind-image{display:grid;place-items:center;height:min(38dvh,340px);padding:10px;border-radius:14px;background:var(--v2-surface-2)}
-.remind-image img{display:block;max-width:100%;max-height:calc(min(38dvh,340px) - 20px);border-radius:8px;object-fit:contain}
+.remind-image{display:grid;place-items:center;height:min(30dvh,300px);padding:10px;border-radius:14px;background:var(--v2-surface-2)}
+.remind-image img{display:block;max-width:100%;max-height:calc(min(30dvh,300px) - 20px);border-radius:8px;object-fit:contain}
 .remind-actions{display:flex;gap:10px}
 :root[data-theme] .remind-actions>*{flex:1 1 0;justify-content:center;width:auto;min-height:48px;margin:0}
 .remind-tip{font-size:13px;line-height:18px;color:var(--v2-muted);text-align:center}
