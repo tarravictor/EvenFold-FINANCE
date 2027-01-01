@@ -14,7 +14,7 @@ type Person = { name: string; total: number; items: Item[]; nextDue?: string };
 type Props = {
   loading: boolean; saving: boolean; today: string;
   /** Signs the reminders. */
-  myName: string; myEmail?: string;
+  myName: string;
   loans: Entry[];
   /** Unpaid shares of bills you paid for. */
   shares: Share[];
@@ -48,7 +48,7 @@ function DueTag({ date, today }: { date: string; today: string }) {
   return <span className="tc-due" data-tone={days < 0 ? "late" : days <= 3 ? "soon" : undefined}><CalendarDays size={16}/>Due {shortDate(date, today)} · {timeLeft(date, today)}</span>;
 }
 
-export function ToCollect({ loading, saving, today, myName, myEmail, loans, shares, onAdd, onEdit, onSplits, onSettle }: Props) {
+export function ToCollect({ loading, saving, today, myName, loans, shares, onAdd, onEdit, onSplits, onSettle }: Props) {
   const [showRepaid, setShowRepaid] = useState(false);
   const [reminding, setReminding] = useState<RemindAbout | null>(null);
   const open = loans.filter(loan => !loan.settled), repaid = loans.filter(loan => loan.settled).sort((a, b) => b.date.localeCompare(a.date));
@@ -105,7 +105,7 @@ export function ToCollect({ loading, saving, today, myName, myEmail, loans, shar
         </div></div>
       </li>)}</ul>
     </section>}
-    {reminding && <RemindDialog about={reminding} from={myName} email={myEmail} today={today} onClose={() => setReminding(null)}/>}
+    {reminding && <RemindDialog about={reminding} from={myName} today={today} onClose={() => setReminding(null)}/>}
   </>;
 }
 
