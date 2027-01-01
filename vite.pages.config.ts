@@ -33,8 +33,11 @@ function offlineShell(): Plugin {
   return {
     name: "evenfold-offline-shell", apply: "build",
     generateBundle(_options, bundle) {
-      const assets = [...new Set(["index.html", "manifest.webmanifest", "app-icon.svg", ...Object.keys(bundle).filter(name => /\.(js|css|html|woff2)$/.test(name) && !name.startsWith("ocr/"))])];
-      const revision = createHash("sha256").update(JSON.stringify(assets)).digest("hex").slice(0, 12);
+      const assets = [...new Set(["index.html", "manifest.webmanifest", "app-icon.svg", "add-icon.svg", ...Object.keys(bundle).filter(name => /\.(js|css|html|woff2)$/.test(name) && !name.startsWith("ocr/"))])];
+      // Built files carry a fingerprint in their name. The ones from public/ do not, so their contents count too:
+      // editing one gives the cache a new name, and every device drops the old copy.
+      const fixed = ["manifest.webmanifest", "app-icon.svg", "add-icon.svg"].map(name => readFileSync(path.join(process.cwd(), "public", name), "utf8"));
+      const revision = createHash("sha256").update(JSON.stringify([assets, fixed])).digest("hex").slice(0, 12);
       this.emitFile({ type: "asset", fileName: "sw.js", source: `
 const CACHE = 'evenfold-shell-${revision}';
 const BASE = ${JSON.stringify(base)};

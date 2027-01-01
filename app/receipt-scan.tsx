@@ -66,7 +66,7 @@ export function ReceiptScan({ today, onResult }: Props) {
   if (state.step === "reading") {
     const percent = Math.round(state.progress.progress * 100);
     return <section className="scan-card scan-busy" aria-live="polite">{inputs}
-      {preview && <img className="scan-thumb" src={preview} alt=""/>}
+      {preview && <img className="scan-thumb" width={48} height={64} decoding="async" src={preview} alt=""/>}
       <div className="scan-copy">
         <strong>{stageLabel[state.progress.stage]}…</strong>
         <small>{state.progress.stage === "loading" ? "First scan downloads the reader once. It stays on this phone." : "Everything stays on this phone."}</small>
@@ -78,7 +78,7 @@ export function ReceiptScan({ today, onResult }: Props) {
 
   if (state.step === "done") {
     return <section className="scan-card scan-done" aria-live="polite">{inputs}
-      {preview && <img className="scan-thumb" src={preview} alt="Scanned receipt"/>}
+      {preview && <img className="scan-thumb" width={48} height={64} decoding="async" src={preview} alt="Scanned receipt"/>}
       <div className="scan-copy">
         <strong>Filled from your receipt</strong>
         <small>Found the {list(state.found)}.{state.missing.length ? ` Couldn't find the ${list(state.missing)}.` : ""} Check each field before you save.</small>

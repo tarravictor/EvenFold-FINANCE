@@ -14,7 +14,7 @@ export const memberPeople = (members: Member[], photos: Photos = {}): Record<str
 
 /** The photo someone set in Account settings, or their initial. Always shown next to their name, so it is hidden from screen readers. */
 export function Avatar({ person, size = 40 }: { person?: Person; size?: number }) {
-  return <span className="who" aria-hidden="true" style={{ "--who": `${size}px` } as CSSProperties}>{person?.photo ? <img src={person.photo} alt=""/> : (person?.name.trim() || "?").slice(0, 1).toUpperCase()}</span>;
+  return <span className="who" aria-hidden="true" style={{ "--who": `${size}px` } as CSSProperties}>{person?.photo ? <img src={person.photo} alt="" width={size} height={size} loading="lazy" decoding="async"/> : (person?.name.trim() || "?").slice(0, 1).toUpperCase()}</span>;
 }
 
 // The same line icons as the rest of the app, guessed from what the expense is called.

@@ -52,7 +52,7 @@ export function PhotoSection({ owner, name, confirm }: { owner: string; name: st
         onPointerDown={event => event.currentTarget.setPointerCapture(event.pointerId)}
         onPointerMove={event => { if (event.buttons) move(event.movementX, event.movementY); }}
         onKeyDown={event => { const by = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key]; if (by) { event.preventDefault(); move(by[0], by[1]); } }}/>
-      : current ? <img className="photo-preview" src={current} alt="Your profile photo"/>
+      : current ? <img className="photo-preview" src={current} alt="Your profile photo" width={112} height={112} decoding="async"/>
       : <span className="photo-preview" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
       <div className="photo-side">
         {picture ? <>

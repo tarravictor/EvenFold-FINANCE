@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import Home from "../app/page";
 import { AuthScreen, type EmailLink } from "./auth-screen";
 import { AuthError, AuthRejected, hasCode } from "./auth-errors";
-import { ToastHost, notify, notifyError } from "../app/toast";
+import { ToastHost, notify, notifyError, startWork } from "../app/toast";
+import { financeSaved, financeSaving, forgetFinance } from "../app/finance-client";
+import { forgetGroups } from "../app/circles-client";
 import { ConfirmDialog, type ConfirmTarget } from "../app/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import "../app/globals.css";
@@ -142,7 +144,7 @@ function App() {
   function save(value: Session | null) {
     const previousOwner = window.EVENFOLD_USER;
     if (!value && previousOwner) void offlineStore(previousOwner, undefined, true).catch(() => {});
-    if (previousOwner && previousOwner !== value?.user?.id) { forgetPhotos(); forgetGcash(); }
+    if (previousOwner && previousOwner !== value?.user?.id) { forgetPhotos(); forgetGcash(); forgetFinance(); forgetGroups(); }
     setSession(value);
     window.EVENFOLD_TOKEN = value?.access_token;
     window.EVENFOLD_USER = value?.user?.id;
@@ -312,6 +314,7 @@ function App() {
   }
 
   async function signOut() {
+    if (financeSaving()) { const finish = startWork("Saving your last change…"); await financeSaved(8000); finish(); }
     const token = session?.access_token;
     save(null);
     setOfferPasskey(false); setHomeReady(false);

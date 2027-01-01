@@ -32,15 +32,21 @@ export function readSharing(): Sharing {
 }
 export function writeSharing(value: Sharing) { localStorage.setItem(sharingKey, JSON.stringify(value)); }
 
+let writing = 0;
+/** A change to a group is on its way to the server. */
+export const groupsSaving = () => writing > 0;
 async function call(path: string, method: "GET" | "POST" | "PATCH", body?: unknown, prefer?: string) {
   if (!navigator.onLine) throw new Error("Reconnect to use Groups.");
   const c = window.EVENFOLD_CONFIG;
   if (!c || !window.EVENFOLD_TOKEN) throw new Error("Sign in to use Groups.");
+  if (method !== "GET") writing++;
   const response = await fetch(`${c.url}/rest/v1/${path}`, {
     method,
     headers: { apikey: c.key, Authorization: `Bearer ${window.EVENFOLD_TOKEN}`, "Content-Type": "application/json", ...(prefer ? { Prefer: prefer } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+    signal: AbortSignal.timeout(45000),
+  }).catch(() => { throw new Error("Could not reach the server. Check your connection and try again."); })
+    .finally(() => { if (method !== "GET") writing--; });
   if (!response.ok) {
     const error = await response.json().catch(() => ({})) as { message?: string; code?: string };
     if (error.code === "PGRST202" || error.code === "42P01" || error.code === "42703" || error.code === "PGRST200" || error.code === "PGRST204" || error.code === "PGRST205") throw new Error("Groups are not set up on this server yet.");
@@ -51,8 +57,22 @@ async function call(path: string, method: "GET" | "POST" | "PATCH", body?: unkno
 }
 const rpc = (name: string, args: Record<string, unknown> = {}) => call(`rpc/${name}`, "POST", args);
 
+// The last answer for the group list and for each group you opened, so going back to one shows it at once while the
+// latest is fetched. In memory only, and dropped on sign-out. GCash numbers of other people are never kept.
+let groups: Circle[] | null = null, epoch = 0;
+const details = new Map<string, GroupDetail>();
+export const peekCircles = () => groups;
+export const keepCircles = (next: Circle[]) => { groups = next; };
+export const peekGroup = (id: string) => details.get(id) ?? null;
+export function forgetGroups() { epoch++; groups = null; details.clear(); }
+
 // Groups
-export const listCircles = () => call("circles?select=id,name,code,icon,created_by,circle_members(user_id,display_name,status,updated_at,role,joined_at)&order=created_at.asc", "GET") as Promise<Circle[]>;
+export async function listCircles() {
+  const started = epoch;
+  const list = await call("circles?select=id,name,code,icon,created_by,circle_members(user_id,display_name,status,updated_at,role,joined_at)&order=created_at.asc", "GET") as Circle[];
+  if (started === epoch) { groups = list; for (const id of details.keys()) if (!list.some(c => c.id === id)) details.delete(id); }
+  return list;
+}
 export const createCircle = (name: string, displayName: string) => rpc("create_circle", { p_name: name, p_display_name: displayName }) as Promise<string>;
 export const joinCircle = (code: string, displayName: string) => rpc("join_circle", { p_code: code, p_display_name: displayName }) as Promise<string>;
 export const leaveCircle = (id: string) => rpc("leave_circle", { p_circle: id });
@@ -86,7 +106,7 @@ async function callAll(path: string) {
   }
 }
 export async function loadGroup(id: string): Promise<GroupDetail> {
-  const q = `circle_id=eq.${id}`;
+  const q = `circle_id=eq.${id}`, started = epoch;
   const [expenses, settlements, goals, activity, proofs, settleIcons] = await Promise.all([
     callAll(`group_expenses?${q}&order=spent_on.desc,created_at.desc,id.asc`),
     callAll(`group_settlements?${q}&order=created_at.desc,id.asc`),
@@ -96,10 +116,18 @@ export async function loadGroup(id: string): Promise<GroupDetail> {
     callAll(`group_payment_proofs?${q}&select=settlement_id&order=settlement_id.asc`).catch(() => []),
     call(`group_settle_icons?${q}&select=from_user,to_user,icon`, "GET").catch(() => null),
   ]);
-  return { expenses, settlements, goals, activity, proofs: proofs.map((p: { settlement_id: string }) => p.settlement_id), settleIcons };
+  const detail: GroupDetail = { expenses, settlements, goals, activity, proofs: proofs.map((p: { settlement_id: string }) => p.settlement_id), settleIcons };
+  if (started === epoch) details.set(id, detail);
+  return detail;
 }
+// The database returns the keys in its own order, so compare them in a fixed one.
+const statusText = (status?: Status) => JSON.stringify(status ?? {}, ["budgetPct", "daysLogged", "goal", "health", "name", "pct"]);
+/** Saves your status to every group that does not have it yet, in one request. Returns the list as it is now. */
 export async function pushStatus(circles: Circle[], userId: string, status: Status) {
-  await Promise.all(circles.map(circle => call(`circle_members?circle_id=eq.${circle.id}&user_id=eq.${userId}`, "PATCH", { status, updated_at: new Date().toISOString() })));
+  const behind = circles.filter(circle => { const me = circle.circle_members.find(m => m.user_id === userId); return me && statusText(me.status) !== statusText(status); });
+  if (!behind.length) return circles;
+  await call(`circle_members?user_id=eq.${userId}&circle_id=in.(${behind.map(circle => circle.id).join(",")})`, "PATCH", { status, updated_at: new Date().toISOString() });
+  return circles.map(circle => behind.includes(circle) ? { ...circle, circle_members: circle.circle_members.map(m => m.user_id === userId ? { ...m, status } : m) } : circle);
 }
 
 // Friends

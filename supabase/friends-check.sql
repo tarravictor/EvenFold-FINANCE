@@ -20,6 +20,7 @@ select item, case when ok then 'yes' else 'MISSING' end as ready from (values
   ('set_profile_photo function (profile_photos)', to_regprocedure('public.set_profile_photo(text)') is not null),
   ('goal and payment icons (icons_and_gcash)', to_regclass('public.group_settle_icons') is not null and to_regprocedure('public.set_group_goal_icon(uuid, text)') is not null),
   ('private GCash numbers (icons_and_gcash)', exists (select 1 from pg_class where oid = to_regclass('public.payment_details') and relrowsecurity)),
+  ('speed indexes and access rules (speed)', to_regclass('public.group_expenses_list_idx') is not null and to_regclass('public.connections_requester_idx') is not null and to_regprocedure('public.my_circle_ids()') is not null and to_regprocedure('public.my_group_people()') is not null),
   ('row level security on every table',    (select count(*) = 9 from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
         and c.relname in ('circles', 'circle_members', 'group_expenses', 'group_settlements', 'group_goals', 'group_activity', 'friend_codes', 'connections', 'shared_status')))

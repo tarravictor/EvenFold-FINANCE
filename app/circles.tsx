@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { notifyError, startWork } from "./toast";
 import { BusyLabel, SkeletonRows } from "./progress";
 import { ChevronRight, Lock, Plus, Users } from "@/components/icons";
 import { Avatar, CodeField, memberPeople } from "./group-fun";
-import { refreshPhotos, usePhotos } from "./profile-photos";
+import { refreshGroupPhotos, usePhotos } from "./profile-photos";
 import { GcashDialog, refreshGcash, useGcash } from "./gcash";
 import { GroupDetail, GroupIcon } from "./group-detail";
 import { FriendsList } from "./friends-list";
-import { codePattern, friendsEnabled, healthFromBudget, createCircle, joinCircle, listCircles, pushStatus, readSharing, writeSharing, type Circle, type Sharing, type Status } from "./circles-client";
+import { codePattern, friendsEnabled, healthFromBudget, createCircle, joinCircle, keepCircles, listCircles, peekCircles, pushStatus, readSharing, writeSharing, type Circle, type Sharing, type Status } from "./circles-client";
 
 type Confirm = (target: { title: string; detail: string; confirmLabel: string; tone?: "danger" | "default"; onConfirm: () => unknown | Promise<unknown> }) => void;
 type Props = {
@@ -35,9 +35,10 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   const photos = usePhotos(), gcash = useGcash();
   const [asking, setAsking] = useState<null | "create" | "join" | "add">(null);
   const [tab, setTab] = useState<"groups" | "friends">(friendsEnabled && friendInvite ? "friends" : "groups");
-  const [circles, setCircles] = useState<Circle[]>([]);
+  const [circles, setCircles] = useState<Circle[]>(() => peekCircles() ?? []);
+  const latest = useRef(circles); latest.current = circles;
   const [openId, setOpenId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !peekCircles());
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"" | "create" | "join">("");
   const [sharing, setSharing] = useState<Sharing>(readSharing);
@@ -50,8 +51,10 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
   useEffect(() => { if (!nickname && displayName) setNickname(displayName); }, [displayName]);
 
   const refresh = useCallback(async () => {
-    void refreshPhotos();
-    try { setCircles(await listCircles()); setError(""); }
+    try {
+      const list = await listCircles(); setCircles(list); setError("");
+      void refreshGroupPhotos([...new Set(list.flatMap(c => c.circle_members.map(m => m.user_id)))].sort().join());
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load your groups."); }
     finally { setLoading(false); }
   }, []);
@@ -65,23 +68,42 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
     return () => { clearInterval(timer); window.removeEventListener("focus", onFocus); };
   }, [active, refresh, userId]);
 
-  const status = useMemo<Status>(() => {
+  const statusFor = (sharing: Sharing): Status => {
     if (sharing.paused) return {};
     return {
       ...(sharing.budget && mine.budgetPct !== null ? { health: healthFromBudget(mine.budgetPct) ?? undefined } : {}),
       ...(sharing.goal && mine.goal ? { goal: mine.goal } : {}),
       ...(sharing.days ? { daysLogged: mine.daysLogged } : {}),
     };
-  }, [sharing, mine.budgetPct, mine.goal?.name, mine.goal?.pct, mine.daysLogged]);
-  const statusKey = JSON.stringify(status);
+  };
+  const status = statusFor(sharing), statusKey = JSON.stringify(status);
+  // One save at a time, so an older choice can never land after a newer one.
+  const sending = useRef<Promise<unknown>>(Promise.resolve());
+  const send = (next: Status) => {
+    const job = sending.current.then(async () => { if (userId) { const list = await pushStatus(latest.current, userId, next); if (list !== latest.current) { latest.current = list; keepCircles(list); setCircles(list); } } });
+    sending.current = job.catch(() => {});
+    return job;
+  };
   const circleKey = circles.map(c => c.id).join(",");
   useEffect(() => {
     if (!userId || !circles.length) return;
-    const timer = setTimeout(() => { void pushStatus(circles, userId, status).then(refresh).catch(() => {}); }, 800);
+    const timer = setTimeout(() => { send(status).catch(() => {}); }, 800);
     return () => clearTimeout(timer);
   }, [statusKey, circleKey, userId]);
 
-  function toggle(key: keyof Sharing) { const next = { ...sharing, [key]: !sharing[key] }; setSharing(next); writeSharing(next); }
+  // The switch moves at once. If the server cannot be told, it moves back: it must never look off while groups still see it.
+  const accepted = useRef(sharing), wanted = useRef(sharing);
+  async function toggle(key: keyof Sharing) {
+    const next = { ...sharing, [key]: !sharing[key] };
+    const show = (value: Sharing) => { wanted.current = value; setSharing(value); writeSharing(value); };
+    show(next);
+    try { await send(statusFor(next)); accepted.current = next; }
+    catch (cause) {
+      if (wanted.current !== next) return; // A later tap carries this choice too.
+      show(accepted.current);
+      notifyError("Sharing not changed", `${cause instanceof Error ? cause.message : "Could not reach the server."} Your groups see the same as before.`);
+    }
+  }
   async function run(kind: "create" | "join", task: () => Promise<unknown>, done: string) {
     setBusy(kind); setError("");
     const finish = startWork(kind === "create" ? "Creating your group…" : "Joining the group…");
@@ -151,10 +173,10 @@ export function Circles({ userId, displayName, inviteCode, friendInvite = "", mi
         <h2 id="circle-privacy-title"><Lock size={18}/> What your groups see</h2>
         <p>Group expenses and balances are visible to that group. Your personal finances are not, unless you switch an item on below. Then members see it as a status or percentage, never amounts or purchases.</p>
         <div className="circle-toggles">
-          <label><input type="checkbox" role="switch" checked={sharing.budget} disabled={sharing.paused} onChange={() => toggle("budget")}/> Budget status (on track, watching, over)</label>
-          <label><input type="checkbox" role="switch" checked={sharing.days} disabled={sharing.paused} onChange={() => toggle("days")}/> Days logged this week</label>
-          <label><input type="checkbox" role="switch" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
-          <label><input type="checkbox" role="switch" checked={sharing.paused} onChange={() => toggle("paused")}/> Pause sharing everywhere</label>
+          <label><input type="checkbox" role="switch" checked={sharing.budget} disabled={sharing.paused} onChange={() => void toggle("budget")}/> Budget status (on track, watching, over)</label>
+          <label><input type="checkbox" role="switch" checked={sharing.days} disabled={sharing.paused} onChange={() => void toggle("days")}/> Days logged this week</label>
+          <label><input type="checkbox" role="switch" checked={sharing.goal} disabled={sharing.paused || !mine.goal} onChange={() => void toggle("goal")}/> {mine.goal ? `Progress on “${mine.goal.name}”` : "Goal progress (add a goal first)"}</label>
+          <label><input type="checkbox" role="switch" checked={sharing.paused} onChange={() => void toggle("paused")}/> Pause sharing everywhere</label>
         </div>
         {circles.length > 0 && <p className="fg-note">{circles.length === 1 ? "Applies to your group." : `Applies to all ${circles.length} of your groups.`}</p>}
       </section>

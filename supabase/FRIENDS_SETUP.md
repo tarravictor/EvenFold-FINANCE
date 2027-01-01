@@ -30,3 +30,10 @@ deployed before or after it. Then run `friends-check.sql` again.
 Run `supabase/migrations/20261231010000_icons_and_gcash.sql` once. It is one transaction and safe to run twice. Until it
 is applied the app hides the icon choices in Groups and does not ask for a GCash number, so the app can be deployed
 before or after it. Then run `friends-check.sql` again.
+
+## Speed (January 2027)
+
+Run `supabase/migrations/20270101000000_speed.sql` once, after everything above. It is one transaction and safe to run
+twice. It adds indexes and rewrites the access rules so they run once per query instead of once per row. Who can read
+what does not change, and the app works before and after it. Then run `friends-check.sql` again. If you ever run
+`friends-setup.sql` again, run this file again after it.

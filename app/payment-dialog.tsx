@@ -10,7 +10,7 @@ import { PayWithGcash, useGcash } from "./gcash";
 
 export type Payment = { from: string; to: string; amount: string };
 
-export function PaymentDialog({ circle, start, members, userId, busy, name, onClose, onSave }: { circle: string; start: Payment; members: Member[]; userId?: string; busy: boolean; name: (id: string) => string; onClose: () => void; onSave: (payment: Payment, method: PaymentMethod, proof: string | null) => void }) {
+export function PaymentDialog({ open, circle, start, members, userId, busy, name, onClose, onSave }: { open: boolean; circle: string; start: Payment; members: Member[]; userId?: string; busy: boolean; name: (id: string) => string; onClose: () => void; onSave: (payment: Payment, method: PaymentMethod, proof: string | null) => void }) {
   const [pay, setPay] = useState(start);
   const [method, setMethod] = useState<PaymentMethod | "">("");
   const [proof, setProof] = useState("");
@@ -30,7 +30,7 @@ export function PaymentDialog({ circle, start, members, userId, busy, name, onCl
     finally { if (turn === latest.current) setReading(false); }
   }
 
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>Record a payment</DialogTitle><DialogDescription>Only the person who paid or the person paid can record it.</DialogDescription></DialogHeader>
+  return <Dialog open={open} onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>Record a payment</DialogTitle><DialogDescription>Only the person who paid or the person paid can record it.</DialogDescription></DialogHeader>
     <form className="form-grid" onSubmit={event => { event.preventDefault(); if (method && allowed && !needsProof && !reading) onSave(pay, method, method === "online" ? proof : null); }}>
       <label>Who paid<select required value={pay.from} onChange={e => setPay({ ...pay, from: e.target.value, to: e.target.value === pay.to ? "" : pay.to })}><option value="">Choose</option>{members.map(m => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
       <label>Paid to<select required value={pay.to} onChange={e => setPay({ ...pay, to: e.target.value })}><option value="">Choose</option>{members.filter(m => m.user_id !== pay.from).map(m => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
@@ -43,7 +43,7 @@ export function PaymentDialog({ circle, start, members, userId, busy, name, onCl
       {method === "online" && <div className="pay-proof">
         <label className={proof ? "pay-drop has-image" : "pay-drop"}>
           <input type="file" accept="image/*" aria-label="Proof of payment screenshot" aria-describedby="pay-proof-note" onChange={e => { void choose(e.target.files?.[0]); e.target.value = ""; }}/>
-          {proof ? <img src={proof} alt="Your proof of payment"/> : <FileImage size={24}/>}
+          {proof ? <img src={proof} alt="Your proof of payment" width={64} height={84} decoding="async"/> : <FileImage size={24}/>}
           <span><strong>{reading ? <><Spinner/> Preparing screenshot…</> : proof ? "Change screenshot" : "Add proof of payment"}</strong>{!proof && !reading && <small>Choose the screenshot of your transfer</small>}</span>
         </label>
         {problem && <p className="form-error" role="alert">{problem}</p>}
@@ -64,6 +64,6 @@ export function ProofDialog({ payment, title, onClose }: { payment: GroupSettlem
     return () => { open = false; };
   }, [payment.id]);
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>Proof of payment</DialogTitle><DialogDescription>{title}</DialogDescription></DialogHeader>
-    {problem ? <p className="form-error" role="alert">{problem}</p> : image ? <img className="pay-proof-full" src={image} alt={`Screenshot: ${title}`}/> : <LoadingNote text="Loading screenshot…"/>}
+    {problem ? <p className="form-error" role="alert">{problem}</p> : <div className="pay-proof-frame">{image ? <img className="pay-proof-full" src={image} alt={`Screenshot: ${title}`} decoding="async"/> : <LoadingNote text="Loading screenshot…"/>}</div>}
   </DialogContent></Dialog>;
 }
