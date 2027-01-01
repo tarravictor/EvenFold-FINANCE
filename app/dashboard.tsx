@@ -1,16 +1,14 @@
 import { SkeletonRows } from "./progress";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bus, CircleCheck, Coffee, Download, GraduationCap, HandCoins, OctagonAlert, Plus, Receipt, ShoppingBasket, Split, Tag, Target, TrendingDown, TrendingUp, TriangleAlert, Users, Utensils, type LucideIcon } from "@/components/icons";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, CircleCheck, Download, HandCoins, OctagonAlert, Plus, Split, Target, TrendingDown, TrendingUp, TriangleAlert, Users } from "@/components/icons";
+import { entryIcon, PickedIcon } from "./pick-icon";
 import { dayLabel, type Entry, type Goal, money } from "./finance-utils";
-
-const categoryIcons: Record<string, LucideIcon> = { Food: Utensils, Coffee, Groceries: ShoppingBasket, Transport: Bus, School: GraduationCap, Bills: Receipt };
-export const CategoryIcon = ({ name, size = 18 }: { name: string; size?: number }) => { const Icon = categoryIcons[name] || Tag; return <Icon size={size} aria-hidden="true"/>; };
 
 /* Category colours come from the validated categorical palette (dataviz skill), assigned to the
    category itself, never to its rank, so "Food" is the same blue every week. Custom categories take
    the remaining hues in the order they were created; anything beyond that folds into grey "Other". */
 const palette = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
 // Coffee is no longer offered, but entries saved under it keep their icon and colour.
-const baseOrder = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills"];
+const baseOrder = ["Food", "Coffee", "Groceries", "Transport", "School", "Bills", "Shopping"];
 const OTHER = "#7d8d87";
 const slotOf = (name: string, custom: string[]) => {
   const base = baseOrder.indexOf(name);
@@ -114,7 +112,7 @@ export function Dashboard(p: DashboardProps) {
       <section className="dash-card">
         <Head kicker="Latest" title="Recent activity" link="See all" onLink={() => p.go("activity")}/>
         {p.loading ? <SkeletonRows/> : p.recent.length ? <ul className="dash-recent">{p.recent.slice(0, 5).map(e => <li key={e.id}>
-          <span className={`dash-cat-icon ${e.kind === "loan" ? "lent" : ""}`}>{e.kind === "loan" ? <ArrowDownLeft size={18} aria-hidden="true"/> : <CategoryIcon name={e.category}/>}</span>
+          <span className={`dash-cat-icon ${e.kind === "loan" ? "lent" : ""}`}><PickedIcon icon={entryIcon(e)}/></span>
           <div><strong>{e.description}</strong><small>{dayLabel(e.date)} · {e.kind === "loan" ? `Lent to ${e.borrower}` : e.category}</small></div>
           <b className="num">{money(e.amountCents)}</b></li>)}</ul>
           : <Empty title="Nothing recorded this week" hint="Add your first expense and it will appear here." action="Add expense" onAction={p.onAddExpense}/>}

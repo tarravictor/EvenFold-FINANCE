@@ -22,6 +22,10 @@
 .tc-person header>strong{font-size:19px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums lining-nums}
 .tc-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--v2-accent-soft);color:var(--v2-accent-text);font-size:17px;font-weight:700}
 .tc-person ul,.tc-repaid ul{list-style:none;margin:0;padding:0}
+.tc-person li{position:relative}
+.tc-person li>:is(.tc-line,p){margin-left:48px!important}
+.tc-person li>:is(.tc-due,.tc-add-due){margin-left:48px;max-width:calc(100% - 48px)}
+:root[data-theme] .tc-item-icon{position:absolute;left:0;top:17px;width:36px;height:36px;border-radius:10px}
 .tc-person li{margin-top:14px;padding-top:14px;border-top:1px solid var(--v2-line)}
 .tc-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;line-height:22px}
 .tc-line b{min-width:0;font-weight:600;overflow-wrap:anywhere}

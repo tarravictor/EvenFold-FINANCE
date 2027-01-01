@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarDays, Check, ChevronDown, CircleCheck, Pencil, Plus, Share2, Users } from "@/components/icons";
 import { DateField } from "./date-field";
+import { entryIcon, PickedIcon } from "./pick-icon";
 import { nextOccurrence } from "./planner-model";
 import { SkeletonRows } from "./progress";
 import { RemindDialog, type RemindAbout } from "./remind-dialog";
@@ -81,6 +82,7 @@ export function ToCollect({ loading, saving, today, myName, loans, shares, onAdd
           <strong>{money(person.total)}</strong>
         </header>
         <ul>{person.items.map(item => <li key={item.id}>
+          <span className="dash-cat-icon tc-item-icon" aria-hidden="true">{item.loan ? <PickedIcon icon={entryIcon(item.loan)}/> : <Users size={18}/>}</span>
           <div className="tc-line"><b>{item.title}</b>{person.items.length > 1 && <span>{money(item.amountCents)}</span>}</div>
           <p>{item.loan ? "Lent" : "Split bill,"} {shortDate(item.date, today)}</p>
           {item.dueDate ? <DueTag date={item.dueDate} today={today}/> : item.loan && <button type="button" className="tc-add-due" disabled={saving} aria-label={`Add a due date: ${item.title}`} onClick={() => onEdit(item.loan!)}><CalendarDays size={16}/>Add a due date</button>}
