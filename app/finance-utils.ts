@@ -2,7 +2,7 @@ export type Entry = { id: string; date: string; kind: "expense" | "loan"; descri
 export type GroupShare = { id: string; splitId: string; name: string; amountCents: number; paid: number };
 export type GroupSplit = { id: string; date: string; title: string; totalCents: number; payer: string; shares: GroupShare[] };
 export type Bill = { id: string; name: string; amountCents: number; dueDate: string; paid: number };
-export type Goal = { id: string; name: string; targetCents: number; savedCents: number; dueDate?: string; icon?: string };
+export type Goal = { id: string; name: string; targetCents: number; savedCents: number; dueDate?: string; icon?: string; /** Where the money is kept: a key from banks.tsx. */ bank?: string; /** Interest in percent per year, before tax. */ rate?: number };
 export const money = (cents: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(cents / 100);
 export function addDays(date: string, count: number) {
   const value = new Date(`${date}T12:00:00Z`);
@@ -56,6 +56,15 @@ export function timeLeft(date: string, today = todayInManila()) {
   const days = daysUntil(date, today), count = Math.abs(days), unit = count === 1 ? "day" : "days";
   return days === 0 ? "due today" : days > 0 ? `${count} ${unit} left` : `${count} ${unit} overdue`;
 }
+/** Banks keep 20% of the interest on peso deposits as final tax (National Internal Revenue Code, unchanged by CMEPA in July 2025). */
+const interestTax = 0.2;
+/** Estimated simple interest on today's balance after tax, in centavos that are not rounded yet. `rate` is percent per year. */
+export function earnings(savedCents: number, rate: number) {
+  const year = savedCents * rate / 100 * (1 - interestTax);
+  return { day: year / 365, year };
+}
+/** Like `money`, but never shows a real amount as zero. */
+export const pesos = (cents: number) => cents > 0 && cents < 1 ? "under ₱0.01" : money(Math.round(cents));
 /** A goal's due date and the time left, such as "Due Feb 14, 2027 · 47 days left". No countdown once the goal is reached. */
 export function goalDue(goal: Goal, today = todayInManila()) {
   if (!goal.dueDate) return null;

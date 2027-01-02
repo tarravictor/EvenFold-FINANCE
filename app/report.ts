@@ -1,3 +1,4 @@
+import { bankName, isBank } from "./banks";
 import { addDays, Bill, dayLabel, Entry, Goal, goalDue, GroupSplit, money, monthLabel, weekLabel, shortDate } from "./finance-utils";
 
 type Report = { period: "week" | "month" | "year"; weekStart: string; monthStart: string; entries: Entry[]; allLoans: Entry[]; groupSplits: GroupSplit[]; budgetCents: number | null; bills: Bill[]; goals: Goal[] };
@@ -49,9 +50,9 @@ function listRow(label: string, detail: string, amount: string): Block {
   return { h: 62, ops: [text(label, 0, 28, { size: 21, weight: 600, color: C.ink, max: 640 }), ...(detail ? [text(detail, 0, 50, { size: 16, color: C.muted, max: 640 })] : []), text(amount, WIDTH, 34, { size: 21, weight: 700, color: C.ink, align: "right" }), line(60)] };
 }
 function goalRow(goal: Goal): Block {
-  const { name, savedCents: saved, targetCents: target } = goal, due = goalDue(goal);
+  const { name, savedCents: saved, targetCents: target } = goal, due = goalDue(goal), bank = isBank(goal.bank) ? ` · ${bankName(goal.bank)}${goal.rate ? `, ${goal.rate}% a year` : ""}` : "";
   const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
-  return { h: 92, ops: [text(name, 0, 30, { size: 21, weight: 600, color: C.ink, max: 520 }), text(`${money(saved)} of ${money(target)}`, WIDTH, 30, { size: 20, weight: 700, color: C.ink, align: "right" }), rect(0, 46, WIDTH, 14, C.track, 7), ...(pct ? [rect(0, 46, Math.max(14, WIDTH * pct / 100), 14, C.primary, 7)] : []), text(`${pct}% saved${due ? ` · ${due.date}${due.left ? ` (${due.left})` : ""}` : ""}`, 0, 82, { size: 16, color: C.muted }), text(`${money(Math.max(0, target - saved))} to go`, WIDTH, 82, { size: 16, color: C.muted, align: "right" }), line(90)] };
+  return { h: 92, ops: [text(name, 0, 30, { size: 21, weight: 600, color: C.ink, max: 520 }), text(`${money(saved)} of ${money(target)}`, WIDTH, 30, { size: 20, weight: 700, color: C.ink, align: "right" }), rect(0, 46, WIDTH, 14, C.track, 7), ...(pct ? [rect(0, 46, Math.max(14, WIDTH * pct / 100), 14, C.primary, 7)] : []), text(`${pct}% saved${due ? ` · ${due.date}${due.left ? ` (${due.left})` : ""}` : ""}${bank}`, 0, 82, { size: 16, color: C.muted, max: 760 }), text(`${money(Math.max(0, target - saved))} to go`, WIDTH, 82, { size: 16, color: C.muted, align: "right" }), line(90)] };
 }
 function txRow(e: Entry, index: number): Block {
   const kind = e.kind === "loan" ? `Lent to ${e.borrower || "someone"}${e.settled ? " · Repaid" : e.dueDate ? ` · Due ${shortDate(e.dueDate)}` : " · Not repaid yet"}` : e.category;
