@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { refreshSteps } from "./app-update";
 import { isIcon } from "./pick-icon";
+import { isBank } from "./banks";
 import { addDays, Bill, Entry, Goal, GroupSplit, isWeekStart, reportMonthStart } from "./finance-utils";
 import { backupSchema, type BackupData } from "./backup";
 import { categories as baseNames, emptyPlanner, type Planner, recurringSchema, debtSchema, nextOccurrence } from "./planner-model";
@@ -46,6 +47,15 @@ function entryCategory(s: Stored, p: Record<string, unknown>) {
   if (s.customCategories.length >= 50) throw new Error("You already have 50 custom categories. Choose one of those instead.");
   s.customCategories.push(name);
   return name;
+}
+/** Where a goal's money is kept and the interest it earns. Both are optional, and a rate needs a bank. */
+function goalBank(p: Record<string, unknown>): Pick<Goal, "bank" | "rate"> {
+  if (!p.bank) return {};
+  if (!isBank(p.bank)) throw new Error("Choose a bank from the list.");
+  if (p.rate === "" || p.rate == null) return { bank: p.bank };
+  const rate = Math.round(Number(p.rate) * 10000) / 10000;
+  if (!(rate > 0 && rate <= 50)) throw new Error("Enter an interest rate between 0.0001% and 50% per year.");
+  return { bank: p.bank, rate };
 }
 /** When a loan should be repaid. Optional, and never before the money was lent. */
 function repayBy(p: Record<string, unknown>, lent: string) {
@@ -104,8 +114,8 @@ function mutate(s: Stored, p: Record<string, unknown>, newId: () => string) {
     case "add_bill": s.bills.push({ id: newId(), name: label(p.name, "bill name"), dueDate: asDate(p.dueDate), amountCents: amount(p.amount), paid: 0 }); break;
     case "toggle_bill": { const b = s.bills.find(x => x.id === id(p.id)); if (!b) throw new Error("Invalid bill."); b.paid = b.paid ? 0 : 1; break; }
     case "delete_bill": s.bills = s.bills.filter(x => x.id !== id(p.id)); break;
-    case "add_goal": s.goals.push({ id: newId(), name: label(p.name, "goal name"), targetCents: amount(p.target), savedCents: 0, ...(p.dueDate ? { dueDate: asDate(p.dueDate) } : {}), ...(isIcon(p.icon) ? { icon: p.icon } : {}) }); break;
-    case "edit_goal": { const g = s.goals.find(x => x.id === id(p.id)); if (!g) throw new Error("Invalid goal."); g.name = label(p.name, "goal name"); g.targetCents = amount(p.target); if (p.dueDate) g.dueDate = asDate(p.dueDate); else delete g.dueDate; if (isIcon(p.icon)) g.icon = p.icon; break; }
+    case "add_goal": s.goals.push({ id: newId(), name: label(p.name, "goal name"), targetCents: amount(p.target), savedCents: 0, ...(p.dueDate ? { dueDate: asDate(p.dueDate) } : {}), ...(isIcon(p.icon) ? { icon: p.icon } : {}), ...goalBank(p) }); break;
+    case "edit_goal": { const g = s.goals.find(x => x.id === id(p.id)); if (!g) throw new Error("Invalid goal."); g.name = label(p.name, "goal name"); g.targetCents = amount(p.target); if (p.dueDate) g.dueDate = asDate(p.dueDate); else delete g.dueDate; if (isIcon(p.icon)) g.icon = p.icon; const kept = goalBank(p); /* A bank only a newer version knows stays as it is. */ if (kept.bank || isBank(g.bank)) { delete g.bank; delete g.rate; Object.assign(g, kept); } break; }
     case "adjust_goal": { const g = s.goals.find(x => x.id === id(p.id)); if (!g || (p.mode !== "add" && p.mode !== "withdraw")) throw new Error("Choose a valid goal adjustment."); const next = g.savedCents + amount(p.amount) * (p.mode === "add" ? 1 : -1); if (next < 0 || next > 1000000000) throw new Error("That adjustment cannot be saved."); g.savedCents = next; break; }
     case "delete_goal": s.goals = s.goals.filter(x => x.id !== id(p.id)); break;
     default: throw new Error("Unknown action.");
