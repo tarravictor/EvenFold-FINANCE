@@ -103,7 +103,7 @@ html.efi-lock{overflow:hidden}
       <p class="eyebrow">Legal</p>
       <h1>Privacy Policy</h1>
       <p class="sub">What we collect, why, and the choices you have.</p>
-      <p class="legal-meta"><span class="pill glass"><span class="dot" aria-hidden="true"></span>Last updated December 13, 2026</span></p>
+      <p class="legal-meta"><span class="pill glass"><span class="dot" aria-hidden="true"></span>Last updated January 2, 2027</span></p>
     </div>
   </section>
 
@@ -144,11 +144,11 @@ html.efi-lock{overflow:hidden}
       <section id="summary" class="legal-sec">
         <h2>The short version</h2>
         <ul>
-          <li>We use your information to run EvenFold for you: your account, your records, Friends &amp; Groups, and support.</li>
+          <li>We use your information to run EvenFold for you: your account, your records, Groups, and support.</li>
           <li>We don't sell your data, and we don't show ads.</li>
           <li>EvenFold doesn't connect to your bank. You type in what you want to track.</li>
           <li>Receipt scans are read on your device. The photo isn't uploaded.</li>
-          <li>Friends and groups see only what you choose to share. Sharing is off by default.</li>
+          <li>Groups see your name and photo, and your budget status only if you switch sharing on. Sharing is off by default.</li>
           <li>You can delete your account in the app at any time.</li>
         </ul>
       </section>
@@ -156,10 +156,20 @@ html.efi-lock{overflow:hidden}
         <h2>What we collect</h2>
         <h3>Account details</h3>
         <p>When you sign up we collect your email address, the name you enter, and your password. Passwords are handled by our sign-in provider (Supabase) and stored in hashed form, so we never see them in plain text. We also keep basic account records such as when the account was created and last signed in.</p>
+        <h3>Face ID and fingerprint sign-in</h3>
+        <p>If you turn on sign-in with Face ID, Touch ID or your fingerprint, your device creates a passkey and Supabase stores its public key with your account. Your face or fingerprint stays on your device and is never sent to us. You can remove a passkey in Account settings.</p>
+        <h3>Profile photo</h3>
+        <p>If you add a profile photo, a small square copy is made on your device, without location details, and stored with your account. People in your groups can see it. You can change or remove it in Account settings.</p>
         <h3>Your finance records</h3>
-        <p>Everything you enter in the app is stored with your account so it syncs across your devices. That can include expenses, amounts, dates, categories, notes, weekly budgets, savings goals, bills, loans and who owes whom, split bills (including the names you type for other people and whether their share is paid), journal notes, and app settings.</p>
-        <h3>Friends &amp; Groups</h3>
-        <p>If you use Friends &amp; Groups, we store your display name, your personal friend code, your connections, the groups you join, and what is added to them (shared expenses, settlements, group goals and an activity log). We also store the sharing choices you make and, if you turn sharing on, the status you share (for example "On track" or a goal's progress percentage). Friends and groups never see your amounts unless you add them to a shared group expense yourself.</p>
+        <p>Everything you enter in the app is stored with your account so it syncs across your devices. That can include expenses, amounts, dates, categories, the icons you pick, notes, weekly budgets, savings goals (with a target date, and the bank name and interest rate if you add them), bills, loans and who owes whom (with a repay-by date if you add one), split bills (including the names you type for other people and whether their share is paid), journal notes, and app settings.</p>
+        <h3>Groups</h3>
+        <p>If you use Groups, we store your display name, the groups you join, and what is added to them (shared expenses, payments and whether they were cash or online, the icons picked, group goals and an activity log). We also store the sharing choices you make and, if you turn sharing on, the status you share (for example "On track" or a goal's progress percentage). Groups never see your amounts unless you add them to a shared group expense yourself. Friend connections from earlier versions are switched off for now; data already saved for them stays with your account until you delete it.</p>
+        <h3>GCash number</h3>
+        <p>When you create or join a group, we ask for your GCash number, with your consent, so group members can pay each other. Someone in a group with you sees it when they record an online payment to you. It is not shown to anyone outside your groups, unless you put it in a payment reminder and send that yourself. You can change or remove it in Account settings.</p>
+        <h3>Payment proofs</h3>
+        <p>If you record an online group payment, the screenshot you add is made smaller on your device, then uploaded and stored with that payment. Only the person who paid and the person paid can open it.</p>
+        <h3>Payment reminders</h3>
+        <p>The Remind button on To collect makes a message or picture on your device for you to send yourself. EvenFold doesn't send it, and it includes your GCash number only if you saved one.</p>
         <h3>Receipt photos and payment QR images</h3>
         <p>Receipt scanning (Beta) runs on your device. The photo is read in your browser to fill in the form, and it is not uploaded to us. Only the fields you choose to save become part of your records. A payment QR image you add to a split is used in your browser to create a downloadable picture, and the app does not upload or keep it.</p>
         <h3>Information stored on your device</h3>
@@ -173,8 +183,9 @@ html.efi-lock{overflow:hidden}
         <h2>How we use it</h2>
         <ul>
           <li>To create and secure your account, sign you in, and send account emails such as sign-up confirmation and password reset links.</li>
+          <li>To let group members pay each other, using your GCash number and the payment proofs you add.</li>
           <li>To store, sync and show your records, and to calculate totals, reports, splits and balances.</li>
-          <li>To run Friends &amp; Groups, including showing what you choose to share.</li>
+          <li>To run Groups, including showing what you choose to share.</li>
           <li>To answer your questions and feedback, and to fix problems.</li>
           <li>To keep the service safe, prevent abuse, and meet legal obligations.</li>
           <li>To improve EvenFold based on feedback you send us.</li>
@@ -182,19 +193,20 @@ html.efi-lock{overflow:hidden}
       </section>
       <section id="basis" class="legal-sec">
         <h2>Why we&#x27;re allowed to</h2>
-        <p>Under the Data Privacy Act, we process your personal information because it is needed to provide the service you signed up for, because you consent (for example when you choose to share with friends, send us a message, or use the chat), to protect the service and its users, and to comply with the law. You can withdraw consent at any time, for example by turning sharing off or deleting your account. This won't affect processing that already happened.</p>
+        <p>Under the Data Privacy Act, we process your personal information because it is needed to provide the service you signed up for, because you consent (for example when you add your GCash number, choose to share with a group, send us a message, or use the chat), to protect the service and its users, and to comply with the law. You can withdraw consent at any time, for example by turning sharing off or deleting your account. This won't affect processing that already happened.</p>
       </section>
       <section id="share" class="legal-sec">
         <h2>Who we share it with</h2>
         <p>We share information only with service providers that help us run EvenFold, and with the people you choose to share with. We don't sell or rent personal information.</p>
         <ul>
-          <li><b>Supabase</b>: account sign-in, database for your records and Friends &amp; Groups, and account emails.</li>
+          <li><b>Supabase</b>: account sign-in (including passkeys), and the database for your records, Groups, profile photos and payment proofs.</li>
+          <li><b>Gmail (Google)</b>: sends account emails, such as sign-up confirmation.</li>
           <li><b>GitHub Pages</b>: hosts the app's files.</li>
           <li><b>InfinityFree</b>: hosts this website.</li>
           <li><b>Tawk.to</b>: live chat, help center, ticket email and the AI chat assistant.</li>
           <li><b>Jotform</b>: contact and feedback forms.</li>
         </ul>
-        <p>Each provider handles data under its own terms and privacy policy. People you connect with in Friends &amp; Groups see your display name and what you choose to share or add to a group. We may also disclose information if the law requires it, or to protect the rights and safety of users or others.</p>
+        <p>Each provider handles data under its own terms and privacy policy. People in your groups see your display name, your profile photo if you added one, what you choose to share or add to the group, and your GCash number when they pay you online. We may also disclose information if the law requires it, or to protect the rights and safety of users or others.</p>
       </section>
       <section id="ai" class="legal-sec">
         <h2>The AI chat assistant</h2>
@@ -208,7 +220,7 @@ html.efi-lock{overflow:hidden}
         <h2>How long we keep it</h2>
         <ul>
           <li>Account and finance records: until you delete them or delete your account.</li>
-          <li>When you delete your account in Settings, your account and your finance records are deleted. Copies already saved on other devices or in files you downloaded are not removed automatically.</li>
+          <li>When you delete your account in Settings, your account and your finance records are deleted, along with your profile photo, GCash number and the payment screenshots you added. Copies already saved on other devices or in files you downloaded are not removed automatically.</li>
           <li>Shared group items you added (such as a shared expense) may remain visible to the other members of that group so their balances stay correct.</li>
           <li>Support messages and chats: kept as long as needed to help you and keep a record of the conversation, then deleted when no longer needed.</li>
         </ul>
@@ -226,7 +238,7 @@ html.efi-lock{overflow:hidden}
           <li>be compensated for damages caused by unlawful processing; and</li>
           <li>file a complaint with the National Privacy Commission.</li>
         </ul>
-        <p>Many of these you can do yourself in the app: edit or delete records, download reports and CSV files, change your name or email, turn sharing off, and delete your account. For anything else, email <a href="mailto:tickets@evenfold-finance.p.tawk.email">tickets@evenfold-finance.p.tawk.email</a>. We may need to confirm it's you before acting, and we aim to reply within 24 hours on business days. More about your rights: <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener">National Privacy Commission</a>.</p>
+        <p>Many of these you can do yourself in the app: edit or delete records, download reports and CSV files, change your name or email, change or remove your photo and GCash number, turn sharing off, and delete your account. For anything else, email <a href="mailto:tickets@evenfold-finance.p.tawk.email">tickets@evenfold-finance.p.tawk.email</a>. We may need to confirm it's you before acting, and we aim to reply within 24 hours on business days. More about your rights: <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener">National Privacy Commission</a>.</p>
       </section>
       <section id="security" class="legal-sec">
         <h2>How we protect it</h2>
