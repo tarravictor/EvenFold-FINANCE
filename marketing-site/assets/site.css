@@ -496,3 +496,30 @@ html{overflow-x:clip}
 .fp-hero .cta-row{justify-content:flex-start}
 .fp-hero .lead{margin:22px 0 30px}
 @media (max-width:640px){.fp-hero .cta-row{flex-wrap:wrap}.fp-hero .cta-row .btn{flex:1 1 auto}}
+
+/* 2027-01 plainer look (Vik: "does not look so AI made") and full-screen phone pictures */
+.phone img,.peek .phone.mini img{padding-top:0!important;background:none!important}
+.glow,.hero .chip{display:none!important}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem);letter-spacing:-.025em;font-weight:700}
+.sec-head,#features .sec-head,#design .sec-head,#video .sec-head,#faq .sec-head,.sec-head.center{text-align:left;margin-inline:0;max-width:640px;margin-bottom:36px}
+.sec-head .sub,.sec-head.center .sub{margin-inline:0}
+.sub{color:var(--ink-2)}
+.card{box-shadow:none;border-radius:20px}
+.card:hover{transform:none;box-shadow:none}
+.c-wide{background:var(--card)!important}
+.peek{background:color-mix(in srgb,var(--ink) 3%,transparent)!important}
+.ticks li{padding-left:18px}
+.ticks li::before{width:6px;height:6px;top:.65em;background:var(--ink-2)!important;border-radius:50%}
+.eyebrow{letter-spacing:0;text-transform:none;font-weight:600}
+.final{padding:96px 0}
+.final .wrap.center{text-align:left}
+.final .sub{margin:12px 0 26px}
+.final-logo{margin:0 0 18px!important}
+.section.alt{background:color-mix(in srgb,var(--ink) 2.5%,var(--bg))}
+@media (max-width:640px){.sec-head{margin-bottom:26px}h2{font-size:1.75rem}}
+.final h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}.final-logo{box-shadow:none!important}
+/* pictures sit still and fill their space (no gaps while animating) */
+.peek [data-rise],.split-art [data-rise],.trio [data-rise],.fp-hero [data-rise],.peek .phone.mini{transform:none!important;opacity:1!important;translate:none!important}
+.peek{padding-top:18px}
+.c-wide .shot img{object-fit:cover;object-position:top}
+@media (max-width:640px){.bento .c-wide .shot{height:360px!important;max-width:290px;width:100%;margin:18px auto 0!important;flex:none}}
