@@ -28,6 +28,7 @@ import { Onboarding } from "./onboarding";
 import { Circles, CirclesComingSoon, friendsComingSoon } from "./circles";
 import { friendsEnabled, groupsSaving } from "./circles-client";
 import { clearPendingInvite, invitedCode } from "./pending-invite";
+import { refreshSteps, useUpdateReady } from "./app-update";
 import { changeFinance, financeSaving, loadFinance, onFinanceChange, peekFinance, saveFinance } from "./finance-client";
 import { ReceiptScan } from "./receipt-scan";
 import type { ScanResult } from "./receipt-ocr";
@@ -159,6 +160,7 @@ export default function Home({ welcome = false, accountName = "there", accountEm
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, []);
+  const updateReady = useUpdateReady();
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
@@ -432,6 +434,7 @@ export default function Home({ welcome = false, accountName = "there", accountEm
       <a className="skip-link" href="#main-content">Skip to content</a><main id="main-content" className="content" tabIndex={-1}><div className="page-heading"><div><h1>{pageCopy[view].title}</h1><p className="heading-copy">{pageCopy[view].detail}</p></div><button className="primary-button heading-add" onClick={() => openEntry("expense")}><Plus size={18}/> Add entry</button></div>
         {(["overview", "activity", "insights", "reports"] as View[]).includes(view) && <div className="week-toolbar"><div className="week-label"><CalendarDays size={20}/><div><small>SELECTED WEEK · MONDAY–SUNDAY</small><strong>{weekLabel(weekStart)}</strong>{weekStart !== currentWeek && <button type="button" className="week-today-link" onClick={() => setWeekStart(currentWeek)}>Back to this week</button>}</div></div><div className="week-controls"><button aria-label="Previous week" onClick={() => setWeekStart(w => addDays(w, -7))}><ChevronLeft size={20}/></button><button aria-label="Next week" onClick={() => setWeekStart(w => addDays(w, 7))}><ChevronRight size={20}/></button></div></div>}
         {offline && <p className="offline-notice" role="status">You are offline. Displayed records may be out of date. Reconnect to save changes or create a cloud backup.</p>}
+        {updateReady && <p className="offline-notice" role="status"><strong>EvenFold has a new update.</strong> {refreshSteps()}</p>}
         {error && <div className="error-banner" role="alert">{error}<button onClick={retry}>Retry</button></div>}
         <TabsContent value="overview" className="view-content wallet-overview">
           <Dashboard loading={loading} spent={spent} prevSpent={prevWeekSpent} customCategories={planner.customCategories} daily={daily} today={todayInManila()} outstanding={outstanding} budgetCents={budgetCents} goals={goals} categories={categories} recent={entries} loans={allLoans} groupToCollect={groupToCollect} go={go} onExport={() => go("reports")} onAddExpense={() => openEntry("expense")} onAddLoan={() => openEntry("loan")} onAddGoal={() => openGoal()} onBudget={() => { setBudgetInput(budgetCents === null ? "" : String(budgetCents / 100)); setBudgetOpen(true); }}/>

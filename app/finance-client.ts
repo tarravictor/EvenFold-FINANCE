@@ -1,3 +1,5 @@
+import { ZodError } from "zod";
+import { refreshSteps } from "./app-update";
 import { isIcon } from "./pick-icon";
 import { addDays, Bill, Entry, Goal, GroupSplit, isWeekStart, reportMonthStart } from "./finance-utils";
 import { backupSchema, type BackupData } from "./backup";
@@ -72,7 +74,7 @@ function mutate(s: Stored, p: Record<string, unknown>, newId: () => string) {
     }
     case "recurring_save": {
       const item = recurringSchema.parse({ id: p.id || newId(), name: p.name, category: p.category, amountCents: amount(p.amount), nextDate: p.nextDate, frequency: p.frequency, active: true });
-      s.recurring = [...s.recurring.filter(x => x.id !== item.id), item]; break;
+      s.recurring = [...s.recurring.filter(x => x.id !== item.id), { ...s.recurring.find(x => x.id === item.id), ...item }]; break;
     }
     case "recurring_delete": s.recurring = s.recurring.filter(x => x.id !== id(p.id)); break;
     case "recurring_post": {
@@ -83,7 +85,7 @@ function mutate(s: Stored, p: Record<string, unknown>, newId: () => string) {
     }
     case "debt_save": {
       const item = debtSchema.parse({ id: p.id || newId(), name: p.name, balanceCents: amount(p.balance, true), apr: Number(p.apr), minimumCents: amount(p.minimum, true) });
-      s.debts = [...s.debts.filter(x => x.id !== item.id), item]; break;
+      s.debts = [...s.debts.filter(x => x.id !== item.id), { ...s.debts.find(x => x.id === item.id), ...item }]; break;
     }
     case "debt_delete": s.debts = s.debts.filter(x => x.id !== id(p.id)); break;
     case "journal_add": {
@@ -158,8 +160,10 @@ function keep(next: Snapshot) {
 function applied(base: Stored, change: Change) {
   if (change.to && change.from === base) return change.to;
   const copy = structuredClone(base); let used = 0;
-  mutate(copy, change.payload, () => change.ids[used++] ??= crypto.randomUUID());
-  change.to = backupSchema.parse(copy); change.from = base;
+  try {
+    mutate(copy, change.payload, () => change.ids[used++] ??= crypto.randomUUID());
+    change.to = backupSchema.parse(copy); change.from = base;
+  } catch (cause) { throw cause instanceof ZodError ? new Error("Some of those details are not valid. Check them and try again.") : cause; }
   return change.to;
 }
 /** The saved records plus every change still on its way. */
@@ -178,16 +182,23 @@ function tidyCategories(s: Stored): Stored {
   const rename = (name: string) => twins.includes(name) ? builtIn(name)! : name;
   return { ...s, customCategories: s.customCategories.filter(name => !twins.includes(name)), entries: s.entries.map(e => e.kind === "expense" ? { ...e, category: rename(e.category) } : e) };
 }
+/** Checks saved records. What the check found is for developers, so people get plain words instead. */
+function readStored(data: unknown): Stored {
+  const result = backupSchema.safeParse(data);
+  if (result.success) return tidyCategories(result.data);
+  console.warn("Saved records could not be read", result.error.issues.map(issue => `${issue.code} at ${issue.path.join(".")}`));
+  throw new Error(`This version of EvenFold could not open your records. Nothing was deleted. ${refreshSteps()}`);
+}
 async function download(): Promise<Snapshot> {
   if (!navigator.onLine) {
     if (offlinePreference() && window.EVENFOLD_USER) {
       const saved = await offlineStore<Snapshot>(window.EVENFOLD_USER);
-      if (saved) return { ...saved, data: tidyCategories(backupSchema.parse(saved.data)) };
+      if (saved) return { ...saved, data: readStored(saved.data) };
     }
     throw new Error("No offline snapshot available. Reconnect to load your records.");
   }
   const rows = await request("finance_state?select=data,version&limit=1") as Snapshot[];
-  return rows[0] ? { version: rows[0].version, data: tidyCategories(backupSchema.parse(rows[0].data)) } : { data: empty(), version: -1 };
+  return rows[0] ? { version: rows[0].version, data: readStored(rows[0].data) } : { data: empty(), version: -1 };
 }
 /** Makes sure the copy in memory is there and recent. Asks only for the version number first, and downloads when it moved. */
 async function refresh(force: boolean) {

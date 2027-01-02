@@ -6,8 +6,8 @@ export const validDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => {
   return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
 });
 const label = z.string().trim().min(1).max(100);
-export const recurringSchema = z.object({ id: z.string().uuid(), name: label, category: label, amountCents: cents.refine(n => n > 0), nextDate: validDate, frequency: z.enum(["weekly", "monthly"]), active: z.boolean() }).strict();
-export const debtSchema = z.object({ id: z.string().uuid(), name: label, balanceCents: cents, apr: z.number().min(0).max(100), minimumCents: cents }).strict();
+export const recurringSchema = z.object({ id: z.string().uuid(), name: label, category: label, amountCents: cents.refine(n => n > 0), nextDate: validDate, frequency: z.enum(["weekly", "monthly"]), active: z.boolean() }).loose();
+export const debtSchema = z.object({ id: z.string().uuid(), name: label, balanceCents: cents, apr: z.number().min(0).max(100), minimumCents: cents }).loose();
 export const plannerShape = {
   petStage: z.number().int().min(0).max(4).default(0),
   customCategories: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
@@ -15,7 +15,7 @@ export const plannerShape = {
   categoryBudgets: z.record(z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), z.record(label, cents)).default({}),
   recurring: z.array(recurringSchema).max(500).default([]),
   debts: z.array(debtSchema).max(500).default([]),
-  journal: z.array(z.object({ id: z.string().uuid(), date: validDate, note: z.string().trim().min(1).max(1000) }).strict()).max(1000).default([]),
+  journal: z.array(z.object({ id: z.string().uuid(), date: validDate, note: z.string().trim().min(1).max(1000) }).loose()).max(1000).default([]),
 };
 export const plannerSchema = z.object(plannerShape);
 export type Planner = z.infer<typeof plannerSchema>;
